@@ -1389,7 +1389,7 @@ window.__bootPensionViewApp = function () {
 
   var state = null;
   try {
-    var saved = localStorage.getItem(STORAGE_KEY);
+    var saved = READ_ONLY ? null : localStorage.getItem(STORAGE_KEY);
     if (saved) state = filterReadOnlyTabs(sanitize(JSON.parse(saved)));
   } catch (e) { state = null; }
   if (!state && EMBEDDED) state = filterReadOnlyTabs(sanitize(EMBEDDED));
@@ -4578,7 +4578,8 @@ window.__bootPensionViewApp = function () {
     return hex(sha256(asciiBytes(url))) === CFG.hash;
   }
   function unlock(url, persist) {
-    if (persist) { try { localStorage.setItem(CFG.storageKey, url); } catch (e) {} }
+    /* 보기전용 공유 페이지: 잠금 해제 상태를 저장하지 않습니다. (메모리에서만 유지, 열 때마다 PIN) */
+    void persist;
     var gate = document.getElementById("pin-gate");
     if (gate && gate.parentNode) gate.parentNode.removeChild(gate);
     document.documentElement.classList.remove("pin-locked");
@@ -4586,10 +4587,7 @@ window.__bootPensionViewApp = function () {
     if (typeof window[CFG.bootName] === "function") window[CFG.bootName]();
   }
 
-  var saved = null;
-  try { saved = localStorage.getItem(CFG.storageKey); } catch (e) { saved = null; }
-  if (isValidUrl(saved)) { unlock(saved, false); return; }
-  if (saved) { try { localStorage.removeItem(CFG.storageKey); } catch (e) {} }
+  /* 저장된 잠금 해제 상태를 읽지 않음 → 페이지를 열 때마다 PIN 입력 */
 
   var input = "";
   var busy = false;
@@ -4625,7 +4623,7 @@ window.__bootPensionViewApp = function () {
       try { url = decrypt(input); } catch (e) { url = null; }
       if (isValidUrl(url)) {
         busy = true;
-        setTimeout(function () { unlock(url, true); }, 120);
+        setTimeout(function () { unlock(url, false); }, 120);
       } else {
         fail();
       }
