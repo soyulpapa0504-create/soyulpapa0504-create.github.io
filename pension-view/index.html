@@ -1,9 +1,11 @@
 <!doctype html>
-<html lang="ko" class="pin-locked">
+<html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
 <meta name="theme-color" content="#3182f6">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -551,49 +553,6 @@
   .dmx-edit input { width: 108px; height: 36px; border: 1px solid var(--line-strong); border-radius: 10px; padding: 0 10px; font-size: 13.5px; font-weight: 800; text-align: right; font-family: inherit; background: #fff; color: var(--text); }
   .dmx-edit input:disabled { background: #eef1f4; color: var(--muted); }
 
-  /* ===== PIN 잠금 화면 ===== */
-  html.pin-locked body > *:not(#pin-gate) { display: none !important; }
-  #pin-gate {
-    position: fixed; inset: 0; z-index: 9999;
-    display: flex; align-items: center; justify-content: center;
-    background: #f2f4f6;
-    padding: 24px 20px calc(24px + env(safe-area-inset-bottom, 0px));
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
-    color: #191f28;
-    box-sizing: border-box;
-  }
-  #pin-gate * { box-sizing: border-box; }
-  #pin-gate .pin-card {
-    width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center;
-    background: #ffffff; border-radius: 24px; padding: 28px 22px 22px;
-    box-shadow: 0 8px 30px rgba(25,31,40,.08);
-  }
-  #pin-gate .pin-logo { width: 56px; height: 56px; border-radius: 16px; overflow: hidden; margin-bottom: 14px; }
-  #pin-gate .pin-logo img { width: 100%; height: 100%; display: block; }
-  #pin-gate .pin-title { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
-  #pin-gate .pin-sub { margin: 6px 0 18px; font-size: 14px; color: #6b7684; }
-  #pin-gate .pin-dots { display: flex; gap: 14px; height: 18px; align-items: center; margin-bottom: 8px; }
-  #pin-gate .pin-dots i { width: 14px; height: 14px; border-radius: 50%; background: #e5e8eb; transition: background .12s, transform .12s; }
-  #pin-gate .pin-dots i.on { background: #3182f6; transform: scale(1.08); }
-  #pin-gate .pin-dots.err i { background: #f04452; }
-  #pin-gate .pin-msg { min-height: 20px; font-size: 13px; color: #f04452; font-weight: 600; margin-bottom: 10px; opacity: 0; transition: opacity .15s; }
-  #pin-gate .pin-msg.show { opacity: 1; }
-  #pin-gate .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; }
-  #pin-gate .pin-key {
-    height: 58px; border-radius: 16px; background: #f2f4f6; font-size: 22px; font-weight: 700; color: #191f28;
-    display: flex; align-items: center; justify-content: center; cursor: pointer; border: none;
-    -webkit-tap-highlight-color: transparent; font-variant-numeric: tabular-nums;
-  }
-  #pin-gate .pin-key:active { background: #e5e8eb; transform: scale(.97); }
-  #pin-gate .pin-key.blank { background: transparent; pointer-events: none; }
-  #pin-gate .pin-key.del { background: transparent; font-size: 20px; color: #6b7684; }
-  @keyframes pinShake {
-    0%, 100% { transform: translateX(0); }
-    15% { transform: translateX(-8px); } 30% { transform: translateX(8px); }
-    45% { transform: translateX(-6px); } 60% { transform: translateX(6px); }
-    75% { transform: translateX(-3px); } 90% { transform: translateX(3px); }
-  }
-  #pin-gate .pin-card.shake { animation: pinShake .38s ease; }
 
   /* ---------- 읽기전용(공유) 페이지 ---------- */
   #btn-save-sheet, #btn-open-base, #btn-add-account, .footer-tools,
@@ -608,29 +567,6 @@
 </style>
 </head>
 <body>
-<div id="pin-gate" role="dialog" aria-modal="true" aria-label="잠금 화면">
-  <div class="pin-card" id="pin-card">
-    <div class="pin-logo"><img src="icon-192.png" alt=""></div>
-    <h1 class="pin-title">연금관리 <span style="font-size:11.5px;color:#3182f6;background:#e8f3ff;padding:2px 7px;border-radius:7px;vertical-align:middle;font-weight:800">보기전용</span></h1>
-    <p class="pin-sub">공유받은 비밀번호 4자리를 입력하세요</p>
-    <div class="pin-dots" id="pin-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <div class="pin-msg" id="pin-msg" role="alert">비밀번호가 맞지 않습니다</div>
-    <div class="pin-pad" id="pin-pad">
-      <button type="button" class="pin-key" data-k="1">1</button>
-      <button type="button" class="pin-key" data-k="2">2</button>
-      <button type="button" class="pin-key" data-k="3">3</button>
-      <button type="button" class="pin-key" data-k="4">4</button>
-      <button type="button" class="pin-key" data-k="5">5</button>
-      <button type="button" class="pin-key" data-k="6">6</button>
-      <button type="button" class="pin-key" data-k="7">7</button>
-      <button type="button" class="pin-key" data-k="8">8</button>
-      <button type="button" class="pin-key" data-k="9">9</button>
-      <button type="button" class="pin-key blank" tabindex="-1" aria-hidden="true"></button>
-      <button type="button" class="pin-key" data-k="0">0</button>
-      <button type="button" class="pin-key del" data-k="del" aria-label="지우기">⌫</button>
-    </div>
-  </div>
-</div>
 <div class="wrap">
   <div class="sticky-top" id="sticky-top">
     <header class="topbar">
@@ -1062,7 +998,7 @@
 
 
 <script>
-window.__bootPensionViewApp = function () {
+window.__bootPensionApp = function () {
 (function () {
   "use strict";
   var STORAGE_KEY = "yeongeum-jusig-gwanri-view-v1";
@@ -1077,7 +1013,7 @@ window.__bootPensionViewApp = function () {
     window.addEventListener("resize", syncVvh_);
     window.addEventListener("orientationchange", function () { setTimeout(syncVvh_, 120); });
   } catch (e) {}
-  var WEBAPP_URL = window.__PENSION_VIEW_WEBAPP_URL || "";
+  var WEBAPP_URL = "";   // 보기전용: Apps Script(쓰기 가능 엔드포인트)를 호출하지 않음
   /* ================= 읽기전용(공유) 모드 ================= */
   var READ_ONLY = true;
   var READONLY_ALLOWED_TABS = ["안&권연금", "처가집연금"];
@@ -1099,7 +1035,7 @@ window.__bootPensionViewApp = function () {
     return st;
   }
   var PRICE_SHEET_ID = "1Mo4WNiAH6sufH8JnqM9LWPh2N0ZzOx6ueprZVxQ-9JI";
-  var EMBEDDED = {"version": 2, "activeTabId": "tab-ankwon", "tabs": [{"id": "tab-ankwon", "name": "안&권연금", "inLabel": "전체 포함", "exLabel": "제외분 뺌", "exBadge": "제외", "bases": {"ytd": "102,226,095", "mtd": "94,016,880", "today": "92,733,420"}, "accounts": [{"id": "acc-1", "name": "안창현 [키움 연금1]", "memo": "", "extra": "", "principal": "18,000,000", "openDate": "2024-01-01", "maturityDate": "", "noMaturity": true, "group": "연금", "holdings": [{"id": "h-1-1", "name": "KODEX 미국나스닥100", "target": "70", "current": "23,055", "buy": "25,304", "qty": "605"}, {"id": "h-1-2", "name": "ACE 금현물", "target": "20", "current": "22,215", "buy": "28,870", "qty": "180"}, {"id": "h-1-3", "name": "KODEX 인도 Nifty50", "target": "10", "current": "12,630", "buy": "11,465", "qty": "165"}]}, {"id": "acc-2", "name": "권영아 [키움 연금]", "memo": "", "extra": "", "principal": "15,400,000", "openDate": "2024-01-01", "maturityDate": "", "noMaturity": true, "group": "연금", "holdings": [{"id": "h-2-1", "name": "KODEX 미국나스닥100", "target": "70", "current": "23,055", "buy": "23,525", "qty": "503"}, {"id": "h-2-2", "name": "ACE 금현물", "target": "20", "current": "22,215", "buy": "29,590", "qty": "156"}, {"id": "h-2-3", "name": "KODEX 인도 Nifty50", "target": "10", "current": "12,630", "buy": "11,789", "qty": "138"}]}, {"id": "acc-3", "name": "안창현 [한투 IRP]", "memo": "", "extra": "", "principal": "9,000,000", "openDate": "2024-01-01", "maturityDate": "", "noMaturity": true, "group": "연금", "holdings": [{"id": "h-3-1", "name": "KODEX 미국나스닥100", "target": "45", "current": "23,055", "buy": "26,772", "qty": "219"}, {"id": "h-3-2", "name": "TIGER 미국나스닥채권혼합Fn", "target": "30", "current": "13,255", "buy": "12,914", "qty": "259"}, {"id": "h-3-3", "name": "KODEX 인도 Nifty50", "target": "10", "current": "12,630", "buy": "12,378", "qty": "93"}, {"id": "h-3-4", "name": "ACE 금현물", "target": "15", "current": "22,215", "buy": "27,900", "qty": "77"}]}, {"id": "acc-4", "name": "권영아 [한투 IRP]", "memo": "", "extra": "", "principal": "1,000,000", "openDate": "2024-01-01", "maturityDate": "", "noMaturity": true, "group": "연금", "holdings": [{"id": "h-4-1", "name": "ACE 미국S&P500", "target": "70", "current": "23,570", "buy": "21,260", "qty": "35"}, {"id": "h-4-2", "name": "TIGER 미국나스닥채권혼합Fn", "target": "30", "current": "13,255", "buy": "12,307", "qty": "28"}]}, {"id": "acc-5", "name": "안창현 [한투 퇴직연금]", "memo": "", "extra": "", "principal": "32,027,378", "openDate": "2024-01-01", "maturityDate": "", "noMaturity": true, "group": "퇴직연금", "holdings": [{"id": "h-5-1", "name": "KODEX 미국나스닥100", "target": "40", "current": "23,055", "buy": "27,136", "qty": "684"}, {"id": "h-5-2", "name": "TIGER 미국나스닥채권혼합Fn", "target": "30", "current": "13,255", "buy": "12,435", "qty": "979"}, {"id": "h-5-3", "name": "KODEX 인도 Nifty50", "target": "10", "current": "12,630", "buy": "12,556", "qty": "407"}, {"id": "h-5-4", "name": "KIWOOM 미국우주데이터센터", "target": "5", "current": "5,470", "buy": "9,907", "qty": "355"}, {"id": "h-5-5", "name": "ACE 금현물", "target": "15", "current": "22,215", "buy": "29,995", "qty": "272"}]}, {"id": "acc-6", "name": "안창현 [키움 연금2]", "memo": "", "extra": "", "principal": "1,650,000", "openDate": "2024-01-01", "maturityDate": "", "noMaturity": true, "group": "연금", "holdings": [{"id": "h-6-1", "name": "KODEX 미국나스닥100", "target": "100", "current": "23,055", "buy": "21,573", "qty": "77"}]}], "monthly": [{"ym": "2024-01", "eval": "22,022,058", "sub": "추정 · 입금 1,585,483", "profit": "+436,575 (+2.0%)", "dividend": ""}, {"ym": "2024-02", "eval": "24,085,014", "sub": "추정 · 입금 1,585,483", "profit": "+477,472 (+2.0%)", "dividend": ""}, {"ym": "2024-03", "eval": "26,189,693", "sub": "추정 · 입금 1,585,483", "profit": "+519,197 (+2.0%)", "dividend": ""}, {"ym": "2024-04", "eval": "28,336,941", "sub": "추정 · 입금 1,585,483", "profit": "+561,765 (+2.0%)", "dividend": ""}, {"ym": "2024-05", "eval": "30,527,618", "sub": "추정 · 입금 1,585,483", "profit": "+605,194 (+2.0%)", "dividend": ""}, {"ym": "2024-06", "eval": "32,762,602", "sub": "추정 · 입금 1,585,483", "profit": "+649,501 (+2.0%)", "dividend": ""}, {"ym": "2024-07", "eval": "35,042,789", "sub": "추정 · 입금 1,585,483", "profit": "+694,704 (+2.0%)", "dividend": ""}, {"ym": "2024-08", "eval": "37,369,094", "sub": "추정 · 입금 1,585,483", "profit": "+740,822 (+2.0%)", "dividend": ""}, {"ym": "2024-09", "eval": "39,742,450", "sub": "추정 · 입금 1,585,483", "profit": "+787,873 (+2.0%)", "dividend": ""}, {"ym": "2024-10", "eval": "42,163,807", "sub": "추정 · 입금 1,585,483", "profit": "+835,875 (+2.0%)", "dividend": ""}, {"ym": "2024-11", "eval": "44,634,138", "sub": "추정 · 입금 1,585,483", "profit": "+884,848 (+2.0%)", "dividend": ""}, {"ym": "2024-12", "eval": "47,154,432", "sub": "추정 · 입금 1,585,483", "profit": "+934,811 (+2.0%)", "dividend": ""}, {"ym": "2025-01", "eval": "49,725,701", "sub": "추정 · 입금 1,585,483", "profit": "+985,785 (+2.0%)", "dividend": ""}, {"ym": "2025-02", "eval": "52,348,974", "sub": "추정 · 입금 1,585,483", "profit": "+1,037,790 (+2.0%)", "dividend": ""}, {"ym": "2025-03", "eval": "55,025,304", "sub": "추정 · 입금 1,585,483", "profit": "+1,090,847 (+2.0%)", "dividend": ""}, {"ym": "2025-04", "eval": "57,755,764", "sub": "추정 · 입금 1,585,483", "profit": "+1,144,977 (+2.0%)", "dividend": ""}, {"ym": "2025-05", "eval": "60,541,448", "sub": "추정 · 입금 1,585,483", "profit": "+1,200,202 (+2.0%)", "dividend": ""}, {"ym": "2025-06", "eval": "63,383,475", "sub": "추정 · 입금 1,585,483", "profit": "+1,256,543 (+2.0%)", "dividend": ""}, {"ym": "2025-07", "eval": "66,282,982", "sub": "추정 · 입금 1,585,483", "profit": "+1,314,024 (+2.0%)", "dividend": ""}, {"ym": "2025-08", "eval": "69,241,133", "sub": "추정 · 입금 1,585,483", "profit": "+1,372,668 (+2.0%)", "dividend": ""}, {"ym": "2025-09", "eval": "72,259,114", "sub": "추정 · 입금 1,585,483", "profit": "+1,432,498 (+2.0%)", "dividend": ""}, {"ym": "2025-10", "eval": "75,338,135", "sub": "추정 · 입금 1,585,483", "profit": "+1,493,538 (+2.0%)", "dividend": ""}, {"ym": "2025-11", "eval": "78,479,431", "sub": "추정 · 입금 1,585,483", "profit": "+1,555,812 (+2.0%)", "dividend": ""}, {"ym": "2025-12", "eval": "81,684,260", "sub": "퇴직제외 41,726,190 · 입금 56,535,543", "profit": "", "dividend": ""}, {"ym": "2026-01", "eval": "89,026,060", "sub": "퇴직제외 45,474,730 · 입금 2,591,611", "profit": "+4,750,189 (+5.8%)", "dividend": ""}, {"ym": "2026-02", "eval": "88,573,260", "sub": "퇴직제외 45,793,690 · 입금 1,300,000", "profit": "-1,752,800 (-2.0%)", "dividend": ""}, {"ym": "2026-03", "eval": "87,766,615", "sub": "퇴직제외 45,912,495 · 입금 1,300,000", "profit": "-2,106,645 (-2.4%)", "dividend": ""}, {"ym": "2026-04", "eval": "95,932,850", "sub": "퇴직제외 50,608,725 · 입금 2,708,699", "profit": "+5,457,536 (+6.2%)", "dividend": ""}, {"ym": "2026-05", "eval": "105,204,965", "sub": "퇴직제외 56,868,415 · 입금 1,300,000", "profit": "+7,972,115 (+8.3%)", "dividend": ""}, {"ym": "2026-06", "eval": "105,872,505", "sub": "퇴직제외 58,045,490 · 입금 1,300,000", "profit": "-632,460 (-0.6%)", "dividend": ""}, {"ym": "2026-07", "eval": "97,506,630", "sub": "퇴직제외 52,380,630 · 입금 2,641,494", "profit": "-11,007,369 (-10.4%)", "dividend": ""}, {"ym": "2026-08", "eval": "99,362,265", "sub": "퇴직제외 54,029,405 · 입금 1,300,000", "profit": "+555,635 (+0.6%)", "dividend": ""}, {"ym": "2026-09", "eval": "99,683,710", "sub": "퇴직제외 54,786,945 · 입금 1,300,000", "profit": "-978,555 (-1.0%)", "dividend": ""}, {"ym": "2026-10", "eval": "96,115,795", "sub": "퇴직제외 52,197,860 · 입금 2,700,031", "profit": "-6,267,946 (-6.3%)", "dividend": ""}, {"ym": "2026-11", "eval": "93,216,880", "sub": "퇴직제외 51,080,205 · 입금 1,300,000", "profit": "-4,198,915 (-4.4%)", "dividend": ""}, {"ym": "2026-12", "eval": "91,198,225", "sub": "퇴직제외 50,145,500 · 입금 800,000", "profit": "-2,818,655 (-3.0%)", "dividend": ""}], "dividends": [], "divMeta": {"KODEX 미국나스닥100": {"dps": 71, "months": [2, 5, 8, 11], "timing": "end", "kind": "quarter", "hist": {"2": 68, "5": 68, "8": 83, "11": 71}, "baseDps": 71, "code": "379810"}, "ACE 미국S&P500": {"dps": 59, "months": [2, 5, 8, 11], "timing": "end", "kind": "quarter", "hist": {"2": 65, "5": 62, "8": 66, "11": 59}, "baseDps": 59, "code": "360200"}, "ACE 금현물": {"dps": 1, "months": [1], "timing": "end", "kind": "year", "hist": {"1": 1}, "baseDps": 1, "code": "411060"}, "KODEX 인도 Nifty50": {"dps": 43, "months": [2, 5, 8, 11], "timing": "end", "kind": "quarter", "hist": {"2": 25, "5": 27, "8": 76, "11": 43}, "baseDps": 43, "code": "453810"}, "TIGER 미국나스닥채권혼합Fn": {"dps": 47, "months": [2, 5, 8, 11], "timing": "end", "kind": "quarter", "hist": {"2": 59, "5": 50, "8": 42, "11": 47}, "baseDps": 47, "code": "435420"}, "KIWOOM 미국우주데이터센터": {"dps": 0, "months": [], "timing": "end", "kind": "none", "hist": {}, "baseDps": 0, "code": "0207Z0"}}}, {"id": "tab-inlaw", "name": "처가집연금", "inLabel": "전체 포함", "exLabel": "제외분 뺌", "exBadge": "제외", "bases": {"ytd": "74,147,550", "mtd": "74,836,400", "today": "72,608,705"}, "accounts": [{"id": "inlaw-1", "name": "장인어른 [일반]", "memo": "", "extra": "", "principal": "35,000,000", "openDate": "2025-11-22", "maturityDate": "", "noMaturity": true, "group": "장인어른", "holdings": [{"id": "i-1-1", "name": "PLUS 고배당주", "target": "10", "current": "20,630", "buy": "20,582", "qty": "170"}, {"id": "i-1-2", "name": "ACE 금현물", "target": "5", "current": "22,215", "buy": "26,824", "qty": "77"}, {"id": "i-1-3", "name": "KODEX 미국배당커버드콜액티브", "target": "25", "current": "10,970", "buy": "12,609", "qty": "782"}, {"id": "i-1-4", "name": "TIGER 미국배당다우존스", "target": "50", "current": "14,375", "buy": "12,694", "qty": "1,233"}, {"id": "i-1-5", "name": "RISE 200위클리커버드콜", "target": "10", "current": "8,555", "buy": "10,361", "qty": "398"}]}, {"id": "inlaw-2", "name": "장모님 [일반]", "memo": "", "extra": "", "principal": "29,000,000", "openDate": "2025-12-09", "maturityDate": "", "noMaturity": true, "group": "장모님", "holdings": [{"id": "i-2-1", "name": "PLUS 고배당주", "target": "15", "current": "20,630", "buy": "21,415", "qty": "208"}, {"id": "i-2-2", "name": "KODEX 미국배당커버드콜액티브", "target": "25", "current": "10,970", "buy": "12,887", "qty": "638"}, {"id": "i-2-3", "name": "TIGER 미국배당다우존스", "target": "50", "current": "14,375", "buy": "12,972", "qty": "1,006"}, {"id": "i-2-4", "name": "RISE 200위클리커버드콜", "target": "10", "current": "8,555", "buy": "10,448", "qty": "324"}]}, {"id": "inlaw-3", "name": "장모님 [ISA]", "memo": "만기 2027.05.08", "extra": "", "principal": "10,000,000", "openDate": "2024-05-08", "maturityDate": "2027-05-08", "noMaturity": false, "group": "장모님", "holdings": [{"id": "i-3-1", "name": "KODEX 금액티브", "target": "30", "current": "10,317", "buy": "14,845", "qty": "246"}, {"id": "i-3-2", "name": "KODEX 미국나스닥100", "target": "70", "current": "23,055", "buy": "25,101", "qty": "263"}]}], "monthly": [{"ym": "2025-01", "eval": "73,635,015", "sub": "", "profit": "", "dividend": ""}, {"ym": "2025-02", "eval": "73,635,015", "sub": "", "profit": "", "dividend": ""}, {"ym": "2025-03", "eval": "73,635,015", "sub": "", "profit": "", "dividend": ""}, {"ym": "2025-04", "eval": "73,635,015", "sub": "", "profit": "", "dividend": ""}, {"ym": "2025-05", "eval": "73,635,015", "sub": "", "profit": "", "dividend": ""}, {"ym": "2025-06", "eval": "73,635,015", "sub": "", "profit": "", "dividend": ""}, {"ym": "2025-07", "eval": "73,635,015", "sub": "", "profit": "", "dividend": ""}, {"ym": "2025-08", "eval": "73,635,015", "sub": "", "profit": "", "dividend": ""}, {"ym": "2025-09", "eval": "73,635,015", "sub": "", "profit": "", "dividend": ""}, {"ym": "2025-10", "eval": "73,635,015", "sub": "", "profit": "", "dividend": ""}, {"ym": "2025-11", "eval": "74,493,705", "sub": "", "profit": "+858,690 (+1.2%)", "dividend": ""}, {"ym": "2025-12", "eval": "74,147,550", "sub": "", "profit": "-346,155 (-0.5%)", "dividend": "254,056"}, {"ym": "2026-01", "eval": "78,500,615", "sub": "", "profit": "+4,353,065 (+5.9%)", "dividend": "338,514"}, {"ym": "2026-02", "eval": "83,600,130", "sub": "", "profit": "+5,099,515 (+6.5%)", "dividend": "331,140"}, {"ym": "2026-03", "eval": "80,936,695", "sub": "", "profit": "-2,663,435 (-3.2%)", "dividend": "354,959"}, {"ym": "2026-04", "eval": "84,212,080", "sub": "", "profit": "+3,275,385 (+4.0%)", "dividend": "358,387"}, {"ym": "2026-05", "eval": "88,633,565", "sub": "", "profit": "+4,421,485 (+5.3%)", "dividend": "394,425"}, {"ym": "2026-06", "eval": "87,564,150", "sub": "", "profit": "-1,069,415 (-1.2%)", "dividend": "387,606"}, {"ym": "2026-07", "eval": "82,060,350", "sub": "", "profit": "-5,503,800 (-6.3%)", "dividend": "425,774"}, {"ym": "2026-08", "eval": "82,495,165", "sub": "", "profit": "+434,815 (+0.5%)", "dividend": "388,602"}, {"ym": "2026-09", "eval": "79,240,135", "sub": "", "profit": "-3,255,030 (-3.9%)", "dividend": "374,875"}, {"ym": "2026-10", "eval": "78,210,230", "sub": "", "profit": "-1,029,905 (-1.3%)", "dividend": "406,049"}, {"ym": "2026-11", "eval": "74,836,400", "sub": "", "profit": "-3,373,830 (-4.3%)", "dividend": "362,179"}, {"ym": "2026-12", "eval": "72,896,845", "sub": "", "profit": "-1,939,555 (-2.6%)", "dividend": "323,599"}], "dividends": [], "divMeta": {"KODEX 미국배당커버드콜액티브": {"dps": 92, "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "timing": "mid", "kind": "mid", "hist": {"1": 98, "2": 98, "3": 99, "4": 99, "5": 99, "6": 100, "7": 101, "8": 103, "9": 102, "10": 96, "11": 94, "12": 92}, "baseDps": 92, "code": "441640"}, "KODEX 미국나스닥100": {"dps": 71, "months": [2, 5, 8, 11], "timing": "end", "kind": "quarter", "hist": {"2": 68, "5": 68, "8": 83, "11": 71}, "baseDps": 71, "code": "379810"}, "PLUS 고배당주": {"dps": 103, "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "timing": "end", "kind": "monthEnd", "hist": {"1": 78, "2": 86, "3": 86, "4": 86, "5": 86, "6": 86, "7": 86, "8": 103, "9": 103, "10": 103, "11": 103, "12": 103}, "baseDps": 103, "code": "161510"}, "ACE 금현물": {"dps": 1, "months": [1], "timing": "end", "kind": "year", "hist": {"1": 1}, "baseDps": 1, "code": "411060"}, "TIGER 미국배당다우존스": {"dps": 30, "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "timing": "end", "kind": "monthEnd", "hist": {"1": 40, "2": 32, "3": 38, "4": 36, "5": 33, "6": 36, "7": 45, "8": 37, "9": 30, "10": 39, "11": 35, "12": 30}, "baseDps": 30, "code": "458730"}, "RISE 200위클리커버드콜": {"dps": 160, "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "timing": "end", "kind": "monthEnd", "hist": {"1": 160, "2": 180, "3": 200, "4": 210, "5": 237, "6": 265, "7": 280, "8": 235, "9": 240, "10": 240, "11": 200, "12": 160}, "baseDps": 160, "code": "475720"}, "KODEX 금액티브": {"dps": 0, "months": [], "timing": "end", "kind": "none", "hist": {}, "baseDps": 0, "code": "0064K0"}}}]};
+  var EMBEDDED = {"version": 2, "activeTabId": "tab-ankwon", "tabs": [{"id": "tab-ankwon", "name": "안&권연금", "inLabel": "전체 포함", "exLabel": "제외분 뺌", "exBadge": "제외", "bases": {"ytd": "102,226,095", "mtd": "94,016,880", "today": "92,733,420"}, "accounts": [{"id": "acc-1", "name": "안창현 [키움 연금1]", "memo": "", "extra": "", "principal": "18,000,000", "openDate": "2024-01-01", "maturityDate": "", "noMaturity": true, "group": "연금", "holdings": [{"id": "h-1-1", "name": "KODEX 미국나스닥100", "target": "70", "current": "23,645", "buy": "25,274", "qty": "605"}, {"id": "h-1-2", "name": "ACE 금현물", "target": "20", "current": "22,295", "buy": "28,870", "qty": "180"}, {"id": "h-1-3", "name": "KODEX 인도 Nifty50", "target": "10", "current": "12,525", "buy": "11,465", "qty": "165"}]}, {"id": "acc-2", "name": "권영아 [키움 연금]", "memo": "", "extra": "", "principal": "15,400,000", "openDate": "2024-01-01", "maturityDate": "", "noMaturity": true, "group": "연금", "holdings": [{"id": "h-2-1", "name": "KODEX 미국나스닥100", "target": "70", "current": "23,645", "buy": "23,525", "qty": "503"}, {"id": "h-2-2", "name": "ACE 금현물", "target": "20", "current": "22,295", "buy": "29,590", "qty": "156"}, {"id": "h-2-3", "name": "KODEX 인도 Nifty50", "target": "10", "current": "12,525", "buy": "11,789", "qty": "138"}]}, {"id": "acc-3", "name": "안창현 [한투 IRP]", "memo": "", "extra": "", "principal": "9,000,000", "openDate": "2024-01-01", "maturityDate": "", "noMaturity": true, "group": "연금", "holdings": [{"id": "h-3-1", "name": "KODEX 미국나스닥100", "target": "45", "current": "23,645", "buy": "26,772", "qty": "219"}, {"id": "h-3-2", "name": "TIGER 미국나스닥채권혼합Fn", "target": "30", "current": "13,410", "buy": "12,914", "qty": "259"}, {"id": "h-3-3", "name": "KODEX 인도 Nifty50", "target": "10", "current": "12,525", "buy": "12,378", "qty": "93"}, {"id": "h-3-4", "name": "ACE 금현물", "target": "15", "current": "22,295", "buy": "27,900", "qty": "77"}]}, {"id": "acc-4", "name": "권영아 [한투 IRP]", "memo": "", "extra": "", "principal": "1,000,000", "openDate": "2024-01-01", "maturityDate": "", "noMaturity": true, "group": "연금", "holdings": [{"id": "h-4-1", "name": "ACE 미국S&P500", "target": "70", "current": "23,695", "buy": "21,260", "qty": "35"}, {"id": "h-4-2", "name": "TIGER 미국나스닥채권혼합Fn", "target": "30", "current": "13,410", "buy": "12,307", "qty": "28"}]}, {"id": "acc-5", "name": "안창현 [한투 퇴직연금]", "memo": "", "extra": "", "principal": "32,027,378", "openDate": "2024-01-01", "maturityDate": "", "noMaturity": true, "group": "퇴직연금", "holdings": [{"id": "h-5-1", "name": "KODEX 미국나스닥100", "target": "40", "current": "23,645", "buy": "27,136", "qty": "684"}, {"id": "h-5-2", "name": "TIGER 미국나스닥채권혼합Fn", "target": "30", "current": "13,410", "buy": "12,435", "qty": "979"}, {"id": "h-5-3", "name": "KODEX 인도 Nifty50", "target": "10", "current": "12,525", "buy": "12,556", "qty": "407"}, {"id": "h-5-4", "name": "KIWOOM 미국우주데이터센터", "target": "5", "current": "5,570", "buy": "9,907", "qty": "355"}, {"id": "h-5-5", "name": "ACE 금현물", "target": "15", "current": "22,295", "buy": "29,995", "qty": "272"}]}, {"id": "acc-6", "name": "안창현 [키움 연금2]", "memo": "", "extra": "", "principal": "1,650,000", "openDate": "2024-01-01", "maturityDate": "", "noMaturity": true, "group": "연금", "holdings": [{"id": "h-6-1", "name": "KODEX 미국나스닥100", "target": "100", "current": "23,645", "buy": "21,573", "qty": "77"}]}], "monthly": [{"ym": "2024-01", "eval": "22,022,058", "sub": "추정 · 입금 1,585,483", "profit": "+436,575 (+2.0%)", "dividend": ""}, {"ym": "2024-02", "eval": "24,085,014", "sub": "추정 · 입금 1,585,483", "profit": "+477,472 (+2.0%)", "dividend": ""}, {"ym": "2024-03", "eval": "26,189,693", "sub": "추정 · 입금 1,585,483", "profit": "+519,197 (+2.0%)", "dividend": ""}, {"ym": "2024-04", "eval": "28,336,941", "sub": "추정 · 입금 1,585,483", "profit": "+561,765 (+2.0%)", "dividend": ""}, {"ym": "2024-05", "eval": "30,527,618", "sub": "추정 · 입금 1,585,483", "profit": "+605,194 (+2.0%)", "dividend": ""}, {"ym": "2024-06", "eval": "32,762,602", "sub": "추정 · 입금 1,585,483", "profit": "+649,501 (+2.0%)", "dividend": ""}, {"ym": "2024-07", "eval": "35,042,789", "sub": "추정 · 입금 1,585,483", "profit": "+694,704 (+2.0%)", "dividend": ""}, {"ym": "2024-08", "eval": "37,369,094", "sub": "추정 · 입금 1,585,483", "profit": "+740,822 (+2.0%)", "dividend": ""}, {"ym": "2024-09", "eval": "39,742,450", "sub": "추정 · 입금 1,585,483", "profit": "+787,873 (+2.0%)", "dividend": ""}, {"ym": "2024-10", "eval": "42,163,807", "sub": "추정 · 입금 1,585,483", "profit": "+835,875 (+2.0%)", "dividend": ""}, {"ym": "2024-11", "eval": "44,634,138", "sub": "추정 · 입금 1,585,483", "profit": "+884,848 (+2.0%)", "dividend": ""}, {"ym": "2024-12", "eval": "47,154,432", "sub": "추정 · 입금 1,585,483", "profit": "+934,811 (+2.0%)", "dividend": ""}, {"ym": "2025-01", "eval": "49,725,701", "sub": "추정 · 입금 1,585,483", "profit": "+985,785 (+2.0%)", "dividend": ""}, {"ym": "2025-02", "eval": "52,348,974", "sub": "추정 · 입금 1,585,483", "profit": "+1,037,790 (+2.0%)", "dividend": ""}, {"ym": "2025-03", "eval": "55,025,304", "sub": "추정 · 입금 1,585,483", "profit": "+1,090,847 (+2.0%)", "dividend": ""}, {"ym": "2025-04", "eval": "57,755,764", "sub": "추정 · 입금 1,585,483", "profit": "+1,144,977 (+2.0%)", "dividend": ""}, {"ym": "2025-05", "eval": "60,541,448", "sub": "추정 · 입금 1,585,483", "profit": "+1,200,202 (+2.0%)", "dividend": ""}, {"ym": "2025-06", "eval": "63,383,475", "sub": "추정 · 입금 1,585,483", "profit": "+1,256,543 (+2.0%)", "dividend": ""}, {"ym": "2025-07", "eval": "66,282,982", "sub": "추정 · 입금 1,585,483", "profit": "+1,314,024 (+2.0%)", "dividend": ""}, {"ym": "2025-08", "eval": "69,241,133", "sub": "추정 · 입금 1,585,483", "profit": "+1,372,668 (+2.0%)", "dividend": ""}, {"ym": "2025-09", "eval": "72,259,114", "sub": "추정 · 입금 1,585,483", "profit": "+1,432,498 (+2.0%)", "dividend": ""}, {"ym": "2025-10", "eval": "75,338,135", "sub": "추정 · 입금 1,585,483", "profit": "+1,493,538 (+2.0%)", "dividend": ""}, {"ym": "2025-11", "eval": "78,479,431", "sub": "추정 · 입금 1,585,483", "profit": "+1,555,812 (+2.0%)", "dividend": ""}, {"ym": "2025-12", "eval": "81,684,260", "sub": "퇴직제외 41,726,190 · 입금 56,535,543", "profit": "", "dividend": ""}, {"ym": "2026-01", "eval": "89,026,060", "sub": "퇴직제외 45,474,730 · 입금 2,591,611", "profit": "+4,750,189 (+5.8%)", "dividend": ""}, {"ym": "2026-02", "eval": "88,573,260", "sub": "퇴직제외 45,793,690 · 입금 1,300,000", "profit": "-1,752,800 (-2.0%)", "dividend": ""}, {"ym": "2026-03", "eval": "87,766,615", "sub": "퇴직제외 45,912,495 · 입금 1,300,000", "profit": "-2,106,645 (-2.4%)", "dividend": ""}, {"ym": "2026-04", "eval": "95,932,850", "sub": "퇴직제외 50,608,725 · 입금 2,708,699", "profit": "+5,457,536 (+6.2%)", "dividend": ""}, {"ym": "2026-05", "eval": "105,204,965", "sub": "퇴직제외 56,868,415 · 입금 1,300,000", "profit": "+7,972,115 (+8.3%)", "dividend": ""}, {"ym": "2026-06", "eval": "105,872,505", "sub": "퇴직제외 58,045,490 · 입금 1,300,000", "profit": "-632,460 (-0.6%)", "dividend": ""}, {"ym": "2026-07", "eval": "97,506,630", "sub": "퇴직제외 52,380,630 · 입금 2,641,494", "profit": "-11,007,369 (-10.4%)", "dividend": ""}, {"ym": "2026-08", "eval": "99,362,265", "sub": "퇴직제외 54,029,405 · 입금 1,300,000", "profit": "+555,635 (+0.6%)", "dividend": ""}, {"ym": "2026-09", "eval": "99,683,710", "sub": "퇴직제외 54,786,945 · 입금 1,300,000", "profit": "-978,555 (-1.0%)", "dividend": ""}, {"ym": "2026-10", "eval": "96,115,795", "sub": "퇴직제외 52,197,860 · 입금 2,700,031", "profit": "-6,267,946 (-6.3%)", "dividend": ""}, {"ym": "2026-11", "eval": "93,216,880", "sub": "퇴직제외 51,080,205 · 입금 1,300,000", "profit": "-4,198,915 (-4.4%)", "dividend": ""}, {"ym": "2026-12", "eval": "91,198,225", "sub": "퇴직제외 50,145,500 · 입금 800,000", "profit": "-2,818,655 (-3.0%)", "dividend": ""}], "dividends": [], "divMeta": {"KODEX 미국나스닥100": {"dps": 71, "months": [2, 5, 8, 11], "timing": "end", "kind": "quarter", "hist": {"2": 68, "5": 68, "8": 83, "11": 71}, "baseDps": 71, "code": "379810"}, "ACE 금현물": {"dps": 1, "months": [1], "timing": "end", "kind": "year", "hist": {"1": 1}, "baseDps": 1, "code": "411060"}, "KODEX 인도 Nifty50": {"dps": 43, "months": [2, 5, 8, 11], "timing": "end", "kind": "quarter", "hist": {"2": 25, "5": 27, "8": 76, "11": 43}, "baseDps": 43, "code": "453810"}, "TIGER 미국나스닥채권혼합Fn": {"dps": 47, "months": [2, 5, 8, 11], "timing": "end", "kind": "quarter", "hist": {"2": 59, "5": 50, "8": 42, "11": 47}, "baseDps": 47, "code": "435420"}, "ACE 미국S&P500": {"dps": 59, "months": [2, 5, 8, 11], "timing": "end", "kind": "quarter", "hist": {"2": 65, "5": 62, "8": 66, "11": 59}, "baseDps": 59, "code": "360200"}, "KIWOOM 미국우주데이터센터": {"dps": 0, "months": [], "timing": "end", "kind": "none", "hist": {}, "baseDps": 0, "code": "0207Z0"}}}, {"id": "tab-inlaw", "name": "처가집연금", "inLabel": "전체 포함", "exLabel": "제외분 뺌", "exBadge": "제외", "bases": {"ytd": "74,147,550", "mtd": "74,836,400", "today": "72,608,705"}, "accounts": [{"id": "inlaw-1", "name": "장인어른 [일반]", "memo": "", "extra": "", "principal": "35,000,000", "openDate": "2025-11-22", "maturityDate": "", "noMaturity": true, "group": "장인어른", "holdings": [{"id": "i-1-1", "name": "PLUS 고배당주", "target": "10", "current": "20,760", "buy": "20,582", "qty": "170"}, {"id": "i-1-2", "name": "ACE 금현물", "target": "5", "current": "22,295", "buy": "26,824", "qty": "77"}, {"id": "i-1-3", "name": "KODEX 미국배당커버드콜액티브", "target": "25", "current": "10,920", "buy": "12,609", "qty": "782"}, {"id": "i-1-4", "name": "TIGER 미국배당다우존스", "target": "50", "current": "14,205", "buy": "12,694", "qty": "1,233"}, {"id": "i-1-5", "name": "RISE 200위클리커버드콜", "target": "10", "current": "8,965", "buy": "10,361", "qty": "398"}]}, {"id": "inlaw-2", "name": "장모님 [일반]", "memo": "", "extra": "", "principal": "29,000,000", "openDate": "2025-12-09", "maturityDate": "", "noMaturity": true, "group": "장모님", "holdings": [{"id": "i-2-1", "name": "PLUS 고배당주", "target": "15", "current": "20,760", "buy": "21,415", "qty": "208"}, {"id": "i-2-2", "name": "KODEX 미국배당커버드콜액티브", "target": "25", "current": "10,920", "buy": "12,887", "qty": "638"}, {"id": "i-2-3", "name": "TIGER 미국배당다우존스", "target": "50", "current": "14,205", "buy": "12,972", "qty": "1,006"}, {"id": "i-2-4", "name": "RISE 200위클리커버드콜", "target": "10", "current": "8,965", "buy": "10,448", "qty": "324"}]}, {"id": "inlaw-3", "name": "장모님 [ISA]", "memo": "만기 2027.05.08", "extra": "", "principal": "10,000,000", "openDate": "2024-05-08", "maturityDate": "2027-05-08", "noMaturity": false, "group": "장모님", "holdings": [{"id": "i-3-1", "name": "KODEX 금액티브", "target": "30", "current": "10,365", "buy": "14,845", "qty": "246"}, {"id": "i-3-2", "name": "KODEX 미국나스닥100", "target": "70", "current": "23,645", "buy": "25,101", "qty": "263"}]}], "monthly": [{"ym": "2025-01", "eval": "73,635,015", "sub": "", "profit": "", "dividend": ""}, {"ym": "2025-02", "eval": "73,635,015", "sub": "", "profit": "", "dividend": ""}, {"ym": "2025-03", "eval": "73,635,015", "sub": "", "profit": "", "dividend": ""}, {"ym": "2025-04", "eval": "73,635,015", "sub": "", "profit": "", "dividend": ""}, {"ym": "2025-05", "eval": "73,635,015", "sub": "", "profit": "", "dividend": ""}, {"ym": "2025-06", "eval": "73,635,015", "sub": "", "profit": "", "dividend": ""}, {"ym": "2025-07", "eval": "73,635,015", "sub": "", "profit": "", "dividend": ""}, {"ym": "2025-08", "eval": "73,635,015", "sub": "", "profit": "", "dividend": ""}, {"ym": "2025-09", "eval": "73,635,015", "sub": "", "profit": "", "dividend": ""}, {"ym": "2025-10", "eval": "73,635,015", "sub": "", "profit": "", "dividend": ""}, {"ym": "2025-11", "eval": "74,493,705", "sub": "", "profit": "+858,690 (+1.2%)", "dividend": ""}, {"ym": "2025-12", "eval": "74,147,550", "sub": "", "profit": "-346,155 (-0.5%)", "dividend": "254,056"}, {"ym": "2026-01", "eval": "78,500,615", "sub": "", "profit": "+4,353,065 (+5.9%)", "dividend": "338,514"}, {"ym": "2026-02", "eval": "83,600,130", "sub": "", "profit": "+5,099,515 (+6.5%)", "dividend": "331,140"}, {"ym": "2026-03", "eval": "80,936,695", "sub": "", "profit": "-2,663,435 (-3.2%)", "dividend": "354,959"}, {"ym": "2026-04", "eval": "84,212,080", "sub": "", "profit": "+3,275,385 (+4.0%)", "dividend": "358,387"}, {"ym": "2026-05", "eval": "88,633,565", "sub": "", "profit": "+4,421,485 (+5.3%)", "dividend": "394,425"}, {"ym": "2026-06", "eval": "87,564,150", "sub": "", "profit": "-1,069,415 (-1.2%)", "dividend": "387,606"}, {"ym": "2026-07", "eval": "82,060,350", "sub": "", "profit": "-5,503,800 (-6.3%)", "dividend": "425,774"}, {"ym": "2026-08", "eval": "82,495,165", "sub": "", "profit": "+434,815 (+0.5%)", "dividend": "388,602"}, {"ym": "2026-09", "eval": "79,240,135", "sub": "", "profit": "-3,255,030 (-3.9%)", "dividend": "374,875"}, {"ym": "2026-10", "eval": "78,210,230", "sub": "", "profit": "-1,029,905 (-1.3%)", "dividend": "406,049"}, {"ym": "2026-11", "eval": "74,836,400", "sub": "", "profit": "-3,373,830 (-4.3%)", "dividend": "362,179"}, {"ym": "2026-12", "eval": "72,896,845", "sub": "", "profit": "-1,939,555 (-2.6%)", "dividend": "323,599"}], "dividends": [], "divMeta": {"PLUS 고배당주": {"dps": 103, "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "timing": "end", "kind": "monthEnd", "hist": {"1": 78, "2": 86, "3": 86, "4": 86, "5": 86, "6": 86, "7": 86, "8": 103, "9": 103, "10": 103, "11": 103, "12": 103}, "baseDps": 103, "code": "161510"}, "ACE 금현물": {"dps": 1, "months": [1], "timing": "end", "kind": "year", "hist": {"1": 1}, "baseDps": 1, "code": "411060"}, "KODEX 미국배당커버드콜액티브": {"dps": 92, "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "timing": "mid", "kind": "mid", "hist": {"1": 98, "2": 98, "3": 99, "4": 99, "5": 99, "6": 100, "7": 101, "8": 103, "9": 102, "10": 96, "11": 94, "12": 92}, "baseDps": 92, "code": "441640"}, "TIGER 미국배당다우존스": {"dps": 30, "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "timing": "end", "kind": "monthEnd", "hist": {"1": 40, "2": 32, "3": 38, "4": 36, "5": 33, "6": 36, "7": 45, "8": 37, "9": 30, "10": 39, "11": 35, "12": 30}, "baseDps": 30, "code": "458730"}, "RISE 200위클리커버드콜": {"dps": 160, "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "timing": "end", "kind": "monthEnd", "hist": {"1": 160, "2": 180, "3": 200, "4": 210, "5": 237, "6": 265, "7": 280, "8": 235, "9": 240, "10": 240, "11": 200, "12": 160}, "baseDps": 160, "code": "475720"}, "KODEX 금액티브": {"dps": 0, "months": [], "timing": "end", "kind": "none", "hist": {}, "baseDps": 0, "code": "0064K0"}, "KODEX 미국나스닥100": {"dps": 71, "months": [2, 5, 8, 11], "timing": "end", "kind": "quarter", "hist": {"2": 68, "5": 68, "8": 83, "11": 71}, "baseDps": 71, "code": "379810"}}}]};
 
   var DEFAULT_FEED = [
     ["KODEX 미국나스닥100", 22590],
@@ -1390,7 +1326,7 @@ window.__bootPensionViewApp = function () {
   var state = null;
   try {
     var saved = READ_ONLY ? null : localStorage.getItem(STORAGE_KEY);
-    if (saved) state = filterReadOnlyTabs(sanitize(JSON.parse(saved)));
+    if (saved) state = sanitize(JSON.parse(saved));
   } catch (e) { state = null; }
   if (!state && EMBEDDED) state = filterReadOnlyTabs(sanitize(EMBEDDED));
   if (!state) state = blankState();
@@ -4465,7 +4401,7 @@ window.__bootPensionViewApp = function () {
     }, true);
     document.addEventListener("submit", function (e) { e.preventDefault(); }, true);
   }
-  try { var _roSave = document.getElementById("btn-save-sheet"); if (_roSave) _roSave.addEventListener("click", saveStateToSheet); } catch (e) {}
+
   document.getElementById("btn-load-sheet").addEventListener("click", function () { loadStateFromSheet(false, true); });
   document.getElementById("btn-sync-sheet").addEventListener("click", function () { toast("최신 시세를 불러오는 중..."); syncPricesFromSheet(false); });
 
@@ -4473,177 +4409,12 @@ window.__bootPensionViewApp = function () {
   try { window.addEventListener("hashchange", navHandleMove); } catch (err) {}
   render();
   save();
-  loadStateFromSheet(true, true);
+  syncPricesFromSheet(true);
   setInterval(function () { syncPricesFromSheet(true); }, 5 * 60 * 1000);
 })();
 };
+window.__bootPensionViewApp();
 </script>
-<script>
-(function () {
-  "use strict";
-  var CFG = {
-    salt: "nongsori-pension-view-salt-9c2f5a17b3de5f",
-    iters: 1200,
-    ct: "VJv1ddwnmnYTNnBJ330W6q4jr+mjEmvc7SwQqnYb4gCX3mV3/+t2QO6sUqLmyASwBiKWIuiazwEoc3C3oHm+BY1FA7aSVriHiCtvnbGu5jANgfAnfMKRR54kG4JHtj6pozK50sxO+8UhaoLl2yikS7Ry",
-    hash: "17a3d5b0f96126f325abde00a17a0999ccd0b20bc5b5a71aca1b4b6a07aeaeaf",
-    prefix: "https://" + ["script", "google", "com"].join(".") + "/macros/s/",
-    suffix: "exec",
-    storageKey: "pin_unlock_pension_view_v1",
-    globalName: "__PENSION_VIEW_WEBAPP_URL",
-    bootName: "__bootPensionViewApp"
-  };
 
-  /* --- 동기 SHA-256 (모든 브라우저에서 동작) --- */
-  function sha256(msg) {
-    var K = [
-      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
-      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
-      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
-      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
-      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
-      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
-      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
-      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
-    ];
-    function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
-    var ml = msg.length;
-    var total = ((ml + 9 + 63) >> 6) << 6;
-    var b = new Uint8Array(total);
-    for (var j = 0; j < ml; j++) b[j] = msg[j] & 255;
-    b[ml] = 0x80;
-    var bitLen = ml * 8;
-    var hi = Math.floor(bitLen / 4294967296), lo = bitLen >>> 0;
-    b[total - 8] = (hi >>> 24) & 255; b[total - 7] = (hi >>> 16) & 255; b[total - 6] = (hi >>> 8) & 255; b[total - 5] = hi & 255;
-    b[total - 4] = (lo >>> 24) & 255; b[total - 3] = (lo >>> 16) & 255; b[total - 2] = (lo >>> 8) & 255; b[total - 1] = lo & 255;
-    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
-    var W = new Array(64);
-    for (var off = 0; off < total; off += 64) {
-      for (var i = 0; i < 16; i++) {
-        W[i] = ((b[off + i * 4] << 24) | (b[off + i * 4 + 1] << 16) | (b[off + i * 4 + 2] << 8) | b[off + i * 4 + 3]);
-      }
-      for (i = 16; i < 64; i++) {
-        var s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
-        var s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
-        W[i] = (W[i - 16] + s0 + W[i - 7] + s1) | 0;
-      }
-      var a = H[0], bb = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
-      for (i = 0; i < 64; i++) {
-        var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
-        var ch = (e & f) ^ ((~e) & g);
-        var t1 = (h + S1 + ch + K[i] + W[i]) | 0;
-        var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
-        var maj = (a & bb) ^ (a & c) ^ (bb & c);
-        var t2 = (S0 + maj) | 0;
-        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;
-      }
-      H[0] = (H[0] + a) | 0; H[1] = (H[1] + bb) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
-      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
-    }
-    var out = [];
-    for (i = 0; i < 8; i++) {
-      out.push((H[i] >>> 24) & 255, (H[i] >>> 16) & 255, (H[i] >>> 8) & 255, H[i] & 255);
-    }
-    return out;
-  }
-  function hex(bytes) {
-    var s = "";
-    for (var i = 0; i < bytes.length; i++) { var x = bytes[i].toString(16); s += x.length < 2 ? "0" + x : x; }
-    return s;
-  }
-  function asciiBytes(str) {
-    var a = [];
-    for (var i = 0; i < str.length; i++) a.push(str.charCodeAt(i) & 255);
-    return a;
-  }
-  function decrypt(pin) {
-    var key = sha256(asciiBytes(CFG.salt + "|" + pin));
-    for (var i = 0; i < CFG.iters; i++) key = sha256(key);
-    var bin = atob(CFG.ct);
-    var out = "";
-    var ksBlock = -1, ks = null;
-    for (var j = 0; j < bin.length; j++) {
-      var blk = Math.floor(j / 32);
-      if (blk !== ksBlock) {
-        ks = sha256(key.concat([(blk >>> 24) & 255, (blk >>> 16) & 255, (blk >>> 8) & 255, blk & 255]));
-        ksBlock = blk;
-      }
-      out += String.fromCharCode((bin.charCodeAt(j) ^ ks[j % 32]) & 255);
-    }
-    return out;
-  }
-  function isValidUrl(url) {
-    if (typeof url !== "string") return false;
-    if (url.indexOf(CFG.prefix) !== 0) return false;
-    if (url.length <= 4 || url.slice(-4) !== CFG.suffix) return false;
-    return hex(sha256(asciiBytes(url))) === CFG.hash;
-  }
-  function unlock(url, persist) {
-    /* 보기전용 공유 페이지: 잠금 해제 상태를 저장하지 않습니다. (메모리에서만 유지, 열 때마다 PIN) */
-    void persist;
-    var gate = document.getElementById("pin-gate");
-    if (gate && gate.parentNode) gate.parentNode.removeChild(gate);
-    document.documentElement.classList.remove("pin-locked");
-    window[CFG.globalName] = url;
-    if (typeof window[CFG.bootName] === "function") window[CFG.bootName]();
-  }
-
-  /* 저장된 잠금 해제 상태를 읽지 않음 → 페이지를 열 때마다 PIN 입력 */
-
-  var input = "";
-  var busy = false;
-  var dotsWrap = document.getElementById("pin-dots");
-  var dots = dotsWrap ? dotsWrap.querySelectorAll("i") : [];
-  var msgEl = document.getElementById("pin-msg");
-  var card = document.getElementById("pin-card");
-
-  function paint() {
-    for (var i = 0; i < dots.length; i++) dots[i].className = i < input.length ? "on" : "";
-  }
-  function fail() {
-    busy = true;
-    if (dotsWrap) dotsWrap.classList.add("err");
-    if (msgEl) msgEl.classList.add("show");
-    if (card) card.classList.add("shake");
-    setTimeout(function () {
-      if (card) card.classList.remove("shake");
-      if (dotsWrap) dotsWrap.classList.remove("err");
-      input = "";
-      paint();
-      busy = false;
-    }, 520);
-  }
-  function press(k) {
-    if (busy) return;
-    if (k === "del") { input = input.slice(0, -1); paint(); return; }
-    if (k.length !== 1 || k < "0" || k > "9" || input.length >= 4) return;
-    input += k;
-    paint();
-    if (input.length === 4) {
-      var url = null;
-      try { url = decrypt(input); } catch (e) { url = null; }
-      if (isValidUrl(url)) {
-        busy = true;
-        setTimeout(function () { unlock(url, false); }, 120);
-      } else {
-        fail();
-      }
-    }
-  }
-  var pad = document.getElementById("pin-pad");
-  if (pad) {
-    pad.addEventListener("click", function (ev) {
-      var t = ev.target;
-      var b = t && t.closest ? t.closest("button[data-k]") : null;
-      if (b) press(b.getAttribute("data-k"));
-    });
-  }
-  document.addEventListener("keydown", function (ev) {
-    if (!document.getElementById("pin-gate")) return;
-    if (ev.key && ev.key.length === 1 && ev.key >= "0" && ev.key <= "9") { press(ev.key); ev.preventDefault(); }
-    else if (ev.key === "Backspace") { press("del"); ev.preventDefault(); }
-  });
-  paint();
-})();
-</script>
 </body>
 </html>
