@@ -4525,8 +4525,7 @@ window.__bootPensionApp = function () {
     if (url.length <= 4 || url.slice(-4) !== CFG.suffix) return false;
     return hex(sha256(asciiBytes(url))) === CFG.hash;
   }
-  function unlock(url, persist) {
-    if (persist) { try { localStorage.setItem(CFG.storageKey, url); } catch (e) {} }
+  function unlock(url) {
     var gate = document.getElementById("pin-gate");
     if (gate && gate.parentNode) gate.parentNode.removeChild(gate);
     document.documentElement.classList.remove("pin-locked");
@@ -4534,10 +4533,14 @@ window.__bootPensionApp = function () {
     if (typeof window[CFG.bootName] === "function") window[CFG.bootName]();
   }
 
-  var saved = null;
-  try { saved = localStorage.getItem(CFG.storageKey); } catch (e) { saved = null; }
-  if (isValidUrl(saved)) { unlock(saved, false); return; }
-  if (saved) { try { localStorage.removeItem(CFG.storageKey); } catch (e) {} }
+  /* 매번 잠금: 잠금 해제 값을 저장/복원하지 않습니다.
+     - 이전 버전이 남긴 잠금 해제 값이 있으면 지웁니다.
+     - 앱을 열거나 새로고침할 때마다 항상 PIN 입력 화면부터 시작합니다.
+     - 뒤로가기 캐시(bfcache)로 되살아난 화면도 잠금 상태로 다시 엽니다. */
+  try { localStorage.removeItem(CFG.storageKey); } catch (e) {}
+  window.addEventListener("pageshow", function (ev) {
+    if (ev && ev.persisted) { try { location.reload(); } catch (e) {} }
+  });
 
   var input = "";
   var busy = false;
@@ -4573,7 +4576,7 @@ window.__bootPensionApp = function () {
       try { url = decrypt(input); } catch (e) { url = null; }
       if (isValidUrl(url)) {
         busy = true;
-        setTimeout(function () { unlock(url, true); }, 120);
+        setTimeout(function () { unlock(url); }, 120);
       } else {
         fail();
       }
