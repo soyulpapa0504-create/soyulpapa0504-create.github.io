@@ -550,7 +550,6 @@
   .dmx-edit .lb { font-size: 11.5px; font-weight: 700; color: var(--sub); line-height: 1.35; }
   .dmx-edit input { width: 108px; height: 36px; border: 1px solid var(--line-strong); border-radius: 10px; padding: 0 10px; font-size: 13.5px; font-weight: 800; text-align: right; font-family: inherit; background: #fff; color: var(--text); }
   .dmx-edit input:disabled { background: #eef1f4; color: var(--muted); }
-</style>
 
   /* ===== PIN 잠금 화면 ===== */
   html.pin-locked body > *:not(#pin-gate) { display: none !important; }
@@ -595,6 +594,7 @@
     75% { transform: translateX(-3px); } 90% { transform: translateX(3px); }
   }
   #pin-gate .pin-card.shake { animation: pinShake .38s ease; }
+</style>
 </head>
 <body>
 <div id="pin-gate" role="dialog" aria-modal="true" aria-label="잠금 화면">
