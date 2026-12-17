@@ -1,0 +1,25 @@
+{
+  "display": "standalone",
+  "background_color": "#f2f4f6",
+  "theme_color": "#3182f6",
+  "orientation": "portrait",
+  "lang": "ko",
+  "name": "연금주식관리",
+  "short_name": "연금관리",
+  "start_url": "/pension/",
+  "scope": "/pension/",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
