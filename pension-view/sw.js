@@ -3,9 +3,12 @@
    · 화면(HTML 탐색 요청)은 **네트워크 우선**: 온라인이면 항상 서버의 최신 파일을 받고(HTTP 캐시도 건너뜀),
      오프라인일 때만 마지막으로 받아 둔 화면을 보여 줍니다. → 폰에 옛 버전(v33 등)이 남지 않습니다.
    · 아이콘·manifest 같은 정적 파일만 캐시 우선(뒤에서 조용히 갱신)
-   · 다른 출처(Apps Script JSONP 등)는 건드리지 않습니다. */
+   · 다른 출처(Apps Script JSONP 등)는 건드리지 않습니다.
+   · 캐시 이름에 이 앱만의 접두사(pensionview-)를 써서, 다른 앱의 캐시를 지우지 않습니다. */
 var VERSION = 'v35-2026-12-18';
-var CACHE = 'pension-view-' + VERSION;
+var PREFIX = 'pensionview-';
+var CACHE = PREFIX + VERSION;
+var LEGACY = ['pension-view-v35-2026-12-18'];
 var SHELL = ['index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -21,7 +24,11 @@ self.addEventListener('install', function (e) {
 self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.map(function (k) { return k === CACHE ? null : caches.delete(k); }));
+      return Promise.all(keys.map(function (k) {
+        if (k === CACHE) return null;
+        if (k.indexOf(PREFIX) === 0 || LEGACY.indexOf(k) >= 0) return caches.delete(k);
+        return null;                       /* 다른 앱(gagebu·pension…)의 캐시는 그대로 둔다 */
+      }));
     }).then(function () { return self.clients.claim(); })
   );
 });
