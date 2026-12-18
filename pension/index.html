@@ -36,7 +36,9 @@
   /* 손가락 확대/축소(핀치 줌) 끄기 — touch-action 에서 pinch-zoom 을 빼면 두 손가락 확대/축소가
      브라우저 단계에서 막히고, 한 손가락 스크롤(pan-x pan-y)은 그대로 동작합니다.
      v55(v36): body 바로 아래 스크립트가 touchstart·touchmove 를 document 에 { passive: false } 로
-     상시 등록해 두 손가락 순간 preventDefault — 스와이프 뒤 확대가 뚫리는 틈까지 막습니다. */
+     상시 등록해 두 손가락 순간 preventDefault — 스와이프 뒤 확대가 뚫리는 틈까지 막습니다.
+     v56: 배당 관리 → 과거 배당 기록에 연환산 배당률 표시 — 총 배당 옆 (연 X.X%),
+     각 월별 행 배당금 아래 (연 X.X%). 매 렌더마다 현재 배당 데이터·현재 평가액으로 동적 계산. */
   html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
@@ -120,6 +122,9 @@
   .div-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 2px; border-bottom: 1px solid var(--line); cursor: pointer; }
   .div-row:last-child { border-bottom: none; }
   .div-row:active { background: #f9fafb; }
+  /* v56: 과거 배당 기록 연환산 배당률 — 총 배당 옆·월별 행 배당금 아래 (연 X.X%) */
+  .div-rate { color: #e67700; font-weight: 800; }
+  .div-row-rate { font-size: 11px; font-weight: 700; color: #e67700; margin-top: 1px; white-space: nowrap; }
 
   .div-bars-wrap { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 12px 12px; margin-bottom: 10px; }
   .div-bars-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 6px; flex-wrap: wrap; }
@@ -653,7 +658,7 @@
     <header class="topbar">
       <div class="brand" id="topbar-left">
         <h1>연금 · 주식</h1>
-        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v55 · 2026-12-18</span></span>
+        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v56 · 2026-12-18</span></span>
       </div>
       <div class="top-actions">
         <button type="button" class="pill-btn yellow" id="btn-open-div">
@@ -1125,7 +1130,7 @@ window.__bootPensionApp = function () {
 
   var heroGroup = "ALL";
   var selectedAccId = null;
-  var VERSION = "v55 · 2026-12-18";
+  var VERSION = "v56 · 2026-12-18";
   var syncText = "시세 자동연동 · 5분 주기 · " + VERSION;
 
   /* ---------- v54 · 폰 시스템 뒤로가기: 팝업 → 계좌 상세 → 메인 ----------
@@ -3837,10 +3842,25 @@ window.__bootPensionApp = function () {
     var ymKeys = Object.keys(byYm).sort();
     var avgDiv = totalDiv / 12; // v49: 월평균은 12개월 기준
 
+    // v56: 연환산 배당률 — 고정값이 아니라 매 렌더마다 지금의 dividends 데이터와 선택 계정의
+    // 현재 총 평가액(calcTabTotal)으로 다시 계산한다. + 배당 입력으로 추가·수정해도 즉시 반영된다.
+    //   · 총 배당: 기록된 월 수 기준 월평균 × 12 (12개월이 다 찬 해·2026년은 연 총배당 그대로)
+    //     예) 2026년 4,446,109원 ÷ 12개월 × 12 ÷ 평가액 72,116,545원 × 100 = 6.2%
+    //   · 월별 행: 해당 월 배당금 × 12 ÷ 평가액 × 100 (월배당률 × 12)
+    var divEvalSum = calcTabTotal(tab);
+    var divMonths = ymKeys.length;
+    function divAnnualRateTxt(annualAmount) {
+      if (!(divEvalSum > 0) || !(annualAmount > 0)) return "";
+      return "(연 " + (annualAmount / divEvalSum * 100).toFixed(1) + "%)";
+    }
+    var annualDiv = divMonths > 0 ? totalDiv / divMonths * 12 : 0;
+    var totalRateTxt = divAnnualRateTxt(annualDiv);
+
     var sumEl = document.getElementById("div-summary");
     if (shown.length > 0) {
       sumEl.style.display = "flex";
-      sumEl.innerHTML = '<span>총 배당 <b>' + fmt(Math.round(totalDiv)) + '원</b></span>' +
+      sumEl.innerHTML = '<span>총 배당 <b>' + fmt(Math.round(totalDiv)) + '원</b>' +
+        (totalRateTxt ? ' <span class="div-rate">' + totalRateTxt + '</span>' : '') + '</span>' +
         '<span>월평균 <b>' + fmt(Math.round(avgDiv)) + '원</b> (12개월 기준)</span>';
     } else {
       sumEl.style.display = "none";
@@ -3867,12 +3887,17 @@ window.__bootPensionApp = function () {
     }
     listEl.innerHTML = shown.map(function (r) {
       var realIdx = tab.dividends.indexOf(r);
+      var rowAmt = num(r.amount) || 0;
+      var rowRateTxt = divAnnualRateTxt(rowAmt * 12);
       return '<div class="div-row" data-div-idx="' + realIdx + '">' +
         '<div>' +
           '<div style="font-size:14px;font-weight:700">' + esc(r.ym || "—") + ' <span style="font-weight:600;color:var(--sub);font-size:12px">' + esc(r.account || "") + '</span></div>' +
           (r.note ? '<div style="font-size:12px;color:var(--sub);margin-top:2px">' + esc(r.note) + '</div>' : '') +
         '</div>' +
-        '<div class="num" style="font-size:14px;font-weight:800;color:#e67700">+' + fmt(Math.round(num(r.amount) || 0)) + '원</div>' +
+        '<div class="num" style="text-align:right;flex-shrink:0;margin-left:8px">' +
+          '<div style="font-size:14px;font-weight:800;color:#e67700">+' + fmt(Math.round(rowAmt)) + '원</div>' +
+          (rowRateTxt ? '<div class="div-row-rate">' + rowRateTxt + '</div>' : '') +
+        '</div>' +
       '</div>';
     }).join("");
   }
