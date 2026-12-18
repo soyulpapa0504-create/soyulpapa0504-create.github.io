@@ -97,7 +97,7 @@
     display: flex; align-items: center; justify-content: center;
   }
   .ac-logo img { max-width: 100%; max-height: 44px; width: auto; height: auto; object-fit: contain; display: block; }
-  .ac-name { display: flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 12.5px; font-weight: 800; color: var(--sub); letter-spacing: -0.01em; line-height: 1.2; white-space: nowrap; }
+  .ac-name { display: flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 12px; font-weight: 800; color: var(--sub); letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; }
   .ac-name .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .acct-card.on .ac-name { color: var(--ac-ink); }
   .ac-badge { flex: none; font-size: 10px; font-weight: 800; color: #fff; background: var(--ac); border-radius: 999px; padding: 2px 6px; line-height: 1.15; }
@@ -124,7 +124,7 @@
 
   /* ---------- 계정 탭 ---------- */
   .tabs { display: flex; gap: 4px; background: #e9edf1; border-radius: 14px; padding: 4px; }
-  .tab { flex: 1; min-width: 0; padding: 9px 2px; border-radius: 10px; font-size: 12.5px; font-weight: 700; color: var(--sub); white-space: nowrap; text-align: center; letter-spacing: -0.02em; }
+  .tab { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 5px 2px; border-radius: 10px; font-size: 12px; font-weight: 700; color: var(--sub); white-space: normal; word-break: keep-all; line-height: 1.16; text-align: center; letter-spacing: -0.03em; }
   .tab.on { background: #fff; color: var(--ac-ink, var(--text)); box-shadow: 0 2px 6px rgba(25,31,40,.09); }
 
   /* ---------- 내역 리스트 ---------- */
@@ -212,6 +212,20 @@
   .cb-row.off { opacity: .55; }
   .hint { margin-top: 10px; font-size: 12.5px; line-height: 1.55; color: var(--sub); background: #f6f8fa; border-radius: 12px; padding: 10px 12px; }
   .hint b { color: var(--text); }
+  /* 금액 수정 팝업 — 캐시백 적용 기간·특별 캐시백·평시 요율 안내 박스 */
+  .note-box {
+    --nb-ac: #3182f6; --nb-soft: #eef5ff;
+    margin-top: 12px; padding: 10px 12px 11px 13px;
+    border-radius: 13px; border: 1px solid rgba(25,31,40,.06);
+    border-left: 4px solid var(--nb-ac); background: var(--nb-soft);
+    font-size: 12.5px; line-height: 1.5; color: #3d4a5c; letter-spacing: -0.02em;
+    word-break: keep-all;
+  }
+  .note-box .nb-head { display: flex; align-items: center; gap: 4px; margin-bottom: 3px; font-size: 11px; font-weight: 800; color: var(--nb-ac); letter-spacing: -0.01em; }
+  .note-box .nb-body { display: block; }
+  .note-box b { color: var(--text); font-weight: 800; }
+  .note-box b.nb-lead { color: var(--nb-ac); font-size: 13px; }
+  .note-box.hide { display: none; }
 
   /* ---------- 토스트 ---------- */
   .toast { position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%) translateY(10px); background: #191f28; color: #fff; font-size: 13.5px; font-weight: 600; padding: 11px 16px; border-radius: 14px; opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; z-index: 60; max-width: 86vw; text-align: center; }
@@ -221,6 +235,9 @@
     .brand { font-size: 16px; }
     .ac-total { font-size: 17.5px; }
     .acct-card { padding: 12px 8px 9px; }
+    .ac-name { font-size: 11px; }
+    .tab { font-size: 11px; }
+    .sheet-title { font-size: 15px; }
   }
 </style>
 </head>
@@ -230,7 +247,7 @@
   <div class="tb-inner">
     <div class="tb-row1">
       <div class="brand">💳 지역화폐 잔액</div>
-      <span class="ver" id="verBadge">v4 · 2026-12-19</span>
+      <span class="ver" id="verBadge">v5 · 2026-12-19</span>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -305,6 +322,7 @@
           </div>
         </div>
       </div>
+      <div class="note-box hide" id="amtNote" role="note" aria-label="캐시백 안내"></div>
       <div class="hint" id="amtPreview"></div>
     </div>
     <div class="sheet-actions">
@@ -333,11 +351,19 @@
 
   var ACCOUNTS = ['온통대전', '온누리', '안창 계룡', '권영 계룡'];
   var DEFAULT_RATES = { '온통대전': 13, '온누리': 0, '안창 계룡': 13, '권영 계룡': 13 };
+  /* 계정 키(시트 호환)는 그대로 두고, 화면에 보여 줄 이름만 label로 바꾼다 */
   var META = {
-    '온통대전': { logo: 'assets/ontong.png', alt: '온통대전 로고', ac: '#2b323d', soft: '#f1f3f5', ink: '#191f28', badge: '' },
-    '온누리': { logo: 'assets/onnuri.png', alt: '온누리 디지털상품권 로고', ac: '#ff6100', soft: '#fff2e8', ink: '#cf4c00', badge: '' },
-    '안창 계룡': { logo: 'assets/gyeryong-blue.png', alt: '계룡상품권 로고', ac: '#1f5fe0', soft: '#edf3ff', ink: '#1646b8', badge: '안창' },
-    '권영 계룡': { logo: 'assets/gyeryong-pink.png', alt: '계룡상품권 로고', ac: '#e53b87', soft: '#fff0f6', ink: '#c3266c', badge: '권영' }
+    '온통대전': { label: '온통대전', logo: 'assets/ontong.png', alt: '온통대전 로고', ac: '#2b323d', soft: '#f1f3f5', ink: '#191f28', badge: '' },
+    '온누리': { label: '온누리', logo: 'assets/onnuri.png', alt: '온누리 디지털상품권 로고', ac: '#ff6100', soft: '#fff2e8', ink: '#cf4c00', badge: '' },
+    '안창 계룡': { label: '계룡상품권 안창현', logo: 'assets/gyeryong-blue.png', alt: '계룡상품권 로고', ac: '#1f5fe0', soft: '#edf3ff', ink: '#1646b8', badge: '' },
+    '권영 계룡': { label: '계룡상품권 권영아', logo: 'assets/gyeryong-pink.png', alt: '계룡상품권 로고', ac: '#e53b87', soft: '#fff0f6', ink: '#c3266c', badge: '' }
+  };
+  /* 금액 수정 팝업 안내 문구 기본값 — API가 notes를 내려주면 그 문구를 우선 쓴다 */
+  var DEFAULT_NOTES = {
+    '온통대전': '특별 캐시백 적용 · 11월 16일~12월 31일 한시적 캐시백 13% 적용 (월 한도 70만 원, 예산 소진 시 조기 종료 · 평시 0%)',
+    '온누리': '선차감 7% 적용 · 결제 후 캐시백 없음 (평시 0%, 12월 14일 10% 특판 조기 종료)',
+    '안창 계룡': '특별 캐시백 적용 · 12월 14일~12월 31일 한시적 캐시백 13% 적용 (월 한도 40만 원, 예산 소진 시 조기 종료 · 평시 10%)',
+    '권영 계룡': '특별 캐시백 적용 · 12월 14일~12월 31일 한시적 캐시백 13% 적용 (월 한도 40만 원, 예산 소진 시 조기 종료 · 평시 10%)'
   };
   var CHARGE_TYPES = { '충전': 1, '사용': 1, '기초': 1, '충전조정': 1 };
   var TYPE_LABEL = { '충전': '충전', '사용': '사용', '정책': '정책지원금', '캐시백': '캐시백', '충전조정': '충전조정', '기초': '기초' };
@@ -345,7 +371,7 @@
   var ADD_CHARGE_TYPES = [['충전', '충전금액'], ['정책', '정책지원금'], ['캐시백', '캐시백']];
   var CACHE_KEY = 'ontong_cache_v3';
 
-  var state = { items: [], rates: normRates(null), tab: 0, now: '', loaded: false };
+  var state = { items: [], rates: normRates(null), notes: {}, tab: 0, now: '', loaded: false };
   var cbSeq = 0;
 
   var $app = document.getElementById('app');
@@ -395,6 +421,12 @@
   function fmtRate(r) {
     var v = Math.round((Number(r) || 0) * 100) / 100;
     return String(v);
+  }
+  /* 요율 표시 전용 — 온누리는 후캐시백 0%(내부 계산은 그대로 0)지만 선차감 7%로 보여 준다 */
+  var RATE_TEXT = { '온누리': '선차감 7%' };
+  function rateLabel(acc) {
+    if (RATE_TEXT[acc]) return RATE_TEXT[acc];
+    return fmtRate(rateOf(acc)) + '%';
   }
   function md(dateStr) {
     var p = String(dateStr || '').split('-');
@@ -465,10 +497,35 @@
     }
     return out;
   }
+  function normNotes(n) {
+    var out = {};
+    if (!n) return out;
+    if (Array.isArray(n)) {
+      n.forEach(function (x) {
+        if (x && x.account && typeof x.note === 'string' && x.note.trim()) out[String(x.account)] = x.note.trim();
+      });
+      return out;
+    }
+    if (typeof n === 'object') {
+      ACCOUNTS.forEach(function (a) {
+        if (typeof n[a] === 'string' && n[a].trim()) out[a] = n[a].trim();
+      });
+    }
+    return out;
+  }
+  function labelOf(acc) {
+    var m = META[acc];
+    return (m && m.label) ? m.label : String(acc || '');
+  }
+  function noteOf(acc) {
+    var n = state.notes && state.notes[acc];
+    if (typeof n === 'string' && n.trim()) return n.trim();
+    return DEFAULT_NOTES[acc] || '';
+  }
 
   function saveCache() {
     try {
-      localStorage.setItem(CACHE_KEY, JSON.stringify({ now: state.now, items: state.items, rates: state.rates, at: Date.now() }));
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ now: state.now, items: state.items, rates: state.rates, notes: state.notes, at: Date.now() }));
     } catch (e) {}
   }
   function loadCache() {
@@ -478,6 +535,7 @@
       var c = JSON.parse(raw);
       state.items = normItems(c.items);
       state.rates = normRates(c.rates);
+      state.notes = normNotes(c.notes);
       state.now = c.now || '';
       return true;
     } catch (e) { return false; }
@@ -486,6 +544,7 @@
   function applyResp(r) {
     if (r && r.items) state.items = normItems(r.items);
     if (r && r.rates) state.rates = normRates(r.rates);
+    if (r && r.notes) state.notes = normNotes(r.notes);
     if (r && r.now) state.now = r.now;
     saveCache();
   }
@@ -498,6 +557,7 @@
     return jsonp({ action: 'get' }, 20000).then(function (r) {
       state.items = normItems(r.items);
       state.rates = normRates(r.rates);
+      state.notes = normNotes(r.notes);
       state.now = r.now || '';
       state.loaded = true;
       saveCache();
@@ -563,9 +623,9 @@
       g += '<div class="acct-card' + (on ? ' on' : '') + '" data-idx="' + i + '" data-acct="' + esc(acc) + '"' +
         ' style="--ac:' + m.ac + ';--ac-soft:' + m.soft + ';--ac-ink:' + m.ink + '">' +
         '<div class="ac-logo"><img src="' + m.logo + '" alt="' + esc(m.alt) + '" draggable="false"></div>' +
-        '<div class="ac-name"><span class="nm">' + esc(acc) + '</span>' +
+        '<div class="ac-name"><span class="nm">' + esc(labelOf(acc)) + '</span>' +
           (m.badge ? '<span class="ac-badge">' + esc(m.badge) + '</span>' : '') + '</div>' +
-        '<button type="button" class="ac-amt" data-field="charge" data-idx="' + i + '" aria-label="' + esc(acc) + ' 금액 수정">' +
+        '<button type="button" class="ac-amt" data-field="charge" data-idx="' + i + '" aria-label="' + esc(labelOf(acc)) + ' 금액 수정">' +
           '<span class="ac-total num">' + esc(won(totalOf(acc))) + '</span>' +
           '<span class="ac-pen" aria-hidden="true">✎</span>' +
         '</button>' +
@@ -573,7 +633,7 @@
           acctRow(i, 'charge', '충전', won(chargeOf(acc))) +
           acctRow(i, 'policy', '정책지원금', won(policyOf(acc))) +
           '<div class="ac-div"></div>' +
-          acctRow(i, 'rate', '캐시백율', fmtRate(rateOf(acc)) + '%', 'rate-val') +
+          acctRow(i, 'rate', '캐시백율', rateLabel(acc), 'rate-val') +
           acctRow(i, 'cash', '캐시백', won(cashOf(acc))) +
         '</div>' +
         '</div>';
@@ -585,13 +645,13 @@
     ACCOUNTS.forEach(function (acc, i) {
       var m = META[acc] || META['온통대전'];
       tabs += '<button type="button" role="tab" class="tab' + (i === state.tab ? ' on' : '') + '" data-tab="' + i + '"' +
-        ' style="--ac-ink:' + m.ink + '" aria-selected="' + (i === state.tab ? 'true' : 'false') + '">' + esc(acc) + '</button>';
+        ' style="--ac-ink:' + m.ink + '" aria-selected="' + (i === state.tab ? 'true' : 'false') + '">' + esc(labelOf(acc)) + '</button>';
     });
     $tabs.innerHTML = tabs;
 
     // 내역
     var acc = ACCOUNTS[state.tab];
-    $listAcct.textContent = '· ' + acc;
+    $listAcct.textContent = '· ' + labelOf(acc);
     var list = accountItems(acc);
     $listCount.textContent = list.length ? (list.length + '건') : '';
     if (!list.length) {
@@ -668,11 +728,12 @@
   function openAmt(idx, field) {
     if (idx !== state.tab) { state.tab = idx; render(); }
     amtAcc = ACCOUNTS[idx];
-    document.getElementById('amtTitle').textContent = '금액 수정 · ' + amtAcc;
+    document.getElementById('amtTitle').textContent = '금액 수정 · ' + labelOf(amtAcc);
     document.getElementById('amtCharge').value = String(Math.round(chargeOf(amtAcc)));
     document.getElementById('amtPolicy').value = String(Math.round(policyOf(amtAcc)));
     document.getElementById('amtCash').value = String(Math.round(cashOf(amtAcc)));
-    document.getElementById('amtRateVal').textContent = fmtRate(rateOf(amtAcc)) + '%';
+    document.getElementById('amtRateVal').textContent = rateLabel(amtAcc);
+    paintNote();
     paintAmtPreview();
     var body = document.getElementById('amtBody');
     if (body) body.scrollTop = 0;
@@ -703,6 +764,26 @@
     if (!isFinite(k)) k = 0;
     return { charge: Math.round(c), policy: Math.round(p), cash: Math.round(k) };
   }
+  function paintNote() {
+    var box = document.getElementById('amtNote');
+    if (!box) return;
+    var txt = amtAcc ? noteOf(amtAcc) : '';
+    if (!txt) { box.classList.add('hide'); box.innerHTML = ''; return; }
+    var m = META[amtAcc] || META['온통대전'];
+    box.style.setProperty('--nb-ac', m.ac);
+    box.style.setProperty('--nb-soft', m.soft);
+    var p = txt.indexOf(' · ');
+    function emph(s) {
+      return s.replace(/(\d{1,2}월 \d{1,2}일(?:~\d{1,2}월 \d{1,2}일)?|평시 \d+(?:\.\d+)?%|\d+(?:\.\d+)?%)/g, '<b>$1</b>');
+    }
+    var body = p > 0
+      ? '<b class="nb-lead">' + esc(txt.slice(0, p)) + '</b> · ' + emph(esc(txt.slice(p + 3)))
+      : emph(esc(txt));
+    var ic = amtAcc === '온누리' ? '🏷' : '🎁';
+    box.innerHTML = '<div class="nb-head"><span aria-hidden="true">' + ic + '</span>캐시백 안내</div>' +
+      '<div class="nb-body">' + body + '</div>';
+    box.classList.remove('hide');
+  }
   function paintAmtPreview() {
     if (!amtAcc) return;
     var v = readAmtInputs();
@@ -712,7 +793,7 @@
     if (v.policy !== curP) parts.push('정책지원금 ' + deltaWon(v.policy - curP));
     if (v.cash !== curK) parts.push('캐시백 ' + deltaWon(v.cash - curK));
     var html = '총액 = 충전금액 <b>' + esc(won(v.charge)) + '</b> + 정책지원금 <b>' + esc(won(v.policy)) + '</b> = <b>' + esc(won(v.charge + v.policy)) + '</b>' +
-      '<br>캐시백은 총액에 넣지 않고 따로 쌓여요. 캐시백율(' + esc(fmtRate(rateOf(amtAcc))) + '%)은 자동 반영돼 수정할 수 없어요.';
+      '<br>캐시백은 총액에 넣지 않고 따로 쌓여요. 캐시백율(' + esc(rateLabel(amtAcc)) + ')은 자동 반영돼 수정할 수 없어요.';
     if (parts.length) html += '<br>바뀌는 값: <b>' + esc(parts.join(', ')) + '</b>';
     else html += '<br>바꾼 값이 없어요.';
     document.getElementById('amtPreview').innerHTML = html;
@@ -814,13 +895,13 @@
     var memoInp = document.getElementById('editMemo');
     if (which === 'use') {
       edit.mode = 'addUse'; edit.type = '사용';
-      document.getElementById('editTitle').textContent = '사용 · ' + acc;
+      document.getElementById('editTitle').textContent = '사용 · ' + labelOf(acc);
       memoInp.placeholder = '사용처나 메모 (선택)';
       var cbCheck = document.getElementById('cbCheck');
       cbCheck.checked = rateOf(acc) > 0;
     } else {
       edit.mode = 'addCharge'; edit.type = '충전';
-      document.getElementById('editTitle').textContent = '충전 · ' + acc;
+      document.getElementById('editTitle').textContent = '충전 · ' + labelOf(acc);
       memoInp.placeholder = '메모 (선택)';
     }
     paintTypeChips();
@@ -841,7 +922,7 @@
     edit.id = item.id;
     edit.type = item.type || '충전';
     edit.deleted = false;
-    document.getElementById('editTitle').textContent = '내역 수정 · ' + item.account;
+    document.getElementById('editTitle').textContent = '내역 수정 · ' + labelOf(item.account);
     document.getElementById('editAmount').value = (edit.type === '충전' || edit.type === '사용') ? Math.abs(item.amount) : item.amount;
     document.getElementById('editDate').value = item.date || todayStr();
     document.getElementById('editMemo').value = item.memo || '';
