@@ -118,6 +118,16 @@
   .ac-row b { min-width: 0; font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ac-row b.rate-val { color: var(--ac-ink); }
   .ac-div { border-top: 1.5px dashed #dde2e7; margin: 6px 2px; }
+  /* 월 한도 현황 (캐시백 행 아래 · 한 줄 + 얇은 진행률 바) */
+  .ac-lim { display: block; width: 100%; margin: 6px -3px 0; padding: 6px 5px 5px; border-radius: 8px; text-align: left; background: #f6f8fa; transition: background .1s; }
+  .ac-lim:active { background: var(--ac-soft); }
+  .ac-lim-top { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; min-width: 0; }
+  .ac-lim-top span { flex: none; font-size: 10.5px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+  .ac-lim-top b { min-width: 0; font-size: 11px; font-weight: 800; color: var(--ac-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ac-lim-top b.over { color: var(--red); }
+  .ac-lim-bar { height: 4px; margin-top: 4px; border-radius: 99px; background: #e3e8ee; overflow: hidden; }
+  .ac-lim-bar i { display: block; height: 100%; border-radius: 99px; background: var(--ac); transition: width .25s; }
+  .ac-lim.over .ac-lim-bar i { background: var(--red); }
 
   /* ---------- 카드 공통 ---------- */
   .card { background: var(--card); border-radius: var(--radius); padding: 14px 14px 10px; margin-top: 12px; box-shadow: 0 4px 16px rgba(25,31,40,.04); }
@@ -226,6 +236,21 @@
   .note-box b { color: var(--text); font-weight: 800; }
   .note-box b.nb-lead { color: var(--nb-ac); font-size: 13px; }
   .note-box.hide { display: none; }
+  /* 금액 수정 팝업 — 이번 달 월 한도 사용액 */
+  .lim-box { --ac: var(--blue); margin-top: 10px; padding: 10px 11px 11px; border-radius: 13px; background: #f6f8fa; }
+  .lim-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+  .lim-head > span:first-child { font-size: 12.5px; font-weight: 700; color: var(--sub); }
+  .lim-head em { font-style: normal; color: var(--muted); font-weight: 700; margin-left: 0; }
+  .lim-head .lim-cap { flex: none; font-size: 11.5px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+  .lim-inline { display: flex; align-items: center; gap: 8px; }
+  .lim-inline input { flex: 1; min-width: 0; border: 1.5px solid #e3e8ee; background: #fff; border-radius: 13px; padding: 10px 11px; font-size: 17px; font-weight: 800; color: var(--text); outline: none; letter-spacing: -0.02em; }
+  .lim-inline input:focus { border-color: var(--blue); }
+  .lim-rem { flex: none; font-size: 11.5px; font-weight: 800; color: var(--sub); text-align: right; line-height: 1.25; white-space: nowrap; }
+  .lim-box.over .lim-rem { color: var(--red); }
+  .lim-bar { height: 5px; margin-top: 8px; border-radius: 99px; background: #e3e8ee; overflow: hidden; }
+  .lim-bar i { display: block; height: 100%; border-radius: 99px; background: var(--ac); transition: width .2s; }
+  .lim-box.over .lim-bar i { background: var(--red); }
+  .lim-sub { margin-top: 6px; font-size: 11.5px; color: var(--sub); line-height: 1.4; }
 
   /* ---------- 토스트 ---------- */
   .toast { position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%) translateY(10px); background: #191f28; color: #fff; font-size: 13.5px; font-weight: 600; padding: 11px 16px; border-radius: 14px; opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; z-index: 60; max-width: 86vw; text-align: center; }
@@ -247,7 +272,7 @@
   <div class="tb-inner">
     <div class="tb-row1">
       <div class="brand">💳 지역화폐 잔액</div>
-      <span class="ver" id="verBadge">v5 · 2026-12-19</span>
+      <span class="ver" id="verBadge">v6 · 2026-12-19</span>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -322,6 +347,15 @@
           </div>
         </div>
       </div>
+      <div class="lim-box" id="amtLimBox">
+        <div class="lim-head"><span>이번 달 한도 사용액 <em id="amtLimMonth">12월</em></span><span class="lim-cap num" id="amtLimCap">한도 0원</span></div>
+        <div class="lim-inline">
+          <input id="amtLimit" type="tel" inputmode="numeric" placeholder="0" autocomplete="off" enterkeyhint="done" aria-label="이번 달 한도 사용액 (원)">
+          <div class="lim-rem num" id="amtLimRem">남은 0원</div>
+        </div>
+        <div class="lim-bar"><i id="amtLimBar" style="width:0%"></i></div>
+        <div class="lim-sub" id="amtLimSub"></div>
+      </div>
       <div class="note-box hide" id="amtNote" role="note" aria-label="캐시백 안내"></div>
       <div class="hint" id="amtPreview"></div>
     </div>
@@ -366,7 +400,10 @@
     '권영 계룡': '특별 캐시백 적용 · 12월 14일~12월 31일 한시적 캐시백 13% 적용 (월 한도 40만 원, 예산 소진 시 조기 종료 · 평시 10%)'
   };
   var CHARGE_TYPES = { '충전': 1, '사용': 1, '기초': 1, '충전조정': 1 };
-  var TYPE_LABEL = { '충전': '충전', '사용': '사용', '정책': '정책지원금', '캐시백': '캐시백', '충전조정': '충전조정', '기초': '기초' };
+  /* 월 한도(2026-12 기준) — 구분 '한도' 행은 월 한도 사용액 보정 전용으로 잔액 합산에 넣지 않는다 */
+  var LIMIT_TYPE = '한도';
+  var LIMITS = { '온통대전': 700000, '온누리': 1000000, '안창 계룡': 400000, '권영 계룡': 400000 };
+  var TYPE_LABEL = { '충전': '충전', '사용': '사용', '정책': '정책지원금', '캐시백': '캐시백', '충전조정': '충전조정', '기초': '기초', '한도': '월 한도' };
   var EDIT_TYPES = ['충전', '사용', '정책', '캐시백', '충전조정', '기초'];
   var ADD_CHARGE_TYPES = [['충전', '충전금액'], ['정책', '정책지원금'], ['캐시백', '캐시백']];
   var CACHE_KEY = 'ontong_cache_v3';
@@ -599,13 +636,68 @@
     return state.items.some(function (x) { return x.account === acc && CHARGE_TYPES[x.type]; });
   }
   function accountItems(acc) {
-    var list = state.items.filter(function (x) { return x.account === acc; });
+    /* 한도 보정 행은 내역 목록에 보이지 않는다 (잔액 합산에도 관여하지 않음) */
+    var list = state.items.filter(function (x) { return x.account === acc && x.type !== LIMIT_TYPE; });
     list.sort(function (a, b) {
       if (a.date !== b.date) return a.date < b.date ? 1 : -1;
       if (a.updatedAt !== b.updatedAt) return a.updatedAt < b.updatedAt ? 1 : -1;
       return a.id < b.id ? 1 : -1;
     });
     return list;
+  }
+
+  /* ---------- 월 한도 (2026-12 · 이번 달 사용 + 직접 입력 보정) ---------- */
+  function ymOfToday() {
+    if (state.now && /^\d{4}-\d{2}/.test(state.now)) return state.now.slice(0, 7);
+    return todayStr().slice(0, 7);
+  }
+  function ymLabel(ym) { return (+String(ym).slice(5, 7)) + '월'; }
+  function limitOf(acc) { return LIMITS[acc] || 0; }
+  /* 이번 달(ym) 사용 내역 합계 + 한도 보정(±) */
+  function monthUseParts(acc, ym) {
+    var use = 0, adj = 0;
+    state.items.forEach(function (x) {
+      if (x.account !== acc || String(x.date || '').slice(0, 7) !== ym) return;
+      if (x.type === '사용') use += Math.abs(Number(x.amount) || 0);
+      else if (x.type === LIMIT_TYPE) adj += Number(x.amount) || 0;
+    });
+    return { use: use, adj: adj, total: use + adj };
+  }
+  function monthLimitRow(acc, ym) {
+    var found = null;
+    state.items.forEach(function (x) {
+      if (x.account === acc && x.type === LIMIT_TYPE && String(x.date || '').slice(0, 7) === ym) {
+        if (!found || String(x.updatedAt || '') >= String(found.updatedAt || '')) found = x;
+      }
+    });
+    return found;
+  }
+  /* 0원 / 70만원 · 12.3만원 / 40만원 처럼 짧게 */
+  function fmtWonShort(n) {
+    n = Math.round(Number(n) || 0);
+    if (n === 0) return '0원';
+    if (Math.abs(n) >= 10000) {
+      var r = Math.round((n / 10000) * 10) / 10;
+      return (r % 1 === 0 ? String(Math.round(r)) : r.toFixed(1)) + '만원';
+    }
+    return n.toLocaleString('ko-KR') + '원';
+  }
+  function limitPct(used, cap) {
+    if (!(cap > 0)) return 0;
+    return Math.max(0, Math.min(100, Math.round((used / cap) * 100)));
+  }
+  function acctLimitBlock(acc, idx) {
+    var ym = ymOfToday();
+    var cap = limitOf(acc);
+    var used = Math.max(0, Math.round(monthUseParts(acc, ym).total));
+    var over = used > cap;
+    var pct = limitPct(used, cap);
+    var rem = cap - used;
+    var aria = labelOf(acc) + ' 월 한도 사용액 ' + used.toLocaleString('ko-KR') + '원 / 한도 ' + cap.toLocaleString('ko-KR') + '원' + (rem >= 0 ? (', 남은 ' + rem.toLocaleString('ko-KR') + '원') : (', 초과 ' + (-rem).toLocaleString('ko-KR') + '원'));
+    return '<button type="button" class="ac-lim' + (over ? ' over' : '') + '" data-field="limit" data-idx="' + idx + '" aria-label="' + esc(aria) + '">' +
+      '<div class="ac-lim-top"><span>월 한도</span><b class="num' + (over ? ' over' : '') + '">' + esc(fmtWonShort(used) + ' / ' + fmtWonShort(cap)) + '</b></div>' +
+      '<div class="ac-lim-bar"><i style="width:' + pct + '%"></i></div>' +
+    '</button>';
   }
 
   /* ---------- 렌더 ---------- */
@@ -635,6 +727,7 @@
           '<div class="ac-div"></div>' +
           acctRow(i, 'rate', '캐시백율', rateLabel(acc), 'rate-val') +
           acctRow(i, 'cash', '캐시백', won(cashOf(acc))) +
+          acctLimitBlock(acc, i) +
         '</div>' +
         '</div>';
     });
@@ -721,9 +814,33 @@
   });
   syncViewport();
 
+  /* ---------- 뒤로가기(안드로이드 백 버튼) — 팝업이 열려 있으면 팝업만 닫는다 ---------- */
+  var histPushed = 0;   // 모달 때문에 pushState 해 둔 히스토리 엔트리 (0 또는 1)
+  var histSkip = 0;     // 우리가 직접 부른 history.back()의 popstate를 무시하기 위한 카운터
+  function pushModalHistory(kind) {
+    if (histPushed) return;
+    try { history.pushState({ ontongModal: kind }, ''); histPushed = 1; } catch (e) { histPushed = 0; }
+  }
+  function dropModalHistory() {
+    if (!histPushed) return;
+    histPushed = 0;
+    histSkip++;
+    try { history.back(); } catch (e) { histSkip = Math.max(0, histSkip - 1); }
+  }
+  function closeOpenModalVisual() {
+    if ($amtModal.classList.contains('show')) doCloseAmt();
+    else if ($editModal.classList.contains('show')) doCloseEdit();
+  }
+  window.addEventListener('popstate', function () {
+    if (histSkip > 0) { histSkip--; return; }
+    if (!histPushed) return;   // 팝업이 없을 때의 뒤로가기는 앱 밖으로 그대로
+    histPushed = 0;
+    closeOpenModalVisual();
+  });
+
   /* ---------- 금액란 터치 수정 팝업 ---------- */
   var amtAcc = '';
-  var amtFieldIds = { charge: 'amtCharge', policy: 'amtPolicy', cash: 'amtCash', rate: 'amtCharge' };
+  var amtFieldIds = { charge: 'amtCharge', policy: 'amtPolicy', cash: 'amtCash', rate: 'amtCharge', limit: 'amtLimit' };
 
   function openAmt(idx, field) {
     if (idx !== state.tab) { state.tab = idx; render(); }
@@ -733,36 +850,36 @@
     document.getElementById('amtPolicy').value = String(Math.round(policyOf(amtAcc)));
     document.getElementById('amtCash').value = String(Math.round(cashOf(amtAcc)));
     document.getElementById('amtRateVal').textContent = rateLabel(amtAcc);
+    document.getElementById('amtLimit').value = String(Math.max(0, Math.round(monthUseParts(amtAcc, ymOfToday()).total)));
     paintNote();
     paintAmtPreview();
     var body = document.getElementById('amtBody');
     if (body) body.scrollTop = 0;
     $amtModal.classList.add('show');
+    pushModalHistory('amt');
     syncViewport();
-    var focusId = amtFieldIds[field] || 'amtCharge';
-    setTimeout(function () {
-      try {
-        var el = document.getElementById(focusId);
-        el.focus({ preventScroll: true });
-        try { el.select(); } catch (e) {}
-        keepFocusedInSheet();
-      } catch (e) {}
-    }, 120);
+    /* 입력칸 자동 포커스·선택 없음 — 사용자가 직접 입력칸을 터치할 때만 키보드가 올라온다 */
     setTimeout(function () { syncViewport(); }, 380);
   }
-  function closeAmt() {
+  function doCloseAmt() {
     $amtModal.classList.remove('show');
     try { document.activeElement && document.activeElement.blur(); } catch (e) {}
     setTimeout(syncViewport, 60);
+  }
+  function closeAmt() {
+    dropModalHistory();
+    doCloseAmt();
   }
   function readAmtInputs() {
     var c = num(document.getElementById('amtCharge').value);
     var p = num(document.getElementById('amtPolicy').value);
     var k = num(document.getElementById('amtCash').value);
+    var l = num(document.getElementById('amtLimit').value);
     if (!isFinite(c)) c = 0;
     if (!isFinite(p)) p = 0;
     if (!isFinite(k)) k = 0;
-    return { charge: Math.round(c), policy: Math.round(p), cash: Math.round(k) };
+    if (!isFinite(l) || l < 0) l = 0;
+    return { charge: Math.round(c), policy: Math.round(p), cash: Math.round(k), limit: Math.round(l) };
   }
   function paintNote() {
     var box = document.getElementById('amtNote');
@@ -784,17 +901,45 @@
       '<div class="nb-body">' + body + '</div>';
     box.classList.remove('hide');
   }
+  function paintLimitBox() {
+    if (!amtAcc) return;
+    var box = document.getElementById('amtLimBox');
+    if (!box) return;
+    var ym = ymOfToday();
+    var cap = limitOf(amtAcc);
+    var parts = monthUseParts(amtAcc, ym);
+    var v = num(document.getElementById('amtLimit').value);
+    var used = (isFinite(v) && v >= 0) ? Math.round(v) : Math.max(0, Math.round(parts.total));
+    var rem = cap - used;
+    var over = rem < 0;
+    var m = META[amtAcc] || META['온통대전'];
+    box.style.setProperty('--ac', m.ac);
+    box.classList.toggle('over', over);
+    document.getElementById('amtLimMonth').textContent = ymLabel(ym);
+    document.getElementById('amtLimCap').textContent = '한도 ' + fmtWonShort(cap);
+    document.getElementById('amtLimRem').textContent = over ? ('초과 ' + fmtWonShort(-rem)) : ('남은 ' + fmtWonShort(rem));
+    document.getElementById('amtLimBar').style.width = limitPct(used, cap) + '%';
+    var sub = '이번 달 사용 내역 ' + won(parts.use);
+    if (parts.adj !== 0) sub += (parts.adj > 0 ? ' + 직접 입력 보정 ' : ' − 직접 입력 보정 ') + won(Math.abs(parts.adj));
+    sub += ' = ' + won(Math.max(0, parts.total));
+    if (used !== Math.max(0, Math.round(parts.total))) sub += ' → 저장하면 ' + won(used);
+    document.getElementById('amtLimSub').textContent = sub;
+  }
   function paintAmtPreview() {
     if (!amtAcc) return;
     var v = readAmtInputs();
+    paintLimitBox();
     var curC = Math.round(chargeOf(amtAcc)), curP = Math.round(policyOf(amtAcc)), curK = Math.round(cashOf(amtAcc));
-    var parts = [];
-    if (v.charge !== curC) parts.push('충전금액 ' + deltaWon(v.charge - curC));
-    if (v.policy !== curP) parts.push('정책지원금 ' + deltaWon(v.policy - curP));
-    if (v.cash !== curK) parts.push('캐시백 ' + deltaWon(v.cash - curK));
+    var curL = Math.max(0, Math.round(monthUseParts(amtAcc, ymOfToday()).total));
+    var changed = [];
+    if (v.charge !== curC) changed.push('충전금액 ' + deltaWon(v.charge - curC));
+    if (v.policy !== curP) changed.push('정책지원금 ' + deltaWon(v.policy - curP));
+    if (v.cash !== curK) changed.push('캐시백 ' + deltaWon(v.cash - curK));
+    if (v.limit !== curL) changed.push('월 한도 사용액 ' + deltaWon(v.limit - curL));
     var html = '총액 = 충전금액 <b>' + esc(won(v.charge)) + '</b> + 정책지원금 <b>' + esc(won(v.policy)) + '</b> = <b>' + esc(won(v.charge + v.policy)) + '</b>' +
-      '<br>캐시백은 총액에 넣지 않고 따로 쌓여요. 캐시백율(' + esc(rateLabel(amtAcc)) + ')은 자동 반영돼 수정할 수 없어요.';
-    if (parts.length) html += '<br>바뀌는 값: <b>' + esc(parts.join(', ')) + '</b>';
+      '<br>캐시백은 총액에 넣지 않고 따로 쌓여요. 캐시백율(' + esc(rateLabel(amtAcc)) + ')은 자동 반영돼 수정할 수 없어요.' +
+      '<br>월 한도 사용액은 잔액과 따로 세어요. 이번 달 사용 내역에 더해 <b>' + esc(fmtWonShort(v.limit)) + '</b> / ' + esc(fmtWonShort(limitOf(amtAcc))) + '으로 계산해요.';
+    if (changed.length) html += '<br>바뀌는 값: <b>' + esc(changed.join(', ')) + '</b>';
     else html += '<br>바꾼 값이 없어요.';
     document.getElementById('amtPreview').innerHTML = html;
   }
@@ -804,6 +949,8 @@
     var v = readAmtInputs();
     var acc = amtAcc;
     var curC = Math.round(chargeOf(acc)), curP = Math.round(policyOf(acc)), curK = Math.round(cashOf(acc));
+    var ym = ymOfToday();
+    var curL = Math.max(0, Math.round(monthUseParts(acc, ym).total));
     var today = todayStr();
     var ops = [];
     if (v.charge !== curC) {
@@ -822,7 +969,20 @@
         return jsonp({ action: 'save', item: JSON.stringify({ account: acc, date: today, type: '캐시백', amount: v.cash - curK, memo: '캐시백 수정' }) }, 20000);
       });
     }
+    if (v.limit !== curL) {
+      var limDelta = v.limit - curL;
+      var limRow = monthLimitRow(acc, ym);
+      ops.push(function () {
+        if (limRow) {
+          var newAmt = Math.round(Number(limRow.amount) || 0) + limDelta;
+          if (newAmt === 0) return jsonp({ action: 'delete', id: limRow.id }, 20000);
+          return jsonp({ action: 'save', item: JSON.stringify({ id: limRow.id, account: acc, date: limRow.date, type: LIMIT_TYPE, amount: newAmt, memo: ymLabel(ym) + ' 월 한도 보정' }) }, 20000);
+        }
+        return jsonp({ action: 'save', item: JSON.stringify({ account: acc, date: today, type: LIMIT_TYPE, amount: limDelta, memo: ymLabel(ym) + ' 월 한도 보정' }) }, 20000);
+      });
+    }
     if (!ops.length) { toast('변경된 금액이 없어요'); closeAmt(); return; }
+    var onlyLimit = (v.charge === curC && v.policy === curP && v.cash === curK && v.limit !== curL);
     var btn = document.getElementById('amtSave');
     btn.disabled = true; btn.textContent = '저장 중…';
     var chain = Promise.resolve();
@@ -833,7 +993,7 @@
       btn.disabled = false; btn.textContent = '저장';
       closeAmt();
       render();
-      toast('금액을 수정했어요');
+      toast(onlyLimit ? '월 한도 사용액을 저장했어요' : '금액을 수정했어요');
     }).catch(function () {
       btn.disabled = false; btn.textContent = '저장';
       toast('수정하지 못했어요 · 시트 상태를 다시 확인할게요');
@@ -908,8 +1068,9 @@
     updateCbRow();
     var eb = document.getElementById('editBody'); if (eb) eb.scrollTop = 0;
     $editModal.classList.add('show');
+    pushModalHistory('edit');
     syncViewport();
-    setTimeout(function () { try { document.getElementById('editAmount').focus({ preventScroll: true }); keepFocusedInSheet(); } catch (e) {} }, 120);
+    /* 입력칸 자동 포커스 없음 — 사용자가 직접 터치할 때만 키보드가 올라온다 */
   }
 
   function openEditRow(id) {
@@ -936,13 +1097,18 @@
     updateCbRow();
     var eb = document.getElementById('editBody'); if (eb) eb.scrollTop = 0;
     $editModal.classList.add('show');
+    pushModalHistory('edit');
     syncViewport();
   }
 
-  function closeEdit() {
+  function doCloseEdit() {
     $editModal.classList.remove('show');
     try { document.activeElement && document.activeElement.blur(); } catch (e) {}
     setTimeout(syncViewport, 60);
+  }
+  function closeEdit() {
+    dropModalHistory();
+    doCloseEdit();
   }
 
   function submitEdit() {
@@ -1039,7 +1205,6 @@
     var cur = num(inp.value);
     var q = Number(b.getAttribute('data-q'));
     inp.value = (isFinite(cur) ? cur : 0) + q;
-    inp.focus({ preventScroll: true });
     updateCbRow();
   });
   document.getElementById('editAmount').addEventListener('input', updateCbRow);
@@ -1064,6 +1229,12 @@
         submitAmt();
       }
     });
+  });
+  document.getElementById('amtLimit').addEventListener('input', paintAmtPreview);
+  document.getElementById('amtLimit').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    submitAmt();
   });
 
   /* ---------- 좌우 스와이프로 계정 전환 ---------- */
