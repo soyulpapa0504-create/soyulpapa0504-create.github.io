@@ -3774,7 +3774,11 @@ window.__bootPensionViewApp = function () {
     addBtn.style.display = "inline-flex";
 
     var tab = getActiveTab();
-    var list = ensureTabDividends(tab).slice().sort(function (a, b) {
+    // v56: 2025-12 이하는 첫 시작 기준점(YTD·시작 기준용)이라 원본 dividends 에는 그대로 두고,
+    //   과거 배당 기록의 연도 칩·총 배당·월평균·연환산 배당률·그래프·리스트 집계에서만 제외한다.
+    var list = ensureTabDividends(tab).filter(function (r) {
+      return String(r.ym || "") >= "2026-01";
+    }).slice().sort(function (a, b) {
       return (b.ym || "").localeCompare(a.ym || "");
     });
     document.getElementById("div-title").textContent = tab.name + " · 배당 관리";
@@ -3785,6 +3789,7 @@ window.__bootPensionViewApp = function () {
       if (y) yearsMap[y] = true;
     });
     var years = Object.keys(yearsMap).sort().reverse();
+    if (divYearFilter !== "ALL" && years.indexOf(divYearFilter) === -1) divYearFilter = "ALL";
     var curDivYr = new Date().getFullYear();
     var curDivYrStr = String(curDivYr);
     var pastDivYrs = years.filter(function (y) { return parseInt(y, 10) < curDivYr; });
