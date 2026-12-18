@@ -4420,10 +4420,21 @@ window.__bootPensionViewApp();
 </script>
 
 <script>
-/* v35: 서비스워커 등록 — 화면(HTML)은 네트워크 우선이라 온라인이면 항상 최신 버전, 오프라인일 때만 캐시 */
+/* v35: 서비스워커 등록 — 화면(HTML)은 네트워크 우선이라 온라인이면 항상 최신 버전, 오프라인일 때만 캐시.
+   처음 설치될 때(예전 화면을 캐시에서 보고 있던 경우)는 새 워커가 이 화면을 맡는 순간 한 번만 새로고침해
+   바로 최신(v35) 화면으로 넘어갑니다. 이미 최신 워커가 맡고 있으면 새로고침하지 않습니다. */
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  var __hadSW = !!navigator.serviceWorker.controller;
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (__hadSW) return;
+    try {
+      if (sessionStorage.getItem('sw_reloaded') === '1') return;
+      sessionStorage.setItem('sw_reloaded', '1');
+    } catch (e) {}
+    location.reload();
   });
 }
 </script>
