@@ -24,7 +24,7 @@
     --line: #eef0f3;
     --blue: #3182f6;
     --blue-bg: #e8f3ff;
-    --teal: #00b8a9;
+    --teal: #00a99d;
     --teal-bg: #e2f8f6;
     --green: #00b76a;
     --green-bg: #e6f7ef;
@@ -68,7 +68,7 @@
   .sync { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
 
   /* ---------- 카드 공통 ---------- */
-  .card { background: var(--card); border-radius: var(--radius); padding: 18px 16px; margin-top: 12px; box-shadow: 0 4px 16px rgba(25,31,40,.04); }
+  .card { background: var(--card); border-radius: var(--radius); padding: 16px 14px; margin-top: 12px; box-shadow: 0 4px 16px rgba(25,31,40,.04); }
 
   /* ---------- 요약 카드 ---------- */
   .sum-head { display: flex; align-items: flex-start; justify-content: space-between; }
@@ -78,25 +78,37 @@
   .icon-btn.spin { animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .sum-total { font-size: 32px; font-weight: 800; letter-spacing: -0.035em; margin-top: 2px; }
-  .mini-row { display: flex; gap: 8px; margin-top: 14px; }
-  .mini { flex: 1; min-width: 0; background: #f6f8fa; border-radius: 14px; padding: 9px 10px; text-align: left; border: 1.5px solid transparent; }
-  .mini.on { border-color: var(--blue); background: var(--blue-bg); }
-  .mini .m-name { font-size: 11.5px; font-weight: 700; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .mini .m-val { font-size: 14px; font-weight: 800; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .mini.on .m-name { color: var(--blue); }
+
+  /* ---------- 4계정 카드 2×2 그리드 ---------- */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .acct-card {
+    position: relative; min-width: 0; text-align: left;
+    background: #f6f8fa; border: 1.5px solid transparent; border-radius: 16px;
+    padding: 9px 9px 8px; transition: background .12s, border-color .12s;
+  }
+  .acct-card.on { border-color: var(--blue); background: var(--blue-bg); }
+  .acct-card:active { transform: scale(.992); }
+  .ac-name { font-size: 12px; font-weight: 800; color: var(--sub); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .acct-card.on .ac-name { color: var(--blue); }
+  .ac-total { font-size: 17px; font-weight: 800; letter-spacing: -0.03em; margin-top: 1px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ac-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    margin: 4px -3px 0; padding: 3px 5px; border-radius: 8px; min-width: 0;
+  }
+  .ac-row.tap { background: rgba(255,255,255,.8); border: 1px solid #e7ebf0; }
+  .ac-row.tap:active { background: #dce9fb; }
+  .ac-row span { flex: none; font-size: 10.5px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+  .ac-row b { min-width: 0; font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ac-row b.rate-val { color: var(--blue); }
+  .ac-div { border-top: 1.5px dashed #d9dee4; margin: 6px 0 0; }
 
   /* ---------- 계정 탭 ---------- */
-  .tabs { display: flex; gap: 4px; background: #e6eaee; border-radius: 16px; padding: 4px; margin-top: 12px; }
-  .tab { flex: 1; min-width: 0; padding: 10px 4px; border-radius: 12px; font-size: 13px; font-weight: 700; color: var(--sub); white-space: nowrap; text-align: center; }
+  .tabs { display: flex; gap: 4px; background: #e6eaee; border-radius: 16px; padding: 4px; }
+  .tab { flex: 1; min-width: 0; padding: 10px 2px; border-radius: 12px; font-size: 12.5px; font-weight: 700; color: var(--sub); white-space: nowrap; text-align: center; letter-spacing: -0.02em; }
   .tab.on { background: #fff; color: var(--text); box-shadow: 0 2px 6px rgba(25,31,40,.08); }
 
-  /* ---------- 계정 잔액 카드 ---------- */
-  .acct-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .acct-name { font-size: 13px; font-weight: 700; color: var(--sub); }
-  .acct-total { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; margin-top: 1px; }
-  .btn-soft { flex: none; padding: 9px 12px; border-radius: 12px; background: #eef2f6; font-size: 13px; font-weight: 700; color: var(--sub); }
-  .btn-soft:active { background: #e2e8ee; }
-  .act-row { display: flex; gap: 10px; margin-top: 16px; }
+  /* ---------- 액션 버튼 ---------- */
+  .act-row { display: flex; gap: 10px; margin-top: 12px; }
   .btn-big { flex: 1; padding: 15px 0; border-radius: 16px; font-size: 16px; font-weight: 800; color: #fff; }
   .btn-big:active { transform: scale(.985); }
   .btn-charge { background: var(--blue); }
@@ -105,14 +117,17 @@
   /* ---------- 내역 리스트 ---------- */
   .list-card { padding: 6px 14px 10px; }
   .list-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 2px 6px; font-size: 13px; font-weight: 700; color: var(--sub); }
-  .hist-row { display: flex; align-items: center; gap: 10px; padding: 13px 2px; border-top: 1px solid var(--line); }
+  .hist-row { display: flex; align-items: center; gap: 8px; padding: 13px 2px; border-top: 1px solid var(--line); }
   .hist-row:active { background: #f7f8fa; }
   .h-date { width: 42px; flex: none; font-size: 12.5px; font-weight: 700; color: var(--sub); }
-  .h-mid { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
-  .h-memo { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .h-mid { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; }
+  .h-memo { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .h-memo.none { color: var(--muted); font-weight: 500; }
-  .h-chip { flex: none; font-size: 10.5px; font-weight: 700; color: var(--sub); background: #eef2f6; border-radius: 6px; padding: 2px 6px; }
-  .h-amt { flex: none; font-size: 15px; font-weight: 800; }
+  .h-chip { flex: none; font-size: 10.5px; font-weight: 700; color: var(--sub); background: #eef2f6; border-radius: 6px; padding: 2px 5px; white-space: nowrap; }
+  .h-chip.policy { color: var(--teal); background: var(--teal-bg); }
+  .h-right { flex: none; display: flex; align-items: baseline; gap: 2px; white-space: nowrap; }
+  .h-amt { font-size: 14.5px; font-weight: 800; }
+  .h-tag { font-size: 10.5px; font-weight: 700; color: var(--sub); }
   .plus { color: var(--green); }
   .minus { color: var(--red); }
   .empty { padding: 26px 8px 22px; text-align: center; color: var(--muted); font-size: 14px; }
@@ -122,26 +137,32 @@
   .modal { position: fixed; inset: 0; z-index: 50; background: rgba(17,24,39,.48); display: none; align-items: flex-end; justify-content: center; }
   .modal.show { display: flex; }
   .sheet { width: 100%; max-width: 520px; background: #fff; border-radius: 24px 24px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); max-height: 90vh; overflow-y: auto; }
-  .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-  .sheet-title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
-  .x-btn { width: 34px; height: 34px; border-radius: 50%; background: #eef2f6; color: var(--sub); font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
-  .type-chips { display: flex; gap: 6px; }
-  .type-chips button { flex: 1; padding: 9px 0; border-radius: 10px; background: #f0f4f8; font-size: 13px; font-weight: 700; color: var(--sub); }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+  .sheet-title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .x-btn { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #eef2f6; color: var(--sub); font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .type-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .type-chips button { flex: 1; min-width: 62px; padding: 9px 2px; border-radius: 10px; background: #f0f4f8; font-size: 12.5px; font-weight: 700; color: var(--sub); white-space: nowrap; }
   .type-chips button.on { background: var(--blue); color: #fff; }
-  .field { display: block; margin-top: 12px; }
-  .field > span { display: block; font-size: 12.5px; font-weight: 700; color: var(--sub); margin-bottom: 6px; }
-  .field input { width: 100%; border: 1.5px solid var(--line); background: #f7f8fa; border-radius: 14px; padding: 13px 14px; font-size: 19px; font-weight: 800; color: var(--text); outline: none; letter-spacing: -0.02em; }
+  .field { display: block; margin-top: 11px; }
+  .field > span { display: block; font-size: 12.5px; font-weight: 700; color: var(--sub); margin-bottom: 5px; }
+  .field input { width: 100%; border: 1.5px solid var(--line); background: #f7f8fa; border-radius: 14px; padding: 12px 14px; font-size: 19px; font-weight: 800; color: var(--text); outline: none; letter-spacing: -0.02em; }
   .field input:focus { border-color: var(--blue); background: #fff; }
   .field input[type="date"] { font-size: 16px; font-weight: 700; }
   .field input.memo { font-size: 15px; font-weight: 600; }
+  .amt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .amt-grid .field input { font-size: 17px; padding: 11px 12px; }
   .quick-chips { display: flex; gap: 6px; margin-top: 8px; }
   .quick-chips button { flex: 1; padding: 8px 0; border-radius: 10px; background: #f0f4f8; font-size: 13px; font-weight: 700; color: var(--sub); }
-  .sheet-actions { display: flex; gap: 8px; margin-top: 18px; }
+  .cb-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 11px 12px; border-radius: 12px; background: #f6f8fa; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+  .cb-row input { flex: none; width: 20px; height: 20px; accent-color: var(--blue); }
+  .cb-row .cb-prev { margin-left: auto; font-size: 13px; font-weight: 800; color: var(--blue); white-space: nowrap; }
+  .cb-row.off { opacity: .55; }
+  .sheet-actions { display: flex; gap: 8px; margin-top: 16px; }
   .sheet-actions button { flex: 1; padding: 15px 0; border-radius: 16px; font-size: 16px; font-weight: 800; }
   .btn-primary { background: var(--blue); color: #fff; }
   .btn-danger { background: var(--red-bg); color: var(--red); }
   .btn-ghost { background: #eef2f6; color: var(--sub); }
-  .hint { margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: var(--sub); background: #f6f8fa; border-radius: 12px; padding: 10px 12px; }
+  .hint { margin-top: 11px; font-size: 12.5px; line-height: 1.5; color: var(--sub); background: #f6f8fa; border-radius: 12px; padding: 10px 12px; }
   .hint b { color: var(--text); }
 
   /* ---------- 토스트 ---------- */
@@ -155,7 +176,7 @@
   <div class="tb-inner">
     <div class="tb-row1">
       <div class="brand">💳 지역화폐 잔액</div>
-      <span class="ver" id="verBadge">v1 · 2026-12-18</span>
+      <span class="ver" id="verBadge">v2 · 2026-12-18</span>
       <span class="spacer"></span>
       <span class="sync" id="syncInfo">불러오는 중…</span>
     </div>
@@ -163,30 +184,21 @@
 </header>
 
 <div class="wrap" id="app">
-  <!-- 상단 요약 카드 -->
+  <!-- 상단 요약 카드 (4계정 총 잔액 + 2×2 계정 카드) -->
   <section class="card summary">
     <div class="sum-head">
       <div>
-        <div class="sum-label">3계정 총 잔액</div>
+        <div class="sum-label">4계정 총 잔액</div>
         <div class="sum-total num" id="sumTotal">0원</div>
       </div>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
-    <div class="mini-row" id="miniRow"></div>
+    <div class="grid" id="grid"></div>
   </section>
 
-  <!-- 3계정 탭 -->
-  <div class="tabs" id="tabs" role="tablist"></div>
-
-  <!-- 선택 계정 잔액 카드 -->
-  <section class="card acct">
-    <div class="acct-top">
-      <div>
-        <div class="acct-name" id="acctName">온통대전</div>
-        <div class="acct-total num" id="acctTotal">총액 0원</div>
-      </div>
-      <button class="btn-soft" id="btnSetBalance">잔액 수정</button>
-    </div>
+  <!-- 선택 계정 탭 + 충전/사용 버튼 -->
+  <section class="card mid">
+    <div class="tabs" id="tabs" role="tablist"></div>
     <div class="act-row">
       <button class="btn-big btn-charge" id="btnCharge">+ 충전</button>
       <button class="btn-big btn-use" id="btnUse">− 사용</button>
@@ -195,7 +207,7 @@
 
   <!-- 내역 리스트 -->
   <section class="card list-card">
-    <div class="list-head"><span>내역</span><span class="small muted" id="listCount"></span></div>
+    <div class="list-head"><span>내역 <span id="listAcct"></span></span><span class="small muted" id="listCount"></span></div>
     <div id="histList"></div>
   </section>
 
@@ -206,7 +218,7 @@
 <div class="modal" id="editModal">
   <div class="sheet">
     <div class="sheet-head">
-      <span class="sheet-title" id="editTitle">충전 추가</span>
+      <span class="sheet-title" id="editTitle">충전</span>
       <button class="x-btn" id="editClose" aria-label="닫기">✕</button>
     </div>
     <div class="type-chips" id="editTypeChips"></div>
@@ -218,6 +230,11 @@
     </div>
     <label class="field"><span>날짜</span><input id="editDate" type="date"></label>
     <label class="field"><span>메모</span><input id="editMemo" class="memo" type="text" maxlength="60" placeholder="사용처나 메모 (선택)"></label>
+    <label class="cb-row hide" id="cbWrap">
+      <input type="checkbox" id="cbCheck" checked>
+      <span id="cbText">캐시백 자동 적립</span>
+      <span class="cb-prev num" id="cbPreview"></span>
+    </label>
     <div class="sheet-actions">
       <button id="editDelete" class="btn-danger hide">삭제</button>
       <button id="editSave" class="btn-primary">저장</button>
@@ -225,19 +242,23 @@
   </div>
 </div>
 
-<!-- 잔액 수정 모달 -->
-<div class="modal" id="balModal">
+<!-- 금액란 터치 수정 팝업 -->
+<div class="modal" id="amtModal">
   <div class="sheet">
     <div class="sheet-head">
-      <span class="sheet-title">잔액 수정</span>
-      <button class="x-btn" id="balClose" aria-label="닫기">✕</button>
+      <span class="sheet-title" id="amtTitle">금액 수정</span>
+      <button class="x-btn" id="amtClose" aria-label="닫기">✕</button>
     </div>
-    <div class="field" style="margin-top:0"><span id="balAccount">온통대전</span></div>
-    <label class="field"><span>지금 실제 잔액 (원)</span><input id="balInput" type="tel" inputmode="numeric" placeholder="0" autocomplete="off"></label>
-    <div class="hint" id="balHint"></div>
+    <div class="amt-grid">
+      <label class="field"><span>충전금액 (원)</span><input id="amtCharge" type="tel" inputmode="numeric" placeholder="0" autocomplete="off"></label>
+      <label class="field"><span>정책지원금 (원)</span><input id="amtPolicy" type="tel" inputmode="numeric" placeholder="0" autocomplete="off"></label>
+      <label class="field"><span>캐시백 (원)</span><input id="amtCash" type="tel" inputmode="numeric" placeholder="0" autocomplete="off"></label>
+      <label class="field"><span>캐시백 적용율 (%)</span><input id="amtRate" type="tel" inputmode="decimal" placeholder="0" autocomplete="off"></label>
+    </div>
+    <div class="hint" id="amtPreview"></div>
     <div class="sheet-actions">
-      <button id="balCancel" class="btn-ghost">취소</button>
-      <button id="balSave" class="btn-primary">잔액 맞추기</button>
+      <button id="amtCancel" class="btn-ghost">취소</button>
+      <button id="amtSave" class="btn-primary">저장</button>
     </div>
   </div>
 </div>
@@ -259,27 +280,29 @@
     } catch (e) { return ''; }
   })();
 
-  var ACCOUNTS = ['온통대전', '안창 계룡상품권', '권영 계룡상품권'];
-  var SHORT = { '온통대전': '온통대전', '안창 계룡상품권': '안창 계룡', '권영 계룡상품권': '권영 계룡' };
-  var CACHE_KEY = 'ontong_cache_v1';
-  var TYPES = ['충전', '사용', '기초', '조정'];
+  var ACCOUNTS = ['온통대전', '온누리', '안창 계룡', '권영 계룡'];
+  var DEFAULT_RATES = { '온통대전': 13, '온누리': 0, '안창 계룡': 13, '권영 계룡': 13 };
+  var CHARGE_TYPES = { '충전': 1, '사용': 1, '기초': 1, '충전조정': 1 };
+  var TYPE_LABEL = { '충전': '충전', '사용': '사용', '정책': '정책지원금', '캐시백': '캐시백', '충전조정': '충전조정', '기초': '기초' };
+  var EDIT_TYPES = ['충전', '사용', '정책', '캐시백', '충전조정', '기초'];
+  var ADD_CHARGE_TYPES = [['충전', '충전금액'], ['정책', '정책지원금'], ['캐시백', '캐시백']];
+  var CACHE_KEY = 'ontong_cache_v2';
 
-  var state = { items: [], tab: 0, now: '', loaded: false };
+  var state = { items: [], rates: normRates(null), tab: 0, now: '', loaded: false };
   var cbSeq = 0;
 
   var $app = document.getElementById('app');
   var $sumTotal = document.getElementById('sumTotal');
-  var $miniRow = document.getElementById('miniRow');
+  var $grid = document.getElementById('grid');
   var $tabs = document.getElementById('tabs');
-  var $acctName = document.getElementById('acctName');
-  var $acctTotal = document.getElementById('acctTotal');
   var $histList = document.getElementById('histList');
   var $listCount = document.getElementById('listCount');
+  var $listAcct = document.getElementById('listAcct');
   var $syncInfo = document.getElementById('syncInfo');
   var $btnRefresh = document.getElementById('btnRefresh');
   var $toast = document.getElementById('toast');
   var $editModal = document.getElementById('editModal');
-  var $balModal = document.getElementById('balModal');
+  var $amtModal = document.getElementById('amtModal');
 
   function esc(s) {
     return String(s === null || s === undefined ? '' : s)
@@ -295,10 +318,10 @@
     $toast.textContent = msg;
     $toast.classList.add('show');
     clearTimeout(toast._t);
-    toast._t = setTimeout(function () { $toast.classList.remove('show'); }, 1900);
+    toast._t = setTimeout(function () { $toast.classList.remove('show'); }, 2100);
   }
   function num(v) {
-    var t = String(v === null || v === undefined ? '' : v).replace(/[,\s]/g, '');
+    var t = String(v === null || v === undefined ? '' : v).replace(/[,\s%]/g, '');
     if (t === '' || t === '-' || t === '+') return NaN;
     var n = Number(t);
     return isFinite(n) ? n : NaN;
@@ -306,7 +329,16 @@
   function won(n) { return Math.round(Number(n) || 0).toLocaleString('ko-KR') + '원'; }
   function signedWon(n) {
     var v = Math.round(Number(n) || 0);
-    return (v > 0 ? '+' : '') + v.toLocaleString('ko-KR') + '원';
+    var s = v.toLocaleString('ko-KR');
+    return (v > 0 ? '+' : v < 0 ? '−' : '') + s.replace(/^-/, '') + '원';
+  }
+  function deltaWon(n) {
+    var v = Math.round(Number(n) || 0);
+    return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('ko-KR') + '원';
+  }
+  function fmtRate(r) {
+    var v = Math.round((Number(r) || 0) * 100) / 100;
+    return String(v);
   }
   function md(dateStr) {
     var p = String(dateStr || '').split('-');
@@ -352,11 +384,14 @@
     var out = [];
     (list || []).forEach(function (x) {
       if (!x || !x.id) return;
+      var t = String(x.type || '');
+      if (t === '조정') t = '충전조정';
+      if (t === '정책지원금') t = '정책';
       out.push({
         id: String(x.id),
         account: String(x.account || ''),
         date: String(x.date || ''),
-        type: String(x.type || ''),
+        type: t,
         amount: Number(x.amount) || 0,
         memo: String(x.memo || ''),
         updatedAt: String(x.updatedAt || '')
@@ -364,9 +399,21 @@
     });
     return out;
   }
+  function normRates(r) {
+    var out = {};
+    ACCOUNTS.forEach(function (a) { out[a] = DEFAULT_RATES[a] || 0; });
+    if (r && typeof r === 'object') {
+      ACCOUNTS.forEach(function (a) {
+        if (r[a] !== undefined && r[a] !== null && r[a] !== '' && isFinite(Number(r[a]))) out[a] = Number(r[a]);
+      });
+    }
+    return out;
+  }
 
   function saveCache() {
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ now: state.now, items: state.items, at: Date.now() })); } catch (e) {}
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ now: state.now, items: state.items, rates: state.rates, at: Date.now() }));
+    } catch (e) {}
   }
   function loadCache() {
     try {
@@ -374,9 +421,17 @@
       if (!raw) return false;
       var c = JSON.parse(raw);
       state.items = normItems(c.items);
+      state.rates = normRates(c.rates);
       state.now = c.now || '';
       return true;
     } catch (e) { return false; }
+  }
+
+  function applyResp(r) {
+    if (r && r.items) state.items = normItems(r.items);
+    if (r && r.rates) state.rates = normRates(r.rates);
+    if (r && r.now) state.now = r.now;
+    saveCache();
   }
 
   function setSync(text) { $syncInfo.textContent = text; }
@@ -386,6 +441,7 @@
     setSync('불러오는 중…');
     return jsonp({ action: 'get' }, 20000).then(function (r) {
       state.items = normItems(r.items);
+      state.rates = normRates(r.rates);
       state.now = r.now || '';
       state.loaded = true;
       saveCache();
@@ -401,7 +457,36 @@
     });
   }
 
-  /* ---------- 계산 ---------- */
+  /* ---------- 계산 (3바구니 + 캐시백) ---------- */
+  function accountOf(acc) { return ACCOUNTS.indexOf(acc); }
+  function chargeOf(acc) {
+    var s = 0;
+    state.items.forEach(function (x) { if (x.account === acc && CHARGE_TYPES[x.type]) s += Number(x.amount) || 0; });
+    return s;
+  }
+  function policyOf(acc) {
+    var s = 0;
+    state.items.forEach(function (x) { if (x.account === acc && x.type === '정책') s += Number(x.amount) || 0; });
+    return s;
+  }
+  function totalOf(acc) { return chargeOf(acc) + policyOf(acc); }
+  function cashOf(acc) {
+    var s = 0;
+    state.items.forEach(function (x) { if (x.account === acc && x.type === '캐시백') s += Number(x.amount) || 0; });
+    return s;
+  }
+  function rateOf(acc) {
+    var r = state.rates[acc];
+    return (r === undefined || r === null || !isFinite(Number(r))) ? (DEFAULT_RATES[acc] || 0) : Number(r);
+  }
+  function totalAll() {
+    var s = 0;
+    ACCOUNTS.forEach(function (a) { s += totalOf(a); });
+    return s;
+  }
+  function hasChargeRows(acc) {
+    return state.items.some(function (x) { return x.account === acc && CHARGE_TYPES[x.type]; });
+  }
   function accountItems(acc) {
     var list = state.items.filter(function (x) { return x.account === acc; });
     list.sort(function (a, b) {
@@ -411,34 +496,26 @@
     });
     return list;
   }
-  function balanceOf(acc) {
-    var s = 0;
-    state.items.forEach(function (x) { if (x.account === acc) s += Number(x.amount) || 0; });
-    return s;
-  }
-  function totalAll() {
-    var s = 0;
-    state.items.forEach(function (x) { s += Number(x.amount) || 0; });
-    return s;
-  }
-  function hasRows(acc) {
-    return state.items.some(function (x) { return x.account === acc; });
-  }
 
   /* ---------- 렌더 ---------- */
   function render() {
-    var total = totalAll();
-    $sumTotal.textContent = won(total);
+    $sumTotal.textContent = won(totalAll());
 
-    // 미니 잔액
-    var mini = '';
+    // 2×2 계정 카드
+    var g = '';
     ACCOUNTS.forEach(function (acc, i) {
-      mini += '<button type="button" class="mini' + (i === state.tab ? ' on' : '') + '" data-tab="' + i + '">' +
-        '<div class="m-name">' + esc(SHORT[acc] || acc) + '</div>' +
-        '<div class="m-val num">' + esc(won(balanceOf(acc))) + '</div>' +
-        '</button>';
+      var on = i === state.tab;
+      g += '<div class="acct-card' + (on ? ' on' : '') + '" data-idx="' + i + '" data-acct="' + esc(acc) + '" role="button" tabindex="0" aria-label="' + esc(acc) + ' 선택">' +
+        '<div class="ac-name">' + esc(acc) + '</div>' +
+        '<div class="ac-total num">' + esc(won(totalOf(acc))) + '</div>' +
+        '<div class="ac-row tap" data-field="charge" data-idx="' + i + '"><span>충전</span><b class="num">' + esc(won(chargeOf(acc))) + '</b></div>' +
+        '<div class="ac-row tap" data-field="policy" data-idx="' + i + '"><span>정책지원금</span><b class="num">' + esc(won(policyOf(acc))) + '</b></div>' +
+        '<div class="ac-div"></div>' +
+        '<div class="ac-row tap" data-field="rate" data-idx="' + i + '"><span>캐시백</span><b class="num rate-val">' + esc(fmtRate(rateOf(acc))) + '% 적용</b></div>' +
+        '<div class="ac-row tap" data-field="cash" data-idx="' + i + '"><span>캐시백</span><b class="num">' + esc(won(cashOf(acc))) + '</b></div>' +
+        '</div>';
     });
-    $miniRow.innerHTML = mini;
+    $grid.innerHTML = g;
 
     // 탭
     var tabs = '';
@@ -447,12 +524,9 @@
     });
     $tabs.innerHTML = tabs;
 
-    // 선택 계정
-    var acc = ACCOUNTS[state.tab];
-    $acctName.textContent = acc;
-    $acctTotal.textContent = '총액 ' + won(balanceOf(acc));
-
     // 내역
+    var acc = ACCOUNTS[state.tab];
+    $listAcct.textContent = '· ' + acc;
     var list = accountItems(acc);
     $listCount.textContent = list.length ? (list.length + '건') : '';
     if (!list.length) {
@@ -461,12 +535,17 @@
       var h = '';
       list.forEach(function (x) {
         var plus = x.amount > 0;
-        var chip = (x.type === '기초' || x.type === '조정') ? '<span class="h-chip">' + esc(x.type === '기초' ? '기초' : '조정') + '</span>' : '';
-        var memo = x.memo ? '<span class="h-memo">' + esc(x.memo) + '</span>' : '<span class="h-memo none">' + esc(x.type) + '</span>';
+        var chip = '';
+        if (x.type === '정책') chip = '<span class="h-chip policy">정책지원금</span>';
+        else if (x.type === '충전조정') chip = '<span class="h-chip">충전조정</span>';
+        else if (x.type === '기초') chip = '<span class="h-chip">기초</span>';
+        var tag = x.type === '캐시백' ? '<span class="h-tag">(캐시백)</span>' : '';
+        var defLabel = TYPE_LABEL[x.type] || x.type;
+        var memo = x.memo ? '<span class="h-memo">' + esc(x.memo) + '</span>' : '<span class="h-memo none">' + esc(defLabel) + '</span>';
         h += '<div class="hist-row" data-id="' + esc(x.id) + '">' +
           '<div class="h-date num">' + esc(md(x.date)) + '</div>' +
           '<div class="h-mid">' + chip + memo + '</div>' +
-          '<div class="h-amt num ' + (plus ? 'plus' : 'minus') + '">' + esc(signedWon(x.amount)) + '</div>' +
+          '<div class="h-right"><span class="h-amt num ' + (plus ? 'plus' : 'minus') + '">' + esc(signedWon(x.amount)) + '</span>' + tag + '</div>' +
           '</div>';
       });
       $histList.innerHTML = h;
@@ -480,44 +559,204 @@
     render();
   }
 
+  /* ---------- 금액란 터치 수정 팝업 ---------- */
+  var amtAcc = '';
+  var amtFieldIds = { charge: 'amtCharge', policy: 'amtPolicy', cash: 'amtCash', rate: 'amtRate' };
+
+  function openAmt(idx, field) {
+    if (idx !== state.tab) { state.tab = idx; render(); }
+    amtAcc = ACCOUNTS[idx];
+    document.getElementById('amtTitle').textContent = '금액 수정 · ' + amtAcc;
+    document.getElementById('amtCharge').value = String(Math.round(chargeOf(amtAcc)));
+    document.getElementById('amtPolicy').value = String(Math.round(policyOf(amtAcc)));
+    document.getElementById('amtCash').value = String(Math.round(cashOf(amtAcc)));
+    document.getElementById('amtRate').value = fmtRate(rateOf(amtAcc));
+    paintAmtPreview();
+    $amtModal.classList.add('show');
+    var focusId = amtFieldIds[field] || 'amtCharge';
+    setTimeout(function () {
+      try {
+        var el = document.getElementById(focusId);
+        el.focus();
+        try { el.select(); } catch (e) {}
+      } catch (e) {}
+    }, 130);
+  }
+  function closeAmt() {
+    $amtModal.classList.remove('show');
+    try { document.activeElement && document.activeElement.blur(); } catch (e) {}
+  }
+  function readAmtInputs() {
+    var c = num(document.getElementById('amtCharge').value);
+    var p = num(document.getElementById('amtPolicy').value);
+    var k = num(document.getElementById('amtCash').value);
+    var r = num(document.getElementById('amtRate').value);
+    if (!isFinite(c)) c = 0;
+    if (!isFinite(p)) p = 0;
+    if (!isFinite(k)) k = 0;
+    if (!isFinite(r)) r = 0;
+    return { charge: Math.round(c), policy: Math.round(p), cash: Math.round(k), rate: Math.round(r * 100) / 100 };
+  }
+  function paintAmtPreview() {
+    if (!amtAcc) return;
+    var v = readAmtInputs();
+    var curC = Math.round(chargeOf(amtAcc)), curP = Math.round(policyOf(amtAcc)), curK = Math.round(cashOf(amtAcc)), curR = Math.round(rateOf(amtAcc) * 100) / 100;
+    var parts = [];
+    if (v.charge !== curC) parts.push('충전금액 ' + deltaWon(v.charge - curC));
+    if (v.policy !== curP) parts.push('정책지원금 ' + deltaWon(v.policy - curP));
+    if (v.cash !== curK) parts.push('캐시백 ' + deltaWon(v.cash - curK));
+    if (v.rate !== curR) parts.push('캐시백율 ' + fmtRate(curR) + '% → ' + fmtRate(v.rate) + '%');
+    var html = '총액 = 충전금액 <b>' + esc(won(v.charge)) + '</b> + 정책지원금 <b>' + esc(won(v.policy)) + '</b> = <b>' + esc(won(v.charge + v.policy)) + '</b>' +
+      '<br>캐시백은 총액에 넣지 않고 따로 쌓여요.';
+    if (parts.length) html += '<br>바뀌는 값: <b>' + esc(parts.join(', ')) + '</b>';
+    else html += '<br>바꾼 값이 없어요.';
+    document.getElementById('amtPreview').innerHTML = html;
+  }
+
+  function submitAmt() {
+    if (!amtAcc) return;
+    var v = readAmtInputs();
+    if (v.rate < 0 || v.rate > 100) { toast('캐시백율은 0~100 사이로 입력해 주세요'); return; }
+    var acc = amtAcc;
+    var curC = Math.round(chargeOf(acc)), curP = Math.round(policyOf(acc)), curK = Math.round(cashOf(acc)), curR = Math.round(rateOf(acc) * 100) / 100;
+    var today = todayStr();
+    var ops = [];
+    if (v.charge !== curC) {
+      var first = !hasChargeRows(acc);
+      ops.push(function () {
+        return jsonp({ action: 'save', item: JSON.stringify({ account: acc, date: today, type: first ? '기초' : '충전조정', amount: v.charge - curC, memo: first ? '기초금액' : '충전금액 수정' }) }, 20000);
+      });
+    }
+    if (v.policy !== curP) {
+      ops.push(function () {
+        return jsonp({ action: 'save', item: JSON.stringify({ account: acc, date: today, type: '정책', amount: v.policy - curP, memo: '정책지원금 수정' }) }, 20000);
+      });
+    }
+    if (v.cash !== curK) {
+      ops.push(function () {
+        return jsonp({ action: 'save', item: JSON.stringify({ account: acc, date: today, type: '캐시백', amount: v.cash - curK, memo: '캐시백 수정' }) }, 20000);
+      });
+    }
+    if (v.rate !== curR) {
+      ops.push(function () {
+        return jsonp({ action: 'saveRate', account: acc, rate: v.rate }, 20000);
+      });
+    }
+    if (!ops.length) { toast('변경된 금액이 없어요'); closeAmt(); return; }
+    var btn = document.getElementById('amtSave');
+    btn.disabled = true; btn.textContent = '저장 중…';
+    var chain = Promise.resolve();
+    ops.forEach(function (fn) {
+      chain = chain.then(function () { return fn().then(applyResp); });
+    });
+    chain.then(function () {
+      btn.disabled = false; btn.textContent = '저장';
+      closeAmt();
+      render();
+      toast('금액을 수정했어요');
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = '저장';
+      toast('수정하지 못했어요 · 시트 상태를 다시 확인할게요');
+      closeAmt();
+      loadAll(false);
+    });
+  }
+
   /* ---------- 내역 추가/수정 모달 ---------- */
-  var edit = { id: null, type: '충전', deleted: false };
+  var edit = { mode: 'addCharge', id: null, type: '충전', deleted: false };
 
   function paintTypeChips() {
     var html = '';
-    TYPES.forEach(function (t) {
-      html += '<button type="button" data-type="' + t + '"' + (t === edit.type ? ' class="on"' : '') + '>' + t + '</button>';
-    });
-    document.getElementById('editTypeChips').innerHTML = html;
+    if (edit.mode === 'addCharge') {
+      ADD_CHARGE_TYPES.forEach(function (p) {
+        html += '<button type="button" data-type="' + p[0] + '"' + (p[0] === edit.type ? ' class="on"' : '') + '>' + esc(p[1]) + '</button>';
+      });
+    } else if (edit.mode === 'edit') {
+      EDIT_TYPES.forEach(function (t) {
+        html += '<button type="button" data-type="' + t + '"' + (t === edit.type ? ' class="on"' : '') + '>' + esc(TYPE_LABEL[t] || t) + '</button>';
+      });
+    }
+    var box = document.getElementById('editTypeChips');
+    box.innerHTML = html;
+    box.classList.toggle('hide', !html);
   }
 
-  function openEdit(id, type) {
-    var item = null;
-    if (id) {
-      for (var i = 0; i < state.items.length; i++) if (state.items[i].id === id) { item = state.items[i]; break; }
-      if (!item) return;
-      edit.id = item.id;
-      edit.type = item.type || '충전';
-      document.getElementById('editTitle').textContent = '내역 수정';
-      document.getElementById('editAmount').value = (edit.type === '충전' || edit.type === '사용') ? Math.abs(item.amount) : item.amount;
-      document.getElementById('editDate').value = item.date || todayStr();
-      document.getElementById('editMemo').value = item.memo || '';
-      var delBtn = document.getElementById('editDelete');
-      delBtn.classList.remove('hide');
-      delBtn.textContent = '삭제';
-      edit.deleted = false;
+  function updateCbRow() {
+    var rate = rateOf(ACCOUNTS[state.tab]);
+    var cbWrap = document.getElementById('cbWrap');
+    var cbCheck = document.getElementById('cbCheck');
+    var cbText = document.getElementById('cbText');
+    var cbPrev = document.getElementById('cbPreview');
+    if (edit.mode !== 'addUse') { cbWrap.classList.add('hide'); return; }
+    cbWrap.classList.remove('hide');
+    cbText.textContent = '캐시백 자동 적립 (' + fmtRate(rate) + '%)';
+    if (rate > 0) {
+      cbCheck.disabled = false;
+      cbWrap.classList.remove('off');
     } else {
-      edit.id = null;
-      edit.type = type || '충전';
-      document.getElementById('editTitle').textContent = (edit.type === '사용') ? '사용 추가' : '충전 추가';
-      document.getElementById('editAmount').value = '';
-      document.getElementById('editDate').value = todayStr();
-      document.getElementById('editMemo').value = '';
-      document.getElementById('editDelete').classList.add('hide');
+      cbCheck.checked = false;
+      cbCheck.disabled = true;
+      cbWrap.classList.add('off');
+    }
+    var a = Math.abs(num(document.getElementById('editAmount').value));
+    var cb = isFinite(a) ? Math.round(a * rate / 100) : 0;
+    cbPrev.textContent = (cbCheck.checked && rate > 0 && cb > 0) ? ('+' + cb.toLocaleString('ko-KR') + '원') : '';
+  }
+
+  function editSubmitLabel() {
+    return (edit.mode === 'edit') ? '수정 저장' : '저장';
+  }
+
+  function openAdd(which) {
+    var acc = ACCOUNTS[state.tab];
+    edit.id = null; edit.deleted = false;
+    document.getElementById('editAmount').value = '';
+    document.getElementById('editDate').value = todayStr();
+    document.getElementById('editMemo').value = '';
+    document.getElementById('editDelete').classList.add('hide');
+    var saveBtn = document.getElementById('editSave');
+    saveBtn.disabled = false; saveBtn.textContent = '저장';
+    var memoInp = document.getElementById('editMemo');
+    if (which === 'use') {
+      edit.mode = 'addUse'; edit.type = '사용';
+      document.getElementById('editTitle').textContent = '사용 · ' + acc;
+      memoInp.placeholder = '사용처나 메모 (선택)';
+      var cbCheck = document.getElementById('cbCheck');
+      cbCheck.checked = rateOf(acc) > 0;
+    } else {
+      edit.mode = 'addCharge'; edit.type = '충전';
+      document.getElementById('editTitle').textContent = '충전 · ' + acc;
+      memoInp.placeholder = '메모 (선택)';
     }
     paintTypeChips();
+    updateCbRow();
     $editModal.classList.add('show');
-    setTimeout(function () { try { document.getElementById('editAmount').focus(); } catch (e) {} }, 120);
+    setTimeout(function () { try { document.getElementById('editAmount').focus(); } catch (e) {} }, 130);
+  }
+
+  function openEditRow(id) {
+    var item = null;
+    for (var i = 0; i < state.items.length; i++) if (state.items[i].id === id) { item = state.items[i]; break; }
+    if (!item) return;
+    var idx = accountOf(item.account);
+    if (idx >= 0 && idx !== state.tab) { state.tab = idx; render(); }
+    edit.mode = 'edit';
+    edit.id = item.id;
+    edit.type = item.type || '충전';
+    edit.deleted = false;
+    document.getElementById('editTitle').textContent = '내역 수정 · ' + item.account;
+    document.getElementById('editAmount').value = (edit.type === '충전' || edit.type === '사용') ? Math.abs(item.amount) : item.amount;
+    document.getElementById('editDate').value = item.date || todayStr();
+    document.getElementById('editMemo').value = item.memo || '';
+    document.getElementById('editMemo').placeholder = '메모 (선택)';
+    var delBtn = document.getElementById('editDelete');
+    delBtn.classList.remove('hide');
+    delBtn.textContent = '삭제';
+    var saveBtn = document.getElementById('editSave');
+    saveBtn.disabled = false; saveBtn.textContent = '수정 저장';
+    paintTypeChips();
+    updateCbRow();
+    $editModal.classList.add('show');
   }
 
   function closeEdit() {
@@ -532,27 +771,35 @@
     var amt = amtRaw;
     if (type === '충전') amt = Math.abs(amtRaw);
     else if (type === '사용') amt = -Math.abs(amtRaw);
+    else if (edit.mode === 'addCharge') amt = Math.abs(amtRaw);
     var date = document.getElementById('editDate').value || todayStr();
     var memo = document.getElementById('editMemo').value.trim();
-    var payload = {
-      account: ACCOUNTS[state.tab],
-      date: date,
-      type: type,
-      amount: amt,
-      memo: memo
-    };
+    var acc = ACCOUNTS[state.tab];
+    var payload = { account: acc, date: date, type: type, amount: amt, memo: memo };
     if (edit.id) payload.id = edit.id;
-    var wasNew = !edit.id;
-    closeEdit();
+    if (edit.mode === 'addUse') {
+      var cbCheck = document.getElementById('cbCheck');
+      payload.autoCashback = !!(cbCheck.checked && !cbCheck.disabled && rateOf(acc) > 0);
+    }
+    var mode = edit.mode;
+    var saveBtn = document.getElementById('editSave');
+    saveBtn.disabled = true;
     jsonp({ action: 'save', item: JSON.stringify(payload) }, 20000).then(function (r) {
-      state.items = normItems(r.items);
-      state.now = r.now || state.now;
-      saveCache();
+      applyResp(r);
+      saveBtn.disabled = false;
+      closeEdit();
       render();
-      toast(wasNew ? (type + ' 내역을 추가했어요') : '내역을 수정했어요');
+      if (mode === 'addUse') {
+        if (r.cashback && r.cashback.amount) toast('사용 기록 · 캐시백 ' + signedWon(r.cashback.amount) + ' 자동 적립');
+        else toast('사용 내역을 추가했어요');
+      } else if (mode === 'addCharge') {
+        toast((type === '충전' ? '충전' : type === '정책' ? '정책지원금' : '캐시백') + ' 내역을 추가했어요');
+      } else {
+        toast('내역을 수정했어요');
+      }
     }).catch(function () {
+      saveBtn.disabled = false;
       toast('저장하지 못했어요 · 잠시 뒤 다시 시도해 주세요');
-      openEdit(payload.id || null, type);
     });
   }
 
@@ -566,9 +813,7 @@
     var id = edit.id;
     closeEdit();
     jsonp({ action: 'delete', id: id }, 20000).then(function (r) {
-      state.items = normItems(r.items);
-      state.now = r.now || state.now;
-      saveCache();
+      applyResp(r);
       render();
       toast('내역을 삭제했어요');
     }).catch(function () {
@@ -576,45 +821,15 @@
     });
   }
 
-  /* ---------- 잔액 수정 모달 ---------- */
-  function openBal() {
-    var acc = ACCOUNTS[state.tab];
-    var cur = balanceOf(acc);
-    document.getElementById('balAccount').textContent = acc + ' · 현재 합계 ' + won(cur);
-    var inp = document.getElementById('balInput');
-    inp.value = '';
-    inp.placeholder = String(cur);
-    document.getElementById('balHint').innerHTML = hasRows(acc)
-      ? '지금 합계 <b>' + esc(won(cur)) + '</b> 와 다른 금액을 넣으면, 그 차액만큼 <b>‘잔액맞춤’(조정)</b> 내역 1건이 자동으로 추가됩니다.'
-      : '아직 내역이 없어요. 입력한 금액은 <b>‘기초잔액’</b> 으로 1건 기록됩니다.';
-    $balModal.classList.add('show');
-    setTimeout(function () { try { inp.focus(); } catch (e) {} }, 120);
-  }
-  function closeBal() {
-    $balModal.classList.remove('show');
-    try { document.activeElement && document.activeElement.blur(); } catch (e) {}
-  }
-  function submitBal() {
-    var v = num(document.getElementById('balInput').value);
-    if (!isFinite(v)) { toast('금액을 입력해 주세요'); return; }
-    var acc = ACCOUNTS[state.tab];
-    closeBal();
-    jsonp({ action: 'setBalance', account: acc, balance: Math.round(v) }, 20000).then(function (r) {
-      state.items = normItems(r.items);
-      state.now = r.now || state.now;
-      saveCache();
-      render();
-      if (r && r.added) toast('잔액을 맞췄어요 · ' + signedWon(r.diff) + ' 기록');
-      else toast('이미 입력한 잔액과 같아요');
-    }).catch(function () {
-      toast('잔액을 맞추지 못했어요 · 잠시 뒤 다시 시도해 주세요');
-    });
-  }
-
   /* ---------- 이벤트 ---------- */
-  $miniRow.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-tab]');
-    if (b) setTab(Number(b.getAttribute('data-tab')));
+  $grid.addEventListener('click', function (e) {
+    var f = e.target.closest('[data-field]');
+    if (f) {
+      openAmt(Number(f.getAttribute('data-idx')), f.getAttribute('data-field'));
+      return;
+    }
+    var card = e.target.closest('[data-idx]');
+    if (card) setTab(Number(card.getAttribute('data-idx')));
   });
   $tabs.addEventListener('click', function (e) {
     var b = e.target.closest('[data-tab]');
@@ -622,12 +837,11 @@
   });
   $histList.addEventListener('click', function (e) {
     var row = e.target.closest('.hist-row');
-    if (row) openEdit(row.getAttribute('data-id'));
+    if (row) openEditRow(row.getAttribute('data-id'));
   });
   $btnRefresh.addEventListener('click', function () { loadAll(true); });
-  document.getElementById('btnCharge').addEventListener('click', function () { openEdit(null, '충전'); });
-  document.getElementById('btnUse').addEventListener('click', function () { openEdit(null, '사용'); });
-  document.getElementById('btnSetBalance').addEventListener('click', openBal);
+  document.getElementById('btnCharge').addEventListener('click', function () { openAdd('charge'); });
+  document.getElementById('btnUse').addEventListener('click', function () { openAdd('use'); });
 
   document.getElementById('editClose').addEventListener('click', closeEdit);
   $editModal.addEventListener('click', function (e) { if (e.target === $editModal) closeEdit(); });
@@ -637,7 +851,10 @@
     var b = e.target.closest('[data-type]');
     if (!b) return;
     edit.type = b.getAttribute('data-type');
-    document.getElementById('editTitle').textContent = edit.id ? '내역 수정' : (edit.type === '사용' ? '사용 추가' : '충전 추가');
+    if (edit.mode === 'addCharge') {
+      var acc = ACCOUNTS[state.tab];
+      document.getElementById('editTitle').textContent = '충전 · ' + acc;
+    }
     paintTypeChips();
   });
   document.getElementById('editQuick').addEventListener('click', function (e) {
@@ -648,12 +865,18 @@
     var q = Number(b.getAttribute('data-q'));
     inp.value = (isFinite(cur) ? cur : 0) + q;
     inp.focus();
+    updateCbRow();
   });
+  document.getElementById('editAmount').addEventListener('input', updateCbRow);
+  document.getElementById('cbCheck').addEventListener('change', updateCbRow);
 
-  document.getElementById('balClose').addEventListener('click', closeBal);
-  document.getElementById('balCancel').addEventListener('click', closeBal);
-  $balModal.addEventListener('click', function (e) { if (e.target === $balModal) closeBal(); });
-  document.getElementById('balSave').addEventListener('click', submitBal);
+  document.getElementById('amtClose').addEventListener('click', closeAmt);
+  document.getElementById('amtCancel').addEventListener('click', closeAmt);
+  $amtModal.addEventListener('click', function (e) { if (e.target === $amtModal) closeAmt(); });
+  document.getElementById('amtSave').addEventListener('click', submitAmt);
+  ['amtCharge', 'amtPolicy', 'amtCash', 'amtRate'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', paintAmtPreview);
+  });
 
   /* ---------- 좌우 스와이프로 계정 전환 ---------- */
   var swX = 0, swY = 0, swOK = false;
@@ -677,8 +900,8 @@
   document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
   /* ---------- 시작 ---------- */
-  if (loadCache()) render();
-  else render();
+  loadCache();
+  render();
   loadAll(false);
 
   if ('serviceWorker' in navigator) {
