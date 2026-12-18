@@ -308,7 +308,7 @@
   function mdLinks(txt) {
     var out = esc(txt);
     return out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, function (m, label, url) {
-      var l = label.replace(/&#x([0-9A-Fa-f]+);/g, function (x, h) { return String.fromCharCode(parseInt(h, 16)); });
+      var l = label.replace(/&amp;#x([0-9A-Fa-f]+);/g, function (x, h) { return String.fromCharCode(parseInt(h, 16)); });
       return '<a href="' + url + '" target="_blank" rel="noopener">' + l + '</a>';
     });
   }
