@@ -135,6 +135,26 @@
   .attr { margin-top: 8px; font-size: 10.5px; color: var(--muted); line-height: 1.4; }
   .attr a { color: inherit; text-decoration: underline; }
 
+  /* ---------- 2-1. 내 차 실시간 상태 ---------- */
+  .ev-block { margin-top: 12px; border: 1px solid var(--line); border-radius: 16px; padding: 11px 12px 3px; background: #fafbfc; }
+  .ev-head { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+  .ev-head h3 { margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: -0.01em; }
+  .ev-head .ev-sub { margin-left: auto; font-size: 10.5px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .ev-row { padding: 9px 0 9px; border-top: 1px solid var(--line); }
+  .ev-top { display: flex; align-items: center; gap: 6px; }
+  .ev-name { font-size: 12.5px; font-weight: 800; color: #4e5968; }
+  .ev-main { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; margin-top: 3px; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .ev-sep { color: var(--muted); font-weight: 700; }
+  .ev-batt { color: #00925a; }
+  .ev-range { color: var(--text); }
+  .ev-range b { font-weight: 800; }
+  .ev-bar { margin-top: 6px; height: 7px; background: #e9ecf0; }
+  .ev-bar > i { display: block; height: 100%; border-radius: 999px; background: var(--green); }
+  .ev-row.low .ev-batt { color: var(--orange-d); }
+  .ev-row.low .ev-bar > i { background: var(--orange); }
+  .ev-row.low .ev-main { color: var(--orange-d); }
+  .ev-meta { margin-top: 5px; font-size: 10.8px; color: var(--muted); font-weight: 600; }
+
   /* ---------- 3. 근무 ---------- */
   .work-now { display: flex; align-items: center; gap: 9px; background: #f7f8fa; border-radius: 14px; padding: 12px; }
   .work-now .wn-ico { font-size: 20px; }
@@ -237,7 +257,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v2 · 2026-12-18</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v3 · 2026-12-18</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -275,7 +295,7 @@
 
   var CACHE_KEY = 'briefing_cache_v1';
   var CHECK_PREFIX = 'briefing_check_v1_';
-  var state = { dates: [], items: [], idx: -1, selected: '', today: '', serverToday: '', fromCache: false, cacheAt: '' };
+  var state = { dates: [], items: [], idx: -1, selected: '', today: '', serverToday: '', fromCache: false, cacheAt: '', liveEv: null };
   var cbSeq = 0;
   var lastLoadAt = 0;
 
@@ -363,6 +383,8 @@
     state.serverToday = String(r && r.now ? r.now.slice(0, 10) : '') || todayStr();
     state.fromCache = !!fromCache;
     state.cacheAt = r && r.now ? r.now.slice(11, 16) : '';
+    var latestItem = state.items.length ? state.items[state.items.length - 1] : null;
+    state.liveEv = (r && r.liveEv) ? r.liveEv : ((latestItem && latestItem.liveEv) ? latestItem.liveEv : null);
     if (!state.selected || state.dates.indexOf(state.selected) < 0) {
       state.selected = state.dates.indexOf(state.serverToday) >= 0 ? state.serverToday : (state.dates.length ? state.dates[state.dates.length - 1] : '');
     }
@@ -380,7 +402,7 @@
       $btnRefresh.classList.remove('spin');
       lastLoadAt = Date.now();
       applyResponse(r, false);
-      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), now: r.now || '', items: state.items })); } catch (e) {}
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), now: r.now || '', items: state.items, liveEv: state.liveEv })); } catch (e) {}
       if (manual) toast('최신 브리핑으로 업데이트했어요');
     }).catch(function (err) {
       state.loading = false;
@@ -416,7 +438,7 @@
     $btnToday.disabled = isToday && state.idx === state.dates.length - 1;
     $syncInfo.textContent = state.fromCache ? ('저장본 ' + (state.cacheAt || '')) : (state.cacheAt ? state.cacheAt + ' 동기화' : '');
     var latest = state.dates[state.dates.length - 1] || '2026-12-18';
-    $verBadge.textContent = 'v2 · ' + latest;
+    $verBadge.textContent = 'v3 · ' + latest;
   }
 
   /* ================= 렌더 ================= */
@@ -430,7 +452,7 @@
     var html = '';
     if (state.fromCache) html += '<div class="cache-banner">오프라인 저장본을 보여드려요 · 연결되면 ↻ 새로고침</div>';
     html += renderHero(d, item.date);
-    html += renderWeather(d.weather);
+    html += renderWeather(d.weather, state.liveEv, state.fromCache);
     html += renderWork(d.work);
     html += renderSchedule(d.schedule);
     html += renderNotifications(d.notifications);
@@ -441,7 +463,7 @@
     html += renderBudget(d.budget);
     $app.innerHTML = html;
     bindHero(item.date);
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v2 · 2026-12-18';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v3 · 2026-12-18';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -494,7 +516,60 @@
   }
 
   /* 2. 날씨 */
-  function renderWeather(w) {
+  function evHHMM(s) {
+    var m = String(s || '').match(/(\d{1,2}):(\d{2})/);
+    if (!m) return '';
+    return (m[1].length < 2 ? '0' + m[1] : m[1]) + ':' + m[2];
+  }
+  function evTimeLabel(t) {
+    var s = String(t || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').replace(/\s*기준\s*$/, '');
+    return s ? s + ' 위젯' : '';
+  }
+  function evMeta(v) {
+    v = v || {};
+    var parts = [];
+    var w = evTimeLabel(v.widgetTime);
+    if (w) parts.push(w);
+    var hm = evHHMM(v.updatedAt);
+    if (hm) parts.push(hm + ' 수신');
+    return parts.join(' · ');
+  }
+  function renderEvBlock(ev, fromCache) {
+    if (!ev || (!ev.casper && !ev.sorento)) return '';
+    var c = ev.casper, s = ev.sorento;
+    var h = '<div class="ev-block">';
+    h += '<div class="ev-head"><h3>🚗 내 차 실시간 상태</h3><span class="ev-sub">' + (fromCache ? '저장본' : '홈 위젯') + '</span></div>';
+    if (c) {
+      var hasB = c.battery !== null && c.battery !== undefined && c.battery !== '' && isFinite(Number(c.battery));
+      var b = hasB ? Number(c.battery) : null;
+      var low = hasB && b <= 30;
+      var hasKm = c.rangeKm !== null && c.rangeKm !== undefined && c.rangeKm !== '';
+      var metaC = evMeta(c);
+      h += '<div class="ev-row' + (low ? ' low' : '') + '">'
+        + '<div class="ev-top"><span class="ev-name">' + esc(c.name || '캐스퍼 Electric') + '</span>'
+        + (low ? '<span class="chip c-orange">배터리 부족</span>' : '') + '</div>'
+        + '<div class="ev-main">'
+        + (hasB ? '<span class="ev-batt">🔋 ' + Math.round(b) + '%</span>' : '')
+        + (hasB && hasKm ? '<span class="ev-sep">·</span>' : '')
+        + (hasKm ? '<span class="ev-range">주행가능 <b class="num">' + esc(c.rangeKm) + 'km</b></span>' : '')
+        + '</div>'
+        + (hasB ? '<div class="bar ev-bar"><i style="width:' + Math.max(0, Math.min(100, b)) + '%"></i></div>' : '')
+        + (metaC ? '<div class="ev-meta num">' + esc(metaC) + '</div>' : '')
+        + '</div>';
+    }
+    if (s) {
+      var hasKmS = s.rangeKm !== null && s.rangeKm !== undefined && s.rangeKm !== '';
+      var metaS = evMeta(s);
+      h += '<div class="ev-row">'
+        + '<div class="ev-top"><span class="ev-name">' + esc(s.name || '쏘렌토') + '</span></div>'
+        + '<div class="ev-main"><span class="ev-range">⛽ 주행가능 <b class="num">' + (hasKmS ? esc(s.rangeKm) + 'km' : '-') + '</b></span></div>'
+        + (metaS ? '<div class="ev-meta num">' + esc(metaS) + '</div>' : '')
+        + '</div>';
+    }
+    h += '</div>';
+    return h;
+  }
+  function renderWeather(w, ev, fromCache) {
     w = w || {};
     var now = w.now || {};
     var h = '<section class="card">';
@@ -516,6 +591,7 @@
     }
     if (w.rainNote) h += '<div class="small sub" style="margin-top:7px;font-weight:700">☔ ' + esc(w.rainNote) + '</div>';
     if (w.evTip) h += '<div class="tip">⚡ ' + esc(w.evTip) + '</div>';
+    h += renderEvBlock(ev, fromCache);
     if (w.attribution) h += '<div class="attr">' + mdLinks(w.attribution) + '</div>';
     h += '</section>';
     return h;
@@ -768,7 +844,7 @@
     var cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
     if (cached && cached.items && cached.items.length) {
       state.selected = cached.items[cached.items.length - 1].date;
-      applyResponse({ now: cached.now || '', items: cached.items }, true);
+      applyResponse({ now: cached.now || '', items: cached.items, liveEv: cached.liveEv || null }, true);
     }
   } catch (e) {}
   load(false);
