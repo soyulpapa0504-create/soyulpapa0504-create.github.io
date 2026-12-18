@@ -1,0 +1,68 @@
+/* 연금주식관리 — 서비스워커
+   v35 · 2026-12-18
+   · 화면(HTML 탐색 요청)은 **네트워크 우선**: 온라인이면 항상 서버의 최신 파일을 받고(HTTP 캐시도 건너뜀),
+     오프라인일 때만 마지막으로 받아 둔 화면을 보여 줍니다. → 폰에 옛 버전(v33 등)이 남지 않습니다.
+   · 아이콘·manifest 같은 정적 파일만 캐시 우선(뒤에서 조용히 갱신)
+   · 다른 출처(Apps Script JSONP 등)는 건드리지 않습니다. */
+var VERSION = 'v35-2026-12-18';
+var CACHE = 'pension-' + VERSION;
+var SHELL = ['index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+
+self.addEventListener('install', function (e) {
+  e.waitUntil(
+    caches.open(CACHE).then(function (c) {
+      return Promise.all(SHELL.map(function (u) {
+        return c.add(new Request(u, { cache: 'reload' })).catch(function () {});
+      }));
+    }).then(function () { return self.skipWaiting(); })
+  );
+});
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.map(function (k) { return k === CACHE ? null : caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  var url;
+  try { url = new URL(req.url); } catch (err) { return; }
+  if (url.origin !== self.location.origin) return;   /* 외부(Apps Script·시세 API)는 그대로 통과 */
+
+  var isHTML = req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') >= 0;
+  if (isHTML) {
+    e.respondWith(
+      fetch(new Request(req.url, { cache: 'no-store', credentials: 'same-origin' }))
+        .then(function (res) {
+          if (res && res.ok) {
+            var copy = res.clone();
+            caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
+          }
+          return res;
+        })
+        .catch(function () {
+          return caches.match(req).then(function (hit) {
+            return hit || caches.match('index.html') || caches.match('/pension/index.html');
+          });
+        })
+    );
+    return;
+  }
+
+  e.respondWith(
+    caches.match(req).then(function (hit) {
+      var net = fetch(req).then(function (res) {
+        if (res && res.ok) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
+        }
+        return res;
+      }).catch(function () { return hit; });
+      return hit || net;
+    })
+  );
+});

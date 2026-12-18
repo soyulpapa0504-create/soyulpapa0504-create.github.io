@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex, nofollow">
 <meta name="googlebot" content="noindex, nofollow">
@@ -33,9 +33,12 @@
     --radius: 20px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html { -webkit-text-size-adjust: 100%; }
+  /* 손가락 확대/축소(핀치 줌) 끄기 — touch-action 에서 pinch-zoom 을 빼면 두 손가락 확대/축소가
+     브라우저 단계에서 막히고, 한 손가락 스크롤(pan-x pan-y)은 그대로 동작합니다. */
+  html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
+    touch-action: pan-x pan-y;
     background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
@@ -4416,5 +4419,13 @@ window.__bootPensionViewApp = function () {
 window.__bootPensionViewApp();
 </script>
 
+<script>
+/* v35: 서비스워커 등록 — 화면(HTML)은 네트워크 우선이라 온라인이면 항상 최신 버전, 오프라인일 때만 캐시 */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
 </body>
 </html>
