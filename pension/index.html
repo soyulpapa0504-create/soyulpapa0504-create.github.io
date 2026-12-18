@@ -31,7 +31,9 @@
     --radius: 20px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html { -webkit-text-size-adjust: 100%; }
+  /* 당겨서 새로고침(Pull-to-Refresh) 방지 — 문서 스크롤(html)에서 오버스크롤을 흡수해
+     실수로 아래로 당겨도 새로고침(=PIN 잠금화면 복귀)이 뜨지 않습니다. */
+  html { -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
     background: var(--bg);
@@ -40,6 +42,7 @@
     font-size: 15px;
     line-height: 1.45;
     padding-bottom: max(28px, env(safe-area-inset-bottom, 0px));
+    overscroll-behavior-y: contain;
   }
   button, input { font: inherit; }
   button { border: none; background: none; cursor: pointer; padding: 0; color: inherit; }
