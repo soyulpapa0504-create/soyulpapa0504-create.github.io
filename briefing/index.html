@@ -237,7 +237,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v1 · 2026-12-18</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v2 · 2026-12-18</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -277,6 +277,7 @@
   var CHECK_PREFIX = 'briefing_check_v1_';
   var state = { dates: [], items: [], idx: -1, selected: '', today: '', serverToday: '', fromCache: false, cacheAt: '' };
   var cbSeq = 0;
+  var lastLoadAt = 0;
 
   var $app = document.getElementById('app');
   var $dateLabel = document.getElementById('dateLabel');
@@ -370,19 +371,21 @@
     render();
   }
 
-  function load(manual) {
+  function load(manual, auto) {
     if (state.loading) return;
     state.loading = true;
-    if ($btnRefresh) $btnRefresh.classList.add('spin');
+    if ($btnRefresh && manual) $btnRefresh.classList.add('spin');
     return jsonp({ action: 'get', days: 14 }, 20000).then(function (r) {
       state.loading = false;
       $btnRefresh.classList.remove('spin');
+      lastLoadAt = Date.now();
       applyResponse(r, false);
       try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), now: r.now || '', items: state.items })); } catch (e) {}
       if (manual) toast('최신 브리핑으로 업데이트했어요');
     }).catch(function (err) {
       state.loading = false;
       $btnRefresh.classList.remove('spin');
+      if (auto) return;                 /* 5분 자동 갱신 실패는 조용히 넘어감 */
       if (state.items.length) {
         toast('연결이 느려요 · 저장된 브리핑을 보여드려요');
       } else if (!renderError(err)) {
@@ -413,7 +416,7 @@
     $btnToday.disabled = isToday && state.idx === state.dates.length - 1;
     $syncInfo.textContent = state.fromCache ? ('저장본 ' + (state.cacheAt || '')) : (state.cacheAt ? state.cacheAt + ' 동기화' : '');
     var latest = state.dates[state.dates.length - 1] || '2026-12-18';
-    $verBadge.textContent = 'v1 · ' + latest;
+    $verBadge.textContent = 'v2 · ' + latest;
   }
 
   /* ================= 렌더 ================= */
@@ -431,13 +434,14 @@
     html += renderWork(d.work);
     html += renderSchedule(d.schedule);
     html += renderNotifications(d.notifications);
-    html += renderPension(d.pension);
+    var isLatest = item.date === state.dates[state.dates.length - 1];
+    html += renderPension(d.pension, isLatest ? item.livePension : null, state.fromCache);
     html += renderMarket(d.market);
     html += renderParcels(d.parcels);
     html += renderBudget(d.budget);
     $app.innerHTML = html;
     bindHero(item.date);
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v1 · 2026-12-18';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v2 · 2026-12-18';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -601,26 +605,36 @@
     var n = Number(v);
     return n > 0 ? 'up' : n < 0 ? 'down' : '';
   }
-  function renderPension(p) {
+  function renderPension(p, live, fromCache) {
     p = p || {};
+    var hasLive = !!(live && typeof live.total === 'number' && isFinite(live.total));
+    var src = hasLive ? live : p;
+    var asOfTxt = hasLive
+      ? ((fromCache ? '저장본 ' : '⚡ 실시간 ') + (live.asOf ? live.asOf + ' ' : '') + '기준')
+      : ((p.asOf ? p.asOf + ' ' : '') + '기준');
     var h = '<section class="card">';
-    h += '<div class="card-h"><h2>📈 연금·주식 기준 현황</h2><span class="card-sub">' + esc(p.asOf || '') + ' 기준</span></div>';
-    var dchg = Number(p.dayChange) || 0;
-    h += '<div class="p-total"><b class="num">' + won(p.total) + '원</b>'
-      + '<span class="p-chg num ' + (dchg > 0 ? 'up' : dchg < 0 ? 'down' : '') + '">전일 대비 ' + (dchg > 0 ? '+' : '') + won(dchg) + '원</span></div>';
-    (p.accounts || []).forEach(function (a) {
+    h += '<div class="card-h"><h2>📈 연금·주식 기준 현황</h2><span class="card-sub">' + esc(asOfTxt) + '</span></div>';
+    var dchg = Number(src.dayChange) || 0;
+    var dPct = Number(src.dayPct);
+    var dPctTxt = isFinite(dPct) ? ' (' + (dPct > 0 ? '+' : '') + dPct.toFixed(2) + '%)' : '';
+    h += '<div class="p-total"><b class="num">' + won(src.total) + '원</b>'
+      + '<span class="p-chg num ' + (dchg > 0 ? 'up' : dchg < 0 ? 'down' : '') + '">전일 대비 ' + (dchg > 0 ? '+' : '') + won(dchg) + '원' + dPctTxt + '</span></div>';
+    (src.accounts || []).forEach(function (a) {
       var dc = Number(a.dayChange) || 0;
+      var dp = Number(a.dayPct);
+      var dpTxt = isFinite(dp) ? ' (' + (dp > 0 ? '+' : '') + dp.toFixed(2) + '%)' : '';
       h += '<div class="p-acc">'
         + '<div class="p-acc-h"><span class="p-name">' + esc(a.name) + '</span>'
         + '<span class="p-val num">' + won(a.value) + '원</span></div>'
         + '<div class="p-days">'
-        + '<span class="chip ' + (dc > 0 ? 'c-red' : dc < 0 ? 'c-blue' : 'c-gray') + ' num">전일 ' + (dc > 0 ? '+' : '') + won(dc) + '원</span>'
-        + (a.mtdPct !== undefined ? '<span class="chip ' + (a.mtdPct > 0 ? 'c-red' : a.mtdPct < 0 ? 'c-blue' : 'c-gray') + ' num">MTD ' + pctText(a.mtdPct) + '</span>' : '')
-        + (a.ytdPct !== undefined ? '<span class="chip ' + (a.ytdPct > 0 ? 'c-red' : a.ytdPct < 0 ? 'c-blue' : 'c-gray') + ' num">YTD ' + pctText(a.ytdPct) + '</span>' : '')
+        + '<span class="chip ' + (dc > 0 ? 'c-red' : dc < 0 ? 'c-blue' : 'c-gray') + ' num">전일 ' + (dc > 0 ? '+' : '') + won(dc) + '원' + dpTxt + '</span>'
+        + (a.mtdPct !== undefined && a.mtdPct !== null ? '<span class="chip ' + (a.mtdPct > 0 ? 'c-red' : a.mtdPct < 0 ? 'c-blue' : 'c-gray') + ' num">MTD ' + pctText(a.mtdPct) + '</span>' : '')
+        + (a.ytdPct !== undefined && a.ytdPct !== null ? '<span class="chip ' + (a.ytdPct > 0 ? 'c-red' : a.ytdPct < 0 ? 'c-blue' : 'c-gray') + ' num">YTD ' + pctText(a.ytdPct) + '</span>' : '')
         + '</div></div>';
     });
-    if (p.holdings && p.holdings.length) {
-      h += '<div class="p-hold">보유 ' + p.holdings.length + '종목 · ' + esc(p.holdings.join(' · ')) + '</div>';
+    var hold = (hasLive && live.holdings && live.holdings.length) ? live.holdings : (p.holdings || []);
+    if (hold && hold.length) {
+      h += '<div class="p-hold">보유 ' + hold.length + '종목 · ' + esc(hold.join(' · ')) + '</div>';
     }
     h += '</section>';
     return h;
@@ -728,6 +742,12 @@
     updateBar(); render(); window.scrollTo(0, 0);
   });
   $btnRefresh.addEventListener('click', function () { load(true); });
+
+  /* 실시간 시세 자동 갱신: 화면이 보일 때 5분마다 조용히 다시 불러옴 */
+  setInterval(function () { if (!document.hidden) load(false, true); }, 5 * 60 * 1000);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && Date.now() - lastLoadAt > 60 * 1000) load(false, true);
+  });
 
   /* 핀치줌 원천 차단 */
   document.addEventListener('touchstart', function (e) { if (e.touches && e.touches.length >= 2) e.preventDefault(); }, { passive: false });
