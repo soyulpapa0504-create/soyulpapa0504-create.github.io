@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#3182f6">
+<meta name="theme-color" content="#f2f4f6">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -31,6 +31,8 @@
     --red: #f04452;
     --red-bg: #ffecee;
     --radius: 22px;
+    --vvh: 100dvh;   /* 가시 뷰포트 높이(키보드 포함) — JS visualViewport가 갱신 */
+    --vvt: 0px;      /* 가시 뷰포트 상단 오프셋 */
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; touch-action: pan-x pan-y; }
@@ -62,61 +64,72 @@
   }
   .tb-inner { max-width: 520px; margin: 0 auto; padding: 8px 12px; }
   .tb-row1 { display: flex; align-items: center; gap: 8px; }
-  .brand { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 5px; }
-  .ver { font-size: 10.5px; font-weight: 700; color: var(--muted); background: #e9ecf0; border-radius: 999px; padding: 3px 7px; letter-spacing: 0; white-space: nowrap; }
+  .brand { font-size: 17.5px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .ver { font-size: 10px; font-weight: 700; color: var(--muted); background: #e9ecf0; border-radius: 999px; padding: 3px 7px; letter-spacing: 0; white-space: nowrap; }
   .spacer { flex: 1; }
   .sync { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
-
-  /* ---------- 카드 공통 ---------- */
-  .card { background: var(--card); border-radius: var(--radius); padding: 16px 14px; margin-top: 12px; box-shadow: 0 4px 16px rgba(25,31,40,.04); }
-
-  /* ---------- 요약 카드 ---------- */
-  .sum-head { display: flex; align-items: flex-start; justify-content: space-between; }
-  .sum-label { font-size: 13px; font-weight: 700; color: var(--sub); }
-  .icon-btn { width: 38px; height: 38px; border-radius: 50%; background: #eef2f6; font-size: 19px; font-weight: 700; color: var(--sub); display: flex; align-items: center; justify-content: center; margin-top: -4px; }
-  .icon-btn:active { transform: scale(.94); }
+  .icon-btn { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #e8ecf0; font-size: 18px; font-weight: 700; color: var(--sub); display: flex; align-items: center; justify-content: center; }
+  .icon-btn:active { transform: scale(.94); background: #dde3e9; }
   .icon-btn.spin { animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .sum-total { font-size: 32px; font-weight: 800; letter-spacing: -0.035em; margin-top: 2px; }
+
+  /* ---------- 안내 줄 ---------- */
+  .cap-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 4px 0; font-size: 11.5px; color: var(--muted); }
+  .cap-row .cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cap-row .sync { flex: none; font-weight: 700; color: var(--sub); }
 
   /* ---------- 4계정 카드 2×2 그리드 ---------- */
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
   .acct-card {
-    position: relative; min-width: 0; text-align: left;
-    background: #f6f8fa; border: 1.5px solid transparent; border-radius: 16px;
-    padding: 9px 9px 8px; transition: background .12s, border-color .12s;
+    position: relative; min-width: 0; text-align: left; overflow: hidden;
+    background: linear-gradient(180deg, var(--ac-soft) 0%, #ffffff 62%);
+    border: 1.5px solid #e6eaef; border-radius: 20px;
+    padding: 13px 10px 10px;
+    box-shadow: 0 4px 14px rgba(25,31,40,.05);
+    transition: border-color .14s, box-shadow .14s, transform .1s;
   }
-  .acct-card.on { border-color: var(--blue); background: var(--blue-bg); }
-  .acct-card:active { transform: scale(.992); }
-  .ac-name { font-size: 12px; font-weight: 800; color: var(--sub); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .acct-card.on .ac-name { color: var(--blue); }
-  .ac-total { font-size: 17px; font-weight: 800; letter-spacing: -0.03em; margin-top: 1px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .acct-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--ac); }
+  .acct-card.on { border-color: var(--ac); box-shadow: 0 6px 18px rgba(25,31,40,.11); }
+  .acct-card:active { transform: scale(.994); }
+  .ac-logo {
+    height: 58px; padding: 6px 8px; border-radius: 14px;
+    background: #fff; border: 1px solid rgba(25,31,40,.06);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ac-logo img { max-width: 100%; max-height: 44px; width: auto; height: auto; object-fit: contain; display: block; }
+  .ac-name { display: flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 12.5px; font-weight: 800; color: var(--sub); letter-spacing: -0.01em; line-height: 1.2; white-space: nowrap; }
+  .ac-name .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .acct-card.on .ac-name { color: var(--ac-ink); }
+  .ac-badge { flex: none; font-size: 10px; font-weight: 800; color: #fff; background: var(--ac); border-radius: 999px; padding: 2px 6px; line-height: 1.15; }
+  .ac-amt { display: flex; align-items: center; gap: 4px; width: 100%; margin-top: 2px; text-align: left; }
+  .ac-total { min-width: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.25; color: var(--ac-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ac-pen { flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--ac-soft); color: var(--ac-ink); font-size: 10px; display: inline-flex; align-items: center; justify-content: center; }
+  .ac-amt:active .ac-total { opacity: .6; }
+  .ac-rows { margin-top: 7px; }
   .ac-row {
     display: flex; align-items: center; justify-content: space-between; gap: 4px;
-    margin: 4px -3px 0; padding: 3px 5px; border-radius: 8px; min-width: 0;
+    margin: 0 -3px; padding: 4px 5px; border-radius: 8px; min-width: 0;
+    transition: background .1s;
   }
-  .ac-row.tap { background: rgba(255,255,255,.8); border: 1px solid #e7ebf0; }
-  .ac-row.tap:active { background: #dce9fb; }
+  .ac-row.tap { background: #f6f8fa; }
+  .ac-row.tap + .ac-row.tap { margin-top: 3px; }
+  .ac-row.tap:active { background: var(--ac-soft); }
   .ac-row span { flex: none; font-size: 10.5px; font-weight: 700; color: var(--sub); white-space: nowrap; }
   .ac-row b { min-width: 0; font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ac-row b.rate-val { color: var(--blue); }
-  .ac-div { border-top: 1.5px dashed #d9dee4; margin: 6px 0 0; }
+  .ac-row b.rate-val { color: var(--ac-ink); }
+  .ac-div { border-top: 1.5px dashed #dde2e7; margin: 6px 2px; }
+
+  /* ---------- 카드 공통 ---------- */
+  .card { background: var(--card); border-radius: var(--radius); padding: 14px 14px 10px; margin-top: 12px; box-shadow: 0 4px 16px rgba(25,31,40,.04); }
 
   /* ---------- 계정 탭 ---------- */
-  .tabs { display: flex; gap: 4px; background: #e6eaee; border-radius: 16px; padding: 4px; }
-  .tab { flex: 1; min-width: 0; padding: 10px 2px; border-radius: 12px; font-size: 12.5px; font-weight: 700; color: var(--sub); white-space: nowrap; text-align: center; letter-spacing: -0.02em; }
-  .tab.on { background: #fff; color: var(--text); box-shadow: 0 2px 6px rgba(25,31,40,.08); }
-
-  /* ---------- 액션 버튼 ---------- */
-  .act-row { display: flex; gap: 10px; margin-top: 12px; }
-  .btn-big { flex: 1; padding: 15px 0; border-radius: 16px; font-size: 16px; font-weight: 800; color: #fff; }
-  .btn-big:active { transform: scale(.985); }
-  .btn-charge { background: var(--blue); }
-  .btn-use { background: var(--red); }
+  .tabs { display: flex; gap: 4px; background: #e9edf1; border-radius: 14px; padding: 4px; }
+  .tab { flex: 1; min-width: 0; padding: 9px 2px; border-radius: 10px; font-size: 12.5px; font-weight: 700; color: var(--sub); white-space: nowrap; text-align: center; letter-spacing: -0.02em; }
+  .tab.on { background: #fff; color: var(--ac-ink, var(--text)); box-shadow: 0 2px 6px rgba(25,31,40,.09); }
 
   /* ---------- 내역 리스트 ---------- */
-  .list-card { padding: 6px 14px 10px; }
-  .list-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 2px 6px; font-size: 13px; font-weight: 700; color: var(--sub); }
+  .list-card { padding: 12px 14px 8px; }
+  .list-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 2px 4px; font-size: 13px; font-weight: 700; color: var(--sub); }
   .hist-row { display: flex; align-items: center; gap: 8px; padding: 13px 2px; border-top: 1px solid var(--line); }
   .hist-row:active { background: #f7f8fa; }
   .h-date { width: 42px; flex: none; font-size: 12.5px; font-weight: 700; color: var(--sub); }
@@ -130,44 +143,70 @@
   .h-tag { font-size: 10.5px; font-weight: 700; color: var(--sub); }
   .plus { color: var(--green); }
   .minus { color: var(--red); }
-  .empty { padding: 26px 8px 22px; text-align: center; color: var(--muted); font-size: 14px; }
+  .empty { padding: 24px 8px 20px; text-align: center; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
   .foot { text-align: center; font-size: 11.5px; color: #b0b8c1; margin-top: 16px; }
 
-  /* ---------- 모달 (아래에서 올라오는 시트) ---------- */
-  .modal { position: fixed; inset: 0; z-index: 50; background: rgba(17,24,39,.48); display: none; align-items: flex-end; justify-content: center; }
+  /* ---------- 모달 (가시 뷰포트에 맞춰 키보드에도 안 잘리는 시트) ---------- */
+  .modal {
+    position: fixed; left: 0; right: 0; top: var(--vvt, 0px); height: var(--vvh, 100dvh);
+    z-index: 50; background: rgba(17,24,39,.48);
+    display: none; align-items: flex-end; justify-content: center;
+    padding: 6px 8px 0; overscroll-behavior: contain;
+  }
   .modal.show { display: flex; }
-  .sheet { width: 100%; max-width: 520px; background: #fff; border-radius: 24px 24px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); max-height: 90vh; overflow-y: auto; }
-  .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+  .sheet {
+    width: 100%; max-width: 520px; min-height: 0;
+    background: #fff; border-radius: 22px 22px 0 0;
+    display: flex; flex-direction: column;
+    max-height: calc(100% - 6px); overflow: hidden;
+    box-shadow: 0 -8px 30px rgba(17,24,39,.18);
+  }
+  .sheet-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px 6px; }
   .sheet-title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .x-btn { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #eef2f6; color: var(--sub); font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
-  .type-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sheet-body {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch; padding: 2px 16px 10px; touch-action: pan-y;
+  }
+  .sheet-actions {
+    flex: none; display: flex; gap: 8px;
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: #fff; border-top: 1px solid var(--line);
+  }
+  .sheet-actions button { flex: 1; padding: 14px 0; border-radius: 15px; font-size: 16px; font-weight: 800; }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-danger { background: var(--red-bg); color: var(--red); }
+  .btn-ghost { background: #eef2f6; color: var(--sub); }
+  .type-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
   .type-chips button { flex: 1; min-width: 62px; padding: 9px 2px; border-radius: 10px; background: #f0f4f8; font-size: 12.5px; font-weight: 700; color: var(--sub); white-space: nowrap; }
   .type-chips button.on { background: var(--blue); color: #fff; }
-  .field { display: block; margin-top: 11px; }
+  .field { display: block; margin-top: 10px; }
   .field > span { display: block; font-size: 12.5px; font-weight: 700; color: var(--sub); margin-bottom: 5px; }
-  .field input { width: 100%; border: 1.5px solid var(--line); background: #f7f8fa; border-radius: 14px; padding: 12px 14px; font-size: 19px; font-weight: 800; color: var(--text); outline: none; letter-spacing: -0.02em; }
+  .field input { width: 100%; border: 1.5px solid var(--line); background: #f7f8fa; border-radius: 13px; padding: 11px 13px; font-size: 19px; font-weight: 800; color: var(--text); outline: none; letter-spacing: -0.02em; }
   .field input:focus { border-color: var(--blue); background: #fff; }
   .field input[type="date"] { font-size: 16px; font-weight: 700; }
   .field input.memo { font-size: 15px; font-weight: 600; }
   .amt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
-  .amt-grid .field input { font-size: 17px; padding: 11px 12px; }
+  .amt-grid .field { margin-top: 8px; }
+  .amt-grid .field input { font-size: 17px; padding: 10px 11px; }
   .quick-chips { display: flex; gap: 6px; margin-top: 8px; }
   .quick-chips button { flex: 1; padding: 8px 0; border-radius: 10px; background: #f0f4f8; font-size: 13px; font-weight: 700; color: var(--sub); }
   .cb-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 11px 12px; border-radius: 12px; background: #f6f8fa; font-size: 13.5px; font-weight: 700; cursor: pointer; }
   .cb-row input { flex: none; width: 20px; height: 20px; accent-color: var(--blue); }
   .cb-row .cb-prev { margin-left: auto; font-size: 13px; font-weight: 800; color: var(--blue); white-space: nowrap; }
   .cb-row.off { opacity: .55; }
-  .sheet-actions { display: flex; gap: 8px; margin-top: 16px; }
-  .sheet-actions button { flex: 1; padding: 15px 0; border-radius: 16px; font-size: 16px; font-weight: 800; }
-  .btn-primary { background: var(--blue); color: #fff; }
-  .btn-danger { background: var(--red-bg); color: var(--red); }
-  .btn-ghost { background: #eef2f6; color: var(--sub); }
-  .hint { margin-top: 11px; font-size: 12.5px; line-height: 1.5; color: var(--sub); background: #f6f8fa; border-radius: 12px; padding: 10px 12px; }
+  .hint { margin-top: 10px; font-size: 12.5px; line-height: 1.55; color: var(--sub); background: #f6f8fa; border-radius: 12px; padding: 10px 12px; }
   .hint b { color: var(--text); }
 
   /* ---------- 토스트 ---------- */
   .toast { position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%) translateY(10px); background: #191f28; color: #fff; font-size: 13.5px; font-weight: 600; padding: 11px 16px; border-radius: 14px; opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; z-index: 60; max-width: 86vw; text-align: center; }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 350px) {
+    .brand { font-size: 16px; }
+    .ac-total { font-size: 17.5px; }
+    .acct-card { padding: 12px 8px 9px; }
+  }
 </style>
 </head>
 <body>
@@ -176,65 +215,55 @@
   <div class="tb-inner">
     <div class="tb-row1">
       <div class="brand">💳 지역화폐 잔액</div>
-      <span class="ver" id="verBadge">v2 · 2026-12-18</span>
+      <span class="ver" id="verBadge">v3 · 2026-12-19</span>
       <span class="spacer"></span>
-      <span class="sync" id="syncInfo">불러오는 중…</span>
+      <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
   </div>
 </header>
 
 <div class="wrap" id="app">
-  <!-- 상단 요약 카드 (4계정 총 잔액 + 2×2 계정 카드) -->
-  <section class="card summary">
-    <div class="sum-head">
-      <div>
-        <div class="sum-label">4계정 총 잔액</div>
-        <div class="sum-total num" id="sumTotal">0원</div>
-      </div>
-      <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
-    </div>
-    <div class="grid" id="grid"></div>
-  </section>
+  <div class="cap-row">
+    <span class="cap">금액을 누르면 바로 수정 · 카드를 누르면 내역 선택</span>
+    <span class="sync" id="syncInfo">불러오는 중…</span>
+  </div>
 
-  <!-- 선택 계정 탭 + 충전/사용 버튼 -->
-  <section class="card mid">
-    <div class="tabs" id="tabs" role="tablist"></div>
-    <div class="act-row">
-      <button class="btn-big btn-charge" id="btnCharge">+ 충전</button>
-      <button class="btn-big btn-use" id="btnUse">− 사용</button>
-    </div>
-  </section>
+  <!-- 4계정 카드 (로고 + 총액 + 충전·정책지원금·캐시백) -->
+  <section class="grid" id="grid" aria-label="계정별 잔액"></section>
 
-  <!-- 내역 리스트 -->
+  <!-- 선택 계정 내역 -->
   <section class="card list-card">
-    <div class="list-head"><span>내역 <span id="listAcct"></span></span><span class="small muted" id="listCount"></span></div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="내역 계정 선택"></div>
+    <div class="list-head"><span>최근 내역 <span id="listAcct"></span></span><span class="small muted" id="listCount"></span></div>
     <div id="histList"></div>
   </section>
 
   <div class="foot">통합관리시트 · 지역화폐_내역</div>
 </div>
 
-<!-- 내역 추가/수정 모달 -->
-<div class="modal" id="editModal">
+<!-- 내역 수정 모달 -->
+<div class="modal" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
   <div class="sheet">
     <div class="sheet-head">
       <span class="sheet-title" id="editTitle">충전</span>
       <button class="x-btn" id="editClose" aria-label="닫기">✕</button>
     </div>
-    <div class="type-chips" id="editTypeChips"></div>
-    <label class="field"><span>금액 (원)</span><input id="editAmount" type="tel" inputmode="numeric" placeholder="0" autocomplete="off"></label>
-    <div class="quick-chips" id="editQuick">
-      <button type="button" data-q="10000">+1만</button>
-      <button type="button" data-q="50000">+5만</button>
-      <button type="button" data-q="100000">+10만</button>
+    <div class="sheet-body" id="editBody">
+      <div class="type-chips" id="editTypeChips"></div>
+      <label class="field"><span>금액 (원)</span><input id="editAmount" type="tel" inputmode="numeric" placeholder="0" autocomplete="off"></label>
+      <div class="quick-chips" id="editQuick">
+        <button type="button" data-q="10000">+1만</button>
+        <button type="button" data-q="50000">+5만</button>
+        <button type="button" data-q="100000">+10만</button>
+      </div>
+      <label class="field"><span>날짜</span><input id="editDate" type="date"></label>
+      <label class="field"><span>메모</span><input id="editMemo" class="memo" type="text" maxlength="60" placeholder="사용처나 메모 (선택)"></label>
+      <label class="cb-row hide" id="cbWrap">
+        <input type="checkbox" id="cbCheck" checked>
+        <span id="cbText">캐시백 자동 적립</span>
+        <span class="cb-prev num" id="cbPreview"></span>
+      </label>
     </div>
-    <label class="field"><span>날짜</span><input id="editDate" type="date"></label>
-    <label class="field"><span>메모</span><input id="editMemo" class="memo" type="text" maxlength="60" placeholder="사용처나 메모 (선택)"></label>
-    <label class="cb-row hide" id="cbWrap">
-      <input type="checkbox" id="cbCheck" checked>
-      <span id="cbText">캐시백 자동 적립</span>
-      <span class="cb-prev num" id="cbPreview"></span>
-    </label>
     <div class="sheet-actions">
       <button id="editDelete" class="btn-danger hide">삭제</button>
       <button id="editSave" class="btn-primary">저장</button>
@@ -243,19 +272,21 @@
 </div>
 
 <!-- 금액란 터치 수정 팝업 -->
-<div class="modal" id="amtModal">
+<div class="modal" id="amtModal" role="dialog" aria-modal="true" aria-labelledby="amtTitle">
   <div class="sheet">
     <div class="sheet-head">
       <span class="sheet-title" id="amtTitle">금액 수정</span>
       <button class="x-btn" id="amtClose" aria-label="닫기">✕</button>
     </div>
-    <div class="amt-grid">
-      <label class="field"><span>충전금액 (원)</span><input id="amtCharge" type="tel" inputmode="numeric" placeholder="0" autocomplete="off"></label>
-      <label class="field"><span>정책지원금 (원)</span><input id="amtPolicy" type="tel" inputmode="numeric" placeholder="0" autocomplete="off"></label>
-      <label class="field"><span>캐시백 (원)</span><input id="amtCash" type="tel" inputmode="numeric" placeholder="0" autocomplete="off"></label>
-      <label class="field"><span>캐시백 적용율 (%)</span><input id="amtRate" type="tel" inputmode="decimal" placeholder="0" autocomplete="off"></label>
+    <div class="sheet-body" id="amtBody">
+      <div class="amt-grid">
+        <label class="field"><span>충전금액 (원)</span><input id="amtCharge" type="tel" inputmode="numeric" placeholder="0" autocomplete="off" enterkeyhint="next"></label>
+        <label class="field"><span>정책지원금 (원)</span><input id="amtPolicy" type="tel" inputmode="numeric" placeholder="0" autocomplete="off" enterkeyhint="next"></label>
+        <label class="field"><span>캐시백 (원)</span><input id="amtCash" type="tel" inputmode="numeric" placeholder="0" autocomplete="off" enterkeyhint="next"></label>
+        <label class="field"><span>캐시백 적용율 (%)</span><input id="amtRate" type="tel" inputmode="decimal" placeholder="0" autocomplete="off" enterkeyhint="done"></label>
+      </div>
+      <div class="hint" id="amtPreview"></div>
     </div>
-    <div class="hint" id="amtPreview"></div>
     <div class="sheet-actions">
       <button id="amtCancel" class="btn-ghost">취소</button>
       <button id="amtSave" class="btn-primary">저장</button>
@@ -282,17 +313,22 @@
 
   var ACCOUNTS = ['온통대전', '온누리', '안창 계룡', '권영 계룡'];
   var DEFAULT_RATES = { '온통대전': 13, '온누리': 0, '안창 계룡': 13, '권영 계룡': 13 };
+  var META = {
+    '온통대전': { logo: 'assets/ontong.png', alt: '온통대전 로고', ac: '#2b323d', soft: '#f1f3f5', ink: '#191f28', badge: '' },
+    '온누리': { logo: 'assets/onnuri.png', alt: '온누리 디지털상품권 로고', ac: '#ff6100', soft: '#fff2e8', ink: '#cf4c00', badge: '' },
+    '안창 계룡': { logo: 'assets/gyeryong-blue.png', alt: '계룡상품권 로고', ac: '#1f5fe0', soft: '#edf3ff', ink: '#1646b8', badge: '안창' },
+    '권영 계룡': { logo: 'assets/gyeryong-pink.png', alt: '계룡상품권 로고', ac: '#e53b87', soft: '#fff0f6', ink: '#c3266c', badge: '권영' }
+  };
   var CHARGE_TYPES = { '충전': 1, '사용': 1, '기초': 1, '충전조정': 1 };
   var TYPE_LABEL = { '충전': '충전', '사용': '사용', '정책': '정책지원금', '캐시백': '캐시백', '충전조정': '충전조정', '기초': '기초' };
   var EDIT_TYPES = ['충전', '사용', '정책', '캐시백', '충전조정', '기초'];
   var ADD_CHARGE_TYPES = [['충전', '충전금액'], ['정책', '정책지원금'], ['캐시백', '캐시백']];
-  var CACHE_KEY = 'ontong_cache_v2';
+  var CACHE_KEY = 'ontong_cache_v3';
 
   var state = { items: [], rates: normRates(null), tab: 0, now: '', loaded: false };
   var cbSeq = 0;
 
   var $app = document.getElementById('app');
-  var $sumTotal = document.getElementById('sumTotal');
   var $grid = document.getElementById('grid');
   var $tabs = document.getElementById('tabs');
   var $histList = document.getElementById('histList');
@@ -479,11 +515,6 @@
     var r = state.rates[acc];
     return (r === undefined || r === null || !isFinite(Number(r))) ? (DEFAULT_RATES[acc] || 0) : Number(r);
   }
-  function totalAll() {
-    var s = 0;
-    ACCOUNTS.forEach(function (a) { s += totalOf(a); });
-    return s;
-  }
   function hasChargeRows(acc) {
     return state.items.some(function (x) { return x.account === acc && CHARGE_TYPES[x.type]; });
   }
@@ -498,21 +529,33 @@
   }
 
   /* ---------- 렌더 ---------- */
-  function render() {
-    $sumTotal.textContent = won(totalAll());
+  function acctRow(idx, field, label, value, cls) {
+    return '<div class="ac-row tap" data-field="' + field + '" data-idx="' + idx + '">' +
+      '<span>' + label + '</span><b class="num' + (cls ? ' ' + cls : '') + '">' + esc(value) + '</b></div>';
+  }
 
-    // 2×2 계정 카드
+  function render() {
+    // 2×2 계정 카드 (로고 + 총액 + 충전/정책지원금/캐시백)
     var g = '';
     ACCOUNTS.forEach(function (acc, i) {
       var on = i === state.tab;
-      g += '<div class="acct-card' + (on ? ' on' : '') + '" data-idx="' + i + '" data-acct="' + esc(acc) + '" role="button" tabindex="0" aria-label="' + esc(acc) + ' 선택">' +
-        '<div class="ac-name">' + esc(acc) + '</div>' +
-        '<div class="ac-total num">' + esc(won(totalOf(acc))) + '</div>' +
-        '<div class="ac-row tap" data-field="charge" data-idx="' + i + '"><span>충전</span><b class="num">' + esc(won(chargeOf(acc))) + '</b></div>' +
-        '<div class="ac-row tap" data-field="policy" data-idx="' + i + '"><span>정책지원금</span><b class="num">' + esc(won(policyOf(acc))) + '</b></div>' +
-        '<div class="ac-div"></div>' +
-        '<div class="ac-row tap" data-field="rate" data-idx="' + i + '"><span>캐시백</span><b class="num rate-val">' + esc(fmtRate(rateOf(acc))) + '% 적용</b></div>' +
-        '<div class="ac-row tap" data-field="cash" data-idx="' + i + '"><span>캐시백</span><b class="num">' + esc(won(cashOf(acc))) + '</b></div>' +
+      var m = META[acc] || META['온통대전'];
+      g += '<div class="acct-card' + (on ? ' on' : '') + '" data-idx="' + i + '" data-acct="' + esc(acc) + '"' +
+        ' style="--ac:' + m.ac + ';--ac-soft:' + m.soft + ';--ac-ink:' + m.ink + '">' +
+        '<div class="ac-logo"><img src="' + m.logo + '" alt="' + esc(m.alt) + '" draggable="false"></div>' +
+        '<div class="ac-name"><span class="nm">' + esc(acc) + '</span>' +
+          (m.badge ? '<span class="ac-badge">' + esc(m.badge) + '</span>' : '') + '</div>' +
+        '<button type="button" class="ac-amt" data-field="charge" data-idx="' + i + '" aria-label="' + esc(acc) + ' 금액 수정">' +
+          '<span class="ac-total num">' + esc(won(totalOf(acc))) + '</span>' +
+          '<span class="ac-pen" aria-hidden="true">✎</span>' +
+        '</button>' +
+        '<div class="ac-rows">' +
+          acctRow(i, 'charge', '충전', won(chargeOf(acc))) +
+          acctRow(i, 'policy', '정책지원금', won(policyOf(acc))) +
+          '<div class="ac-div"></div>' +
+          acctRow(i, 'rate', '캐시백율', fmtRate(rateOf(acc)) + '%', 'rate-val') +
+          acctRow(i, 'cash', '캐시백', won(cashOf(acc))) +
+        '</div>' +
         '</div>';
     });
     $grid.innerHTML = g;
@@ -520,7 +563,9 @@
     // 탭
     var tabs = '';
     ACCOUNTS.forEach(function (acc, i) {
-      tabs += '<button type="button" role="tab" class="tab' + (i === state.tab ? ' on' : '') + '" data-tab="' + i + '" aria-selected="' + (i === state.tab ? 'true' : 'false') + '">' + esc(acc) + '</button>';
+      var m = META[acc] || META['온통대전'];
+      tabs += '<button type="button" role="tab" class="tab' + (i === state.tab ? ' on' : '') + '" data-tab="' + i + '"' +
+        ' style="--ac-ink:' + m.ink + '" aria-selected="' + (i === state.tab ? 'true' : 'false') + '">' + esc(acc) + '</button>';
     });
     $tabs.innerHTML = tabs;
 
@@ -530,7 +575,7 @@
     var list = accountItems(acc);
     $listCount.textContent = list.length ? (list.length + '건') : '';
     if (!list.length) {
-      $histList.innerHTML = '<div class="empty">아직 내역이 없어요.<br>‘+ 충전’이나 ‘− 사용’으로 첫 내역을 추가해 보세요.</div>';
+      $histList.innerHTML = '<div class="empty">아직 내역이 없어요.<br>위 카드의 금액을 눌러 충전금액을 입력해 보세요.</div>';
     } else {
       var h = '';
       list.forEach(function (x) {
@@ -559,6 +604,43 @@
     render();
   }
 
+  /* ---------- 가시 뷰포트(키보드) 맞춤 ---------- */
+  function syncViewport() {
+    var vv = window.visualViewport;
+    var h = vv ? vv.height : window.innerHeight;
+    var t = vv ? vv.offsetTop : 0;
+    var root = document.documentElement;
+    root.style.setProperty('--vvh', Math.max(120, Math.round(h)) + 'px');
+    root.style.setProperty('--vvt', Math.round(t) + 'px');
+    if (document.querySelector('.modal.show')) keepFocusedInSheet();
+  }
+  function keepFocusedInSheet() {
+    var el = document.activeElement;
+    if (!el || !el.closest) return;
+    var sheet = el.closest('.sheet');
+    if (!sheet || !sheet.closest('.modal.show')) return;
+    try { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+    var body = el.closest('.sheet-body');
+    if (body) {
+      var r = el.getBoundingClientRect(), br = body.getBoundingClientRect();
+      if (r.bottom > br.bottom - 14) body.scrollTop += (r.bottom - br.bottom) + 18;
+      else if (r.top < br.top + 14) body.scrollTop -= (br.top - r.top) + 18;
+    }
+  }
+  window.addEventListener('resize', syncViewport);
+  window.addEventListener('orientationchange', function () { setTimeout(syncViewport, 120); });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncViewport);
+    window.visualViewport.addEventListener('scroll', syncViewport);
+  }
+  document.addEventListener('focusin', function (e) {
+    var t = e.target;
+    if (!t || !t.closest || !t.closest('.sheet')) return;
+    setTimeout(function () { syncViewport(); keepFocusedInSheet(); }, 90);
+    setTimeout(function () { syncViewport(); keepFocusedInSheet(); }, 320);
+  });
+  syncViewport();
+
   /* ---------- 금액란 터치 수정 팝업 ---------- */
   var amtAcc = '';
   var amtFieldIds = { charge: 'amtCharge', policy: 'amtPolicy', cash: 'amtCash', rate: 'amtRate' };
@@ -572,19 +654,25 @@
     document.getElementById('amtCash').value = String(Math.round(cashOf(amtAcc)));
     document.getElementById('amtRate').value = fmtRate(rateOf(amtAcc));
     paintAmtPreview();
+    var body = document.getElementById('amtBody');
+    if (body) body.scrollTop = 0;
     $amtModal.classList.add('show');
+    syncViewport();
     var focusId = amtFieldIds[field] || 'amtCharge';
     setTimeout(function () {
       try {
         var el = document.getElementById(focusId);
-        el.focus();
+        el.focus({ preventScroll: true });
         try { el.select(); } catch (e) {}
+        keepFocusedInSheet();
       } catch (e) {}
-    }, 130);
+    }, 120);
+    setTimeout(function () { syncViewport(); }, 380);
   }
   function closeAmt() {
     $amtModal.classList.remove('show');
     try { document.activeElement && document.activeElement.blur(); } catch (e) {}
+    setTimeout(syncViewport, 60);
   }
   function readAmtInputs() {
     var c = num(document.getElementById('amtCharge').value);
@@ -662,8 +750,8 @@
     });
   }
 
-  /* ---------- 내역 추가/수정 모달 ---------- */
-  var edit = { mode: 'addCharge', id: null, type: '충전', deleted: false };
+  /* ---------- 내역 수정 모달 ---------- */
+  var edit = { mode: 'edit', id: null, type: '충전', deleted: false };
 
   function paintTypeChips() {
     var html = '';
@@ -703,10 +791,6 @@
     cbPrev.textContent = (cbCheck.checked && rate > 0 && cb > 0) ? ('+' + cb.toLocaleString('ko-KR') + '원') : '';
   }
 
-  function editSubmitLabel() {
-    return (edit.mode === 'edit') ? '수정 저장' : '저장';
-  }
-
   function openAdd(which) {
     var acc = ACCOUNTS[state.tab];
     edit.id = null; edit.deleted = false;
@@ -730,8 +814,10 @@
     }
     paintTypeChips();
     updateCbRow();
+    var eb = document.getElementById('editBody'); if (eb) eb.scrollTop = 0;
     $editModal.classList.add('show');
-    setTimeout(function () { try { document.getElementById('editAmount').focus(); } catch (e) {} }, 130);
+    syncViewport();
+    setTimeout(function () { try { document.getElementById('editAmount').focus({ preventScroll: true }); keepFocusedInSheet(); } catch (e) {} }, 120);
   }
 
   function openEditRow(id) {
@@ -756,12 +842,15 @@
     saveBtn.disabled = false; saveBtn.textContent = '수정 저장';
     paintTypeChips();
     updateCbRow();
+    var eb = document.getElementById('editBody'); if (eb) eb.scrollTop = 0;
     $editModal.classList.add('show');
+    syncViewport();
   }
 
   function closeEdit() {
     $editModal.classList.remove('show');
     try { document.activeElement && document.activeElement.blur(); } catch (e) {}
+    setTimeout(syncViewport, 60);
   }
 
   function submitEdit() {
@@ -840,8 +929,6 @@
     if (row) openEditRow(row.getAttribute('data-id'));
   });
   $btnRefresh.addEventListener('click', function () { loadAll(true); });
-  document.getElementById('btnCharge').addEventListener('click', function () { openAdd('charge'); });
-  document.getElementById('btnUse').addEventListener('click', function () { openAdd('use'); });
 
   document.getElementById('editClose').addEventListener('click', closeEdit);
   $editModal.addEventListener('click', function (e) { if (e.target === $editModal) closeEdit(); });
@@ -851,10 +938,6 @@
     var b = e.target.closest('[data-type]');
     if (!b) return;
     edit.type = b.getAttribute('data-type');
-    if (edit.mode === 'addCharge') {
-      var acc = ACCOUNTS[state.tab];
-      document.getElementById('editTitle').textContent = '충전 · ' + acc;
-    }
     paintTypeChips();
   });
   document.getElementById('editQuick').addEventListener('click', function (e) {
@@ -864,7 +947,7 @@
     var cur = num(inp.value);
     var q = Number(b.getAttribute('data-q'));
     inp.value = (isFinite(cur) ? cur : 0) + q;
-    inp.focus();
+    inp.focus({ preventScroll: true });
     updateCbRow();
   });
   document.getElementById('editAmount').addEventListener('input', updateCbRow);
@@ -874,8 +957,21 @@
   document.getElementById('amtCancel').addEventListener('click', closeAmt);
   $amtModal.addEventListener('click', function (e) { if (e.target === $amtModal) closeAmt(); });
   document.getElementById('amtSave').addEventListener('click', submitAmt);
-  ['amtCharge', 'amtPolicy', 'amtCash', 'amtRate'].forEach(function (id) {
-    document.getElementById(id).addEventListener('input', paintAmtPreview);
+  ['amtCharge', 'amtPolicy', 'amtCash', 'amtRate'].forEach(function (id, i, arr) {
+    var el = document.getElementById(id);
+    el.addEventListener('input', paintAmtPreview);
+    el.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      if (i < arr.length - 1) {
+        var nx = document.getElementById(arr[i + 1]);
+        nx.focus({ preventScroll: true });
+        try { nx.select(); } catch (er) {}
+        keepFocusedInSheet();
+      } else {
+        submitAmt();
+      }
+    });
   });
 
   /* ---------- 좌우 스와이프로 계정 전환 ---------- */
