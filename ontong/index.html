@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#3182f6">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="지역화폐">
+<title>지역화폐 잔액</title>
+<style>
+  :root {
+    --bg: #f2f4f6;
+    --card: #ffffff;
+    --text: #191f28;
+    --sub: #6b7684;
+    --muted: #9aa3ad;
+    --line: #eef0f3;
+    --blue: #3182f6;
+    --blue-bg: #e8f3ff;
+    --teal: #00b8a9;
+    --teal-bg: #e2f8f6;
+    --green: #00b76a;
+    --green-bg: #e6f7ef;
+    --red: #f04452;
+    --red-bg: #ffecee;
+    --radius: 22px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; touch-action: pan-x pan-y; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "SamsungOne", sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    padding-bottom: max(28px, env(safe-area-inset-bottom, 0px));
+    overscroll-behavior-y: contain;
+    touch-action: pan-x pan-y;
+  }
+  button { border: none; background: none; cursor: pointer; padding: 0; color: inherit; font: inherit; }
+  .num { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 0 12px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .hide { display: none !important; }
+
+  /* ---------- 상단 바 ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(242,244,246,0.94);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(229,232,235,0.7);
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .tb-inner { max-width: 520px; margin: 0 auto; padding: 8px 12px; }
+  .tb-row1 { display: flex; align-items: center; gap: 8px; }
+  .brand { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 5px; }
+  .ver { font-size: 10.5px; font-weight: 700; color: var(--muted); background: #e9ecf0; border-radius: 999px; padding: 3px 7px; letter-spacing: 0; white-space: nowrap; }
+  .spacer { flex: 1; }
+  .sync { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+
+  /* ---------- 카드 공통 ---------- */
+  .card { background: var(--card); border-radius: var(--radius); padding: 18px 16px; margin-top: 12px; box-shadow: 0 4px 16px rgba(25,31,40,.04); }
+
+  /* ---------- 요약 카드 ---------- */
+  .sum-head { display: flex; align-items: flex-start; justify-content: space-between; }
+  .sum-label { font-size: 13px; font-weight: 700; color: var(--sub); }
+  .icon-btn { width: 38px; height: 38px; border-radius: 50%; background: #eef2f6; font-size: 19px; font-weight: 700; color: var(--sub); display: flex; align-items: center; justify-content: center; margin-top: -4px; }
+  .icon-btn:active { transform: scale(.94); }
+  .icon-btn.spin { animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .sum-total { font-size: 32px; font-weight: 800; letter-spacing: -0.035em; margin-top: 2px; }
+  .mini-row { display: flex; gap: 8px; margin-top: 14px; }
+  .mini { flex: 1; min-width: 0; background: #f6f8fa; border-radius: 14px; padding: 9px 10px; text-align: left; border: 1.5px solid transparent; }
+  .mini.on { border-color: var(--blue); background: var(--blue-bg); }
+  .mini .m-name { font-size: 11.5px; font-weight: 700; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini .m-val { font-size: 14px; font-weight: 800; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini.on .m-name { color: var(--blue); }
+
+  /* ---------- 계정 탭 ---------- */
+  .tabs { display: flex; gap: 4px; background: #e6eaee; border-radius: 16px; padding: 4px; margin-top: 12px; }
+  .tab { flex: 1; min-width: 0; padding: 10px 4px; border-radius: 12px; font-size: 13px; font-weight: 700; color: var(--sub); white-space: nowrap; text-align: center; }
+  .tab.on { background: #fff; color: var(--text); box-shadow: 0 2px 6px rgba(25,31,40,.08); }
+
+  /* ---------- 계정 잔액 카드 ---------- */
+  .acct-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .acct-name { font-size: 13px; font-weight: 700; color: var(--sub); }
+  .acct-total { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; margin-top: 1px; }
+  .btn-soft { flex: none; padding: 9px 12px; border-radius: 12px; background: #eef2f6; font-size: 13px; font-weight: 700; color: var(--sub); }
+  .btn-soft:active { background: #e2e8ee; }
+  .act-row { display: flex; gap: 10px; margin-top: 16px; }
+  .btn-big { flex: 1; padding: 15px 0; border-radius: 16px; font-size: 16px; font-weight: 800; color: #fff; }
+  .btn-big:active { transform: scale(.985); }
+  .btn-charge { background: var(--blue); }
+  .btn-use { background: var(--red); }
+
+  /* ---------- 내역 리스트 ---------- */
+  .list-card { padding: 6px 14px 10px; }
+  .list-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 2px 6px; font-size: 13px; font-weight: 700; color: var(--sub); }
+  .hist-row { display: flex; align-items: center; gap: 10px; padding: 13px 2px; border-top: 1px solid var(--line); }
+  .hist-row:active { background: #f7f8fa; }
+  .h-date { width: 42px; flex: none; font-size: 12.5px; font-weight: 700; color: var(--sub); }
+  .h-mid { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
+  .h-memo { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .h-memo.none { color: var(--muted); font-weight: 500; }
+  .h-chip { flex: none; font-size: 10.5px; font-weight: 700; color: var(--sub); background: #eef2f6; border-radius: 6px; padding: 2px 6px; }
+  .h-amt { flex: none; font-size: 15px; font-weight: 800; }
+  .plus { color: var(--green); }
+  .minus { color: var(--red); }
+  .empty { padding: 26px 8px 22px; text-align: center; color: var(--muted); font-size: 14px; }
+  .foot { text-align: center; font-size: 11.5px; color: #b0b8c1; margin-top: 16px; }
+
+  /* ---------- 모달 (아래에서 올라오는 시트) ---------- */
+  .modal { position: fixed; inset: 0; z-index: 50; background: rgba(17,24,39,.48); display: none; align-items: flex-end; justify-content: center; }
+  .modal.show { display: flex; }
+  .sheet { width: 100%; max-width: 520px; background: #fff; border-radius: 24px 24px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); max-height: 90vh; overflow-y: auto; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .sheet-title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+  .x-btn { width: 34px; height: 34px; border-radius: 50%; background: #eef2f6; color: var(--sub); font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .type-chips { display: flex; gap: 6px; }
+  .type-chips button { flex: 1; padding: 9px 0; border-radius: 10px; background: #f0f4f8; font-size: 13px; font-weight: 700; color: var(--sub); }
+  .type-chips button.on { background: var(--blue); color: #fff; }
+  .field { display: block; margin-top: 12px; }
+  .field > span { display: block; font-size: 12.5px; font-weight: 700; color: var(--sub); margin-bottom: 6px; }
+  .field input { width: 100%; border: 1.5px solid var(--line); background: #f7f8fa; border-radius: 14px; padding: 13px 14px; font-size: 19px; font-weight: 800; color: var(--text); outline: none; letter-spacing: -0.02em; }
+  .field input:focus { border-color: var(--blue); background: #fff; }
+  .field input[type="date"] { font-size: 16px; font-weight: 700; }
+  .field input.memo { font-size: 15px; font-weight: 600; }
+  .quick-chips { display: flex; gap: 6px; margin-top: 8px; }
+  .quick-chips button { flex: 1; padding: 8px 0; border-radius: 10px; background: #f0f4f8; font-size: 13px; font-weight: 700; color: var(--sub); }
+  .sheet-actions { display: flex; gap: 8px; margin-top: 18px; }
+  .sheet-actions button { flex: 1; padding: 15px 0; border-radius: 16px; font-size: 16px; font-weight: 800; }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-danger { background: var(--red-bg); color: var(--red); }
+  .btn-ghost { background: #eef2f6; color: var(--sub); }
+  .hint { margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: var(--sub); background: #f6f8fa; border-radius: 12px; padding: 10px 12px; }
+  .hint b { color: var(--text); }
+
+  /* ---------- 토스트 ---------- */
+  .toast { position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%) translateY(10px); background: #191f28; color: #fff; font-size: 13.5px; font-weight: 600; padding: 11px 16px; border-radius: 14px; opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; z-index: 60; max-width: 86vw; text-align: center; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-inner">
+    <div class="tb-row1">
+      <div class="brand">💳 지역화폐 잔액</div>
+      <span class="ver" id="verBadge">v1 · 2026-12-18</span>
+      <span class="spacer"></span>
+      <span class="sync" id="syncInfo">불러오는 중…</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap" id="app">
+  <!-- 상단 요약 카드 -->
+  <section class="card summary">
+    <div class="sum-head">
+      <div>
+        <div class="sum-label">3계정 총 잔액</div>
+        <div class="sum-total num" id="sumTotal">0원</div>
+      </div>
+      <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
+    </div>
+    <div class="mini-row" id="miniRow"></div>
+  </section>
+
+  <!-- 3계정 탭 -->
+  <div class="tabs" id="tabs" role="tablist"></div>
+
+  <!-- 선택 계정 잔액 카드 -->
+  <section class="card acct">
+    <div class="acct-top">
+      <div>
+        <div class="acct-name" id="acctName">온통대전</div>
+        <div class="acct-total num" id="acctTotal">총액 0원</div>
+      </div>
+      <button class="btn-soft" id="btnSetBalance">잔액 수정</button>
+    </div>
+    <div class="act-row">
+      <button class="btn-big btn-charge" id="btnCharge">+ 충전</button>
+      <button class="btn-big btn-use" id="btnUse">− 사용</button>
+    </div>
+  </section>
+
+  <!-- 내역 리스트 -->
+  <section class="card list-card">
+    <div class="list-head"><span>내역</span><span class="small muted" id="listCount"></span></div>
+    <div id="histList"></div>
+  </section>
+
+  <div class="foot">통합관리시트 · 지역화폐_내역</div>
+</div>
+
+<!-- 내역 추가/수정 모달 -->
+<div class="modal" id="editModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span class="sheet-title" id="editTitle">충전 추가</span>
+      <button class="x-btn" id="editClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="type-chips" id="editTypeChips"></div>
+    <label class="field"><span>금액 (원)</span><input id="editAmount" type="tel" inputmode="numeric" placeholder="0" autocomplete="off"></label>
+    <div class="quick-chips" id="editQuick">
+      <button type="button" data-q="10000">+1만</button>
+      <button type="button" data-q="50000">+5만</button>
+      <button type="button" data-q="100000">+10만</button>
+    </div>
+    <label class="field"><span>날짜</span><input id="editDate" type="date"></label>
+    <label class="field"><span>메모</span><input id="editMemo" class="memo" type="text" maxlength="60" placeholder="사용처나 메모 (선택)"></label>
+    <div class="sheet-actions">
+      <button id="editDelete" class="btn-danger hide">삭제</button>
+      <button id="editSave" class="btn-primary">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 잔액 수정 모달 -->
+<div class="modal" id="balModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span class="sheet-title">잔액 수정</span>
+      <button class="x-btn" id="balClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="field" style="margin-top:0"><span id="balAccount">온통대전</span></div>
+    <label class="field"><span>지금 실제 잔액 (원)</span><input id="balInput" type="tel" inputmode="numeric" placeholder="0" autocomplete="off"></label>
+    <div class="hint" id="balHint"></div>
+    <div class="sheet-actions">
+      <button id="balCancel" class="btn-ghost">취소</button>
+      <button id="balSave" class="btn-primary">잔액 맞추기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ===== Apps Script 웹앱 주소 (난독화) — app=ontong 만 호출 ===== */
+  var WB_B64 = 'BxoAHx1dAlgSDx4MBFkcV11ZCAIRQQ0IQFgMDQ8XG14dQx13JAgNDAweSjg5OjkEJW5rXmdhNQklIQ9RRE8uLxpUBklGb2tgXSJDOigXQRQvJglXRWhBVWZCNhwGDQwDHVoRKTQvLlt1dlRxLkERFwsE';
+  var WB_KEY = 'ontong-wallet-2026';
+  var WEBAPP_URL = (function () {
+    try {
+      var s = atob(WB_B64), o = '';
+      for (var i = 0; i < s.length; i++) o += String.fromCharCode(s.charCodeAt(i) ^ WB_KEY.charCodeAt(i % WB_KEY.length));
+      return o;
+    } catch (e) { return ''; }
+  })();
+
+  var ACCOUNTS = ['온통대전', '안창 계룡상품권', '권영 계룡상품권'];
+  var SHORT = { '온통대전': '온통대전', '안창 계룡상품권': '안창 계룡', '권영 계룡상품권': '권영 계룡' };
+  var CACHE_KEY = 'ontong_cache_v1';
+  var TYPES = ['충전', '사용', '기초', '조정'];
+
+  var state = { items: [], tab: 0, now: '', loaded: false };
+  var cbSeq = 0;
+
+  var $app = document.getElementById('app');
+  var $sumTotal = document.getElementById('sumTotal');
+  var $miniRow = document.getElementById('miniRow');
+  var $tabs = document.getElementById('tabs');
+  var $acctName = document.getElementById('acctName');
+  var $acctTotal = document.getElementById('acctTotal');
+  var $histList = document.getElementById('histList');
+  var $listCount = document.getElementById('listCount');
+  var $syncInfo = document.getElementById('syncInfo');
+  var $btnRefresh = document.getElementById('btnRefresh');
+  var $toast = document.getElementById('toast');
+  var $editModal = document.getElementById('editModal');
+  var $balModal = document.getElementById('balModal');
+
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function toast(msg) {
+    $toast.textContent = msg;
+    $toast.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { $toast.classList.remove('show'); }, 1900);
+  }
+  function num(v) {
+    var t = String(v === null || v === undefined ? '' : v).replace(/[,\s]/g, '');
+    if (t === '' || t === '-' || t === '+') return NaN;
+    var n = Number(t);
+    return isFinite(n) ? n : NaN;
+  }
+  function won(n) { return Math.round(Number(n) || 0).toLocaleString('ko-KR') + '원'; }
+  function signedWon(n) {
+    var v = Math.round(Number(n) || 0);
+    return (v > 0 ? '+' : '') + v.toLocaleString('ko-KR') + '원';
+  }
+  function md(dateStr) {
+    var p = String(dateStr || '').split('-');
+    if (p.length < 3) return dateStr || '';
+    return (+p[1]) + '/' + (+p[2]);
+  }
+
+  /* ---------- JSONP (Apps Script 웹앱, app=ontong) ---------- */
+  function jsonp(params, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      if (!WEBAPP_URL) { reject(new Error('no_url')); return; }
+      var name = '__ot_cb_' + (++cbSeq) + '_' + Date.now().toString(36);
+      var q = ['app=ontong'];
+      Object.keys(params).forEach(function (k) {
+        q.push(encodeURIComponent(k) + '=' + encodeURIComponent(params[k]));
+      });
+      q.push('callback=' + encodeURIComponent(name));
+      var url = WEBAPP_URL + (WEBAPP_URL.indexOf('?') < 0 ? '?' : '&') + q.join('&');
+      var done = false;
+      var s = document.createElement('script');
+      var timer = setTimeout(function () {
+        if (done) return; done = true; cleanup(); reject(new Error('timeout'));
+      }, timeoutMs || 20000);
+      function cleanup() {
+        clearTimeout(timer);
+        try { delete window[name]; } catch (e) { window[name] = undefined; }
+        if (s.parentNode) s.parentNode.removeChild(s);
+      }
+      window[name] = function (resp) {
+        if (done) return; done = true; cleanup();
+        if (resp && resp.ok === false) reject(new Error(resp.error || 'server_error'));
+        else resolve(resp || {});
+      };
+      s.onerror = function () {
+        if (done) return; done = true; cleanup(); reject(new Error('network'));
+      };
+      s.src = url;
+      document.head.appendChild(s);
+    });
+  }
+
+  function normItems(list) {
+    var out = [];
+    (list || []).forEach(function (x) {
+      if (!x || !x.id) return;
+      out.push({
+        id: String(x.id),
+        account: String(x.account || ''),
+        date: String(x.date || ''),
+        type: String(x.type || ''),
+        amount: Number(x.amount) || 0,
+        memo: String(x.memo || ''),
+        updatedAt: String(x.updatedAt || '')
+      });
+    });
+    return out;
+  }
+
+  function saveCache() {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ now: state.now, items: state.items, at: Date.now() })); } catch (e) {}
+  }
+  function loadCache() {
+    try {
+      var raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return false;
+      var c = JSON.parse(raw);
+      state.items = normItems(c.items);
+      state.now = c.now || '';
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function setSync(text) { $syncInfo.textContent = text; }
+
+  function loadAll(manual) {
+    if (manual) $btnRefresh.classList.add('spin');
+    setSync('불러오는 중…');
+    return jsonp({ action: 'get' }, 20000).then(function (r) {
+      state.items = normItems(r.items);
+      state.now = r.now || '';
+      state.loaded = true;
+      saveCache();
+      render();
+      setSync(state.now ? (state.now.slice(11, 16) + ' 기준') : '연동됨');
+      if (manual) toast('최신 내역으로 업데이트했어요');
+    }).catch(function () {
+      setSync(state.loaded || state.items.length ? '저장본' : '연결 실패');
+      if (manual) toast('불러오지 못했어요 · 저장본을 보여 드려요');
+      render();
+    }).then(function () {
+      if (manual) setTimeout(function () { $btnRefresh.classList.remove('spin'); }, 350);
+    });
+  }
+
+  /* ---------- 계산 ---------- */
+  function accountItems(acc) {
+    var list = state.items.filter(function (x) { return x.account === acc; });
+    list.sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      if (a.updatedAt !== b.updatedAt) return a.updatedAt < b.updatedAt ? 1 : -1;
+      return a.id < b.id ? 1 : -1;
+    });
+    return list;
+  }
+  function balanceOf(acc) {
+    var s = 0;
+    state.items.forEach(function (x) { if (x.account === acc) s += Number(x.amount) || 0; });
+    return s;
+  }
+  function totalAll() {
+    var s = 0;
+    state.items.forEach(function (x) { s += Number(x.amount) || 0; });
+    return s;
+  }
+  function hasRows(acc) {
+    return state.items.some(function (x) { return x.account === acc; });
+  }
+
+  /* ---------- 렌더 ---------- */
+  function render() {
+    var total = totalAll();
+    $sumTotal.textContent = won(total);
+
+    // 미니 잔액
+    var mini = '';
+    ACCOUNTS.forEach(function (acc, i) {
+      mini += '<button type="button" class="mini' + (i === state.tab ? ' on' : '') + '" data-tab="' + i + '">' +
+        '<div class="m-name">' + esc(SHORT[acc] || acc) + '</div>' +
+        '<div class="m-val num">' + esc(won(balanceOf(acc))) + '</div>' +
+        '</button>';
+    });
+    $miniRow.innerHTML = mini;
+
+    // 탭
+    var tabs = '';
+    ACCOUNTS.forEach(function (acc, i) {
+      tabs += '<button type="button" role="tab" class="tab' + (i === state.tab ? ' on' : '') + '" data-tab="' + i + '" aria-selected="' + (i === state.tab ? 'true' : 'false') + '">' + esc(acc) + '</button>';
+    });
+    $tabs.innerHTML = tabs;
+
+    // 선택 계정
+    var acc = ACCOUNTS[state.tab];
+    $acctName.textContent = acc;
+    $acctTotal.textContent = '총액 ' + won(balanceOf(acc));
+
+    // 내역
+    var list = accountItems(acc);
+    $listCount.textContent = list.length ? (list.length + '건') : '';
+    if (!list.length) {
+      $histList.innerHTML = '<div class="empty">아직 내역이 없어요.<br>‘+ 충전’이나 ‘− 사용’으로 첫 내역을 추가해 보세요.</div>';
+    } else {
+      var h = '';
+      list.forEach(function (x) {
+        var plus = x.amount > 0;
+        var chip = (x.type === '기초' || x.type === '조정') ? '<span class="h-chip">' + esc(x.type === '기초' ? '기초' : '조정') + '</span>' : '';
+        var memo = x.memo ? '<span class="h-memo">' + esc(x.memo) + '</span>' : '<span class="h-memo none">' + esc(x.type) + '</span>';
+        h += '<div class="hist-row" data-id="' + esc(x.id) + '">' +
+          '<div class="h-date num">' + esc(md(x.date)) + '</div>' +
+          '<div class="h-mid">' + chip + memo + '</div>' +
+          '<div class="h-amt num ' + (plus ? 'plus' : 'minus') + '">' + esc(signedWon(x.amount)) + '</div>' +
+          '</div>';
+      });
+      $histList.innerHTML = h;
+    }
+  }
+
+  function setTab(i) {
+    var n = ((i % ACCOUNTS.length) + ACCOUNTS.length) % ACCOUNTS.length;
+    if (n === state.tab) return;
+    state.tab = n;
+    render();
+  }
+
+  /* ---------- 내역 추가/수정 모달 ---------- */
+  var edit = { id: null, type: '충전', deleted: false };
+
+  function paintTypeChips() {
+    var html = '';
+    TYPES.forEach(function (t) {
+      html += '<button type="button" data-type="' + t + '"' + (t === edit.type ? ' class="on"' : '') + '>' + t + '</button>';
+    });
+    document.getElementById('editTypeChips').innerHTML = html;
+  }
+
+  function openEdit(id, type) {
+    var item = null;
+    if (id) {
+      for (var i = 0; i < state.items.length; i++) if (state.items[i].id === id) { item = state.items[i]; break; }
+      if (!item) return;
+      edit.id = item.id;
+      edit.type = item.type || '충전';
+      document.getElementById('editTitle').textContent = '내역 수정';
+      document.getElementById('editAmount').value = (edit.type === '충전' || edit.type === '사용') ? Math.abs(item.amount) : item.amount;
+      document.getElementById('editDate').value = item.date || todayStr();
+      document.getElementById('editMemo').value = item.memo || '';
+      var delBtn = document.getElementById('editDelete');
+      delBtn.classList.remove('hide');
+      delBtn.textContent = '삭제';
+      edit.deleted = false;
+    } else {
+      edit.id = null;
+      edit.type = type || '충전';
+      document.getElementById('editTitle').textContent = (edit.type === '사용') ? '사용 추가' : '충전 추가';
+      document.getElementById('editAmount').value = '';
+      document.getElementById('editDate').value = todayStr();
+      document.getElementById('editMemo').value = '';
+      document.getElementById('editDelete').classList.add('hide');
+    }
+    paintTypeChips();
+    $editModal.classList.add('show');
+    setTimeout(function () { try { document.getElementById('editAmount').focus(); } catch (e) {} }, 120);
+  }
+
+  function closeEdit() {
+    $editModal.classList.remove('show');
+    try { document.activeElement && document.activeElement.blur(); } catch (e) {}
+  }
+
+  function submitEdit() {
+    var amtRaw = num(document.getElementById('editAmount').value);
+    if (!isFinite(amtRaw) || amtRaw === 0) { toast('금액을 입력해 주세요'); return; }
+    var type = edit.type;
+    var amt = amtRaw;
+    if (type === '충전') amt = Math.abs(amtRaw);
+    else if (type === '사용') amt = -Math.abs(amtRaw);
+    var date = document.getElementById('editDate').value || todayStr();
+    var memo = document.getElementById('editMemo').value.trim();
+    var payload = {
+      account: ACCOUNTS[state.tab],
+      date: date,
+      type: type,
+      amount: amt,
+      memo: memo
+    };
+    if (edit.id) payload.id = edit.id;
+    var wasNew = !edit.id;
+    closeEdit();
+    jsonp({ action: 'save', item: JSON.stringify(payload) }, 20000).then(function (r) {
+      state.items = normItems(r.items);
+      state.now = r.now || state.now;
+      saveCache();
+      render();
+      toast(wasNew ? (type + ' 내역을 추가했어요') : '내역을 수정했어요');
+    }).catch(function () {
+      toast('저장하지 못했어요 · 잠시 뒤 다시 시도해 주세요');
+      openEdit(payload.id || null, type);
+    });
+  }
+
+  function deleteEdit() {
+    var delBtn = document.getElementById('editDelete');
+    if (!edit.deleted) {
+      edit.deleted = true;
+      delBtn.textContent = '정말 삭제할까요?';
+      return;
+    }
+    var id = edit.id;
+    closeEdit();
+    jsonp({ action: 'delete', id: id }, 20000).then(function (r) {
+      state.items = normItems(r.items);
+      state.now = r.now || state.now;
+      saveCache();
+      render();
+      toast('내역을 삭제했어요');
+    }).catch(function () {
+      toast('삭제하지 못했어요 · 잠시 뒤 다시 시도해 주세요');
+    });
+  }
+
+  /* ---------- 잔액 수정 모달 ---------- */
+  function openBal() {
+    var acc = ACCOUNTS[state.tab];
+    var cur = balanceOf(acc);
+    document.getElementById('balAccount').textContent = acc + ' · 현재 합계 ' + won(cur);
+    var inp = document.getElementById('balInput');
+    inp.value = '';
+    inp.placeholder = String(cur);
+    document.getElementById('balHint').innerHTML = hasRows(acc)
+      ? '지금 합계 <b>' + esc(won(cur)) + '</b> 와 다른 금액을 넣으면, 그 차액만큼 <b>‘잔액맞춤’(조정)</b> 내역 1건이 자동으로 추가됩니다.'
+      : '아직 내역이 없어요. 입력한 금액은 <b>‘기초잔액’</b> 으로 1건 기록됩니다.';
+    $balModal.classList.add('show');
+    setTimeout(function () { try { inp.focus(); } catch (e) {} }, 120);
+  }
+  function closeBal() {
+    $balModal.classList.remove('show');
+    try { document.activeElement && document.activeElement.blur(); } catch (e) {}
+  }
+  function submitBal() {
+    var v = num(document.getElementById('balInput').value);
+    if (!isFinite(v)) { toast('금액을 입력해 주세요'); return; }
+    var acc = ACCOUNTS[state.tab];
+    closeBal();
+    jsonp({ action: 'setBalance', account: acc, balance: Math.round(v) }, 20000).then(function (r) {
+      state.items = normItems(r.items);
+      state.now = r.now || state.now;
+      saveCache();
+      render();
+      if (r && r.added) toast('잔액을 맞췄어요 · ' + signedWon(r.diff) + ' 기록');
+      else toast('이미 입력한 잔액과 같아요');
+    }).catch(function () {
+      toast('잔액을 맞추지 못했어요 · 잠시 뒤 다시 시도해 주세요');
+    });
+  }
+
+  /* ---------- 이벤트 ---------- */
+  $miniRow.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tab]');
+    if (b) setTab(Number(b.getAttribute('data-tab')));
+  });
+  $tabs.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tab]');
+    if (b) setTab(Number(b.getAttribute('data-tab')));
+  });
+  $histList.addEventListener('click', function (e) {
+    var row = e.target.closest('.hist-row');
+    if (row) openEdit(row.getAttribute('data-id'));
+  });
+  $btnRefresh.addEventListener('click', function () { loadAll(true); });
+  document.getElementById('btnCharge').addEventListener('click', function () { openEdit(null, '충전'); });
+  document.getElementById('btnUse').addEventListener('click', function () { openEdit(null, '사용'); });
+  document.getElementById('btnSetBalance').addEventListener('click', openBal);
+
+  document.getElementById('editClose').addEventListener('click', closeEdit);
+  $editModal.addEventListener('click', function (e) { if (e.target === $editModal) closeEdit(); });
+  document.getElementById('editSave').addEventListener('click', submitEdit);
+  document.getElementById('editDelete').addEventListener('click', deleteEdit);
+  document.getElementById('editTypeChips').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-type]');
+    if (!b) return;
+    edit.type = b.getAttribute('data-type');
+    document.getElementById('editTitle').textContent = edit.id ? '내역 수정' : (edit.type === '사용' ? '사용 추가' : '충전 추가');
+    paintTypeChips();
+  });
+  document.getElementById('editQuick').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-q]');
+    if (!b) return;
+    var inp = document.getElementById('editAmount');
+    var cur = num(inp.value);
+    var q = Number(b.getAttribute('data-q'));
+    inp.value = (isFinite(cur) ? cur : 0) + q;
+    inp.focus();
+  });
+
+  document.getElementById('balClose').addEventListener('click', closeBal);
+  document.getElementById('balCancel').addEventListener('click', closeBal);
+  $balModal.addEventListener('click', function (e) { if (e.target === $balModal) closeBal(); });
+  document.getElementById('balSave').addEventListener('click', submitBal);
+
+  /* ---------- 좌우 스와이프로 계정 전환 ---------- */
+  var swX = 0, swY = 0, swOK = false;
+  $app.addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 1) { swOK = false; return; }
+    swX = e.touches[0].clientX; swY = e.touches[0].clientY; swOK = true;
+  }, { passive: true });
+  $app.addEventListener('touchend', function (e) {
+    if (!swOK || !e.changedTouches || !e.changedTouches.length) return;
+    swOK = false;
+    var dx = e.changedTouches[0].clientX - swX;
+    var dy = e.changedTouches[0].clientY - swY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+      setTab(state.tab + (dx < 0 ? 1 : -1));
+    }
+  }, { passive: true });
+
+  /* ---------- 핀치줌 방지 ---------- */
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchstart', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+
+  /* ---------- 시작 ---------- */
+  if (loadCache()) render();
+  else render();
+  loadAll(false);
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
