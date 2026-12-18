@@ -146,20 +146,20 @@
   .empty { padding: 24px 8px 20px; text-align: center; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
   .foot { text-align: center; font-size: 11.5px; color: #b0b8c1; margin-top: 16px; }
 
-  /* ---------- 모달 (가시 뷰포트에 맞춰 키보드에도 안 잘리는 시트) ---------- */
+  /* ---------- 모달 (가시 뷰포트 정중앙 다이얼로그 — 키보드에도 안 잘리는) ---------- */
   .modal {
     position: fixed; left: 0; right: 0; top: var(--vvt, 0px); height: var(--vvh, 100dvh);
     z-index: 50; background: rgba(17,24,39,.48);
-    display: none; align-items: flex-end; justify-content: center;
-    padding: 6px 8px 0; overscroll-behavior: contain;
+    display: none; align-items: center; justify-content: center;
+    padding: 12px 16px; overscroll-behavior: contain;
   }
   .modal.show { display: flex; }
   .sheet {
-    width: 100%; max-width: 520px; min-height: 0;
-    background: #fff; border-radius: 22px 22px 0 0;
+    width: 100%; max-width: 440px; min-height: 0;
+    background: #fff; border-radius: 22px;
     display: flex; flex-direction: column;
-    max-height: calc(100% - 6px); overflow: hidden;
-    box-shadow: 0 -8px 30px rgba(17,24,39,.18);
+    max-height: calc(100% - 24px); overflow: hidden;
+    box-shadow: 0 14px 44px rgba(17,24,39,.24);
   }
   .sheet-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px 6px; }
   .sheet-title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -170,7 +170,7 @@
   }
   .sheet-actions {
     flex: none; display: flex; gap: 8px;
-    padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    padding: 10px 16px 12px;
     background: #fff; border-top: 1px solid var(--line);
   }
   .sheet-actions button { flex: 1; padding: 14px 0; border-radius: 15px; font-size: 16px; font-weight: 800; }
@@ -186,6 +186,21 @@
   .field input:focus { border-color: var(--blue); background: #fff; }
   .field input[type="date"] { font-size: 16px; font-weight: 700; }
   .field input.memo { font-size: 15px; font-weight: 600; }
+  /* 캐시백 적용율 — 자동 반영(수정 불가) 읽기 전용 박스 */
+  .field .ro-box {
+    display: flex; align-items: center; gap: 6px;
+    width: 100%; min-height: 44px; padding: 10px 11px;
+    border: 1.5px solid #e6eaef; border-radius: 13px; background: #eef1f4;
+    font-size: 17px; font-weight: 800; color: var(--sub);
+    letter-spacing: -0.02em; user-select: none; -webkit-user-select: none; cursor: default;
+  }
+  .field .ro-box .ro-val { color: var(--sub); }
+  .field .ro-box .ro-tag {
+    margin-left: auto; display: inline-flex; align-items: center; gap: 3px;
+    font-size: 11px; font-weight: 800; color: var(--muted);
+    background: #e1e5ea; border-radius: 999px; padding: 3px 7px; letter-spacing: 0; white-space: nowrap;
+  }
+  .field .ro-box .ro-tag svg { display: block; flex: none; }
   .amt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
   .amt-grid .field { margin-top: 8px; }
   .amt-grid .field input { font-size: 17px; padding: 10px 11px; }
@@ -215,7 +230,7 @@
   <div class="tb-inner">
     <div class="tb-row1">
       <div class="brand">💳 지역화폐 잔액</div>
-      <span class="ver" id="verBadge">v3 · 2026-12-19</span>
+      <span class="ver" id="verBadge">v4 · 2026-12-19</span>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -283,7 +298,12 @@
         <label class="field"><span>충전금액 (원)</span><input id="amtCharge" type="tel" inputmode="numeric" placeholder="0" autocomplete="off" enterkeyhint="next"></label>
         <label class="field"><span>정책지원금 (원)</span><input id="amtPolicy" type="tel" inputmode="numeric" placeholder="0" autocomplete="off" enterkeyhint="next"></label>
         <label class="field"><span>캐시백 (원)</span><input id="amtCash" type="tel" inputmode="numeric" placeholder="0" autocomplete="off" enterkeyhint="next"></label>
-        <label class="field"><span>캐시백 적용율 (%)</span><input id="amtRate" type="tel" inputmode="decimal" placeholder="0" autocomplete="off" enterkeyhint="done"></label>
+        <div class="field locked"><span>캐시백 적용율 (%)</span>
+          <div class="ro-box" id="amtRate" role="textbox" aria-readonly="true" aria-label="캐시백 적용율 자동 반영 · 수정 불가" title="자동 반영 · 수정 불가">
+            <span class="ro-val num" id="amtRateVal">0%</span>
+            <span class="ro-tag"><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="currentColor" d="M12 1a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5zm-3 8V6a3 3 0 1 1 6 0v3H9z"/></svg>자동</span>
+          </div>
+        </div>
       </div>
       <div class="hint" id="amtPreview"></div>
     </div>
@@ -643,7 +663,7 @@
 
   /* ---------- 금액란 터치 수정 팝업 ---------- */
   var amtAcc = '';
-  var amtFieldIds = { charge: 'amtCharge', policy: 'amtPolicy', cash: 'amtCash', rate: 'amtRate' };
+  var amtFieldIds = { charge: 'amtCharge', policy: 'amtPolicy', cash: 'amtCash', rate: 'amtCharge' };
 
   function openAmt(idx, field) {
     if (idx !== state.tab) { state.tab = idx; render(); }
@@ -652,7 +672,7 @@
     document.getElementById('amtCharge').value = String(Math.round(chargeOf(amtAcc)));
     document.getElementById('amtPolicy').value = String(Math.round(policyOf(amtAcc)));
     document.getElementById('amtCash').value = String(Math.round(cashOf(amtAcc)));
-    document.getElementById('amtRate').value = fmtRate(rateOf(amtAcc));
+    document.getElementById('amtRateVal').textContent = fmtRate(rateOf(amtAcc)) + '%';
     paintAmtPreview();
     var body = document.getElementById('amtBody');
     if (body) body.scrollTop = 0;
@@ -678,24 +698,21 @@
     var c = num(document.getElementById('amtCharge').value);
     var p = num(document.getElementById('amtPolicy').value);
     var k = num(document.getElementById('amtCash').value);
-    var r = num(document.getElementById('amtRate').value);
     if (!isFinite(c)) c = 0;
     if (!isFinite(p)) p = 0;
     if (!isFinite(k)) k = 0;
-    if (!isFinite(r)) r = 0;
-    return { charge: Math.round(c), policy: Math.round(p), cash: Math.round(k), rate: Math.round(r * 100) / 100 };
+    return { charge: Math.round(c), policy: Math.round(p), cash: Math.round(k) };
   }
   function paintAmtPreview() {
     if (!amtAcc) return;
     var v = readAmtInputs();
-    var curC = Math.round(chargeOf(amtAcc)), curP = Math.round(policyOf(amtAcc)), curK = Math.round(cashOf(amtAcc)), curR = Math.round(rateOf(amtAcc) * 100) / 100;
+    var curC = Math.round(chargeOf(amtAcc)), curP = Math.round(policyOf(amtAcc)), curK = Math.round(cashOf(amtAcc));
     var parts = [];
     if (v.charge !== curC) parts.push('충전금액 ' + deltaWon(v.charge - curC));
     if (v.policy !== curP) parts.push('정책지원금 ' + deltaWon(v.policy - curP));
     if (v.cash !== curK) parts.push('캐시백 ' + deltaWon(v.cash - curK));
-    if (v.rate !== curR) parts.push('캐시백율 ' + fmtRate(curR) + '% → ' + fmtRate(v.rate) + '%');
     var html = '총액 = 충전금액 <b>' + esc(won(v.charge)) + '</b> + 정책지원금 <b>' + esc(won(v.policy)) + '</b> = <b>' + esc(won(v.charge + v.policy)) + '</b>' +
-      '<br>캐시백은 총액에 넣지 않고 따로 쌓여요.';
+      '<br>캐시백은 총액에 넣지 않고 따로 쌓여요. 캐시백율(' + esc(fmtRate(rateOf(amtAcc))) + '%)은 자동 반영돼 수정할 수 없어요.';
     if (parts.length) html += '<br>바뀌는 값: <b>' + esc(parts.join(', ')) + '</b>';
     else html += '<br>바꾼 값이 없어요.';
     document.getElementById('amtPreview').innerHTML = html;
@@ -704,9 +721,8 @@
   function submitAmt() {
     if (!amtAcc) return;
     var v = readAmtInputs();
-    if (v.rate < 0 || v.rate > 100) { toast('캐시백율은 0~100 사이로 입력해 주세요'); return; }
     var acc = amtAcc;
-    var curC = Math.round(chargeOf(acc)), curP = Math.round(policyOf(acc)), curK = Math.round(cashOf(acc)), curR = Math.round(rateOf(acc) * 100) / 100;
+    var curC = Math.round(chargeOf(acc)), curP = Math.round(policyOf(acc)), curK = Math.round(cashOf(acc));
     var today = todayStr();
     var ops = [];
     if (v.charge !== curC) {
@@ -723,11 +739,6 @@
     if (v.cash !== curK) {
       ops.push(function () {
         return jsonp({ action: 'save', item: JSON.stringify({ account: acc, date: today, type: '캐시백', amount: v.cash - curK, memo: '캐시백 수정' }) }, 20000);
-      });
-    }
-    if (v.rate !== curR) {
-      ops.push(function () {
-        return jsonp({ action: 'saveRate', account: acc, rate: v.rate }, 20000);
       });
     }
     if (!ops.length) { toast('변경된 금액이 없어요'); closeAmt(); return; }
@@ -957,7 +968,7 @@
   document.getElementById('amtCancel').addEventListener('click', closeAmt);
   $amtModal.addEventListener('click', function (e) { if (e.target === $amtModal) closeAmt(); });
   document.getElementById('amtSave').addEventListener('click', submitAmt);
-  ['amtCharge', 'amtPolicy', 'amtCash', 'amtRate'].forEach(function (id, i, arr) {
+  ['amtCharge', 'amtPolicy', 'amtCash'].forEach(function (id, i, arr) {
     var el = document.getElementById(id);
     el.addEventListener('input', paintAmtPreview);
     el.addEventListener('keydown', function (e) {
