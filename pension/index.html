@@ -34,7 +34,9 @@
   /* 당겨서 새로고침(Pull-to-Refresh) 방지 — 문서 스크롤(html)에서 오버스크롤을 흡수해
      실수로 아래로 당겨도 새로고침(=PIN 잠금화면 복귀)이 뜨지 않습니다. */
   /* 손가락 확대/축소(핀치 줌) 끄기 — touch-action 에서 pinch-zoom 을 빼면 두 손가락 확대/축소가
-     브라우저 단계에서 막히고, 한 손가락 스크롤(pan-x pan-y)은 그대로 동작합니다. */
+     브라우저 단계에서 막히고, 한 손가락 스크롤(pan-x pan-y)은 그대로 동작합니다.
+     v55(v36): body 바로 아래 스크립트가 touchstart·touchmove 를 document 에 { passive: false } 로
+     상시 등록해 두 손가락 순간 preventDefault — 스와이프 뒤 확대가 뚫리는 틈까지 막습니다. */
   html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
@@ -603,6 +605,26 @@
 </style>
 </head>
 <body>
+<script>
+/* v36(연금 v55): 손가락 확대/축소(핀치 줌) 원천 차단 — 가계부 v36 과 같은 방식.
+   document 에 touchstart·touchmove 리스너를 처음부터 { passive: false } 로 상시 등록해 두고,
+   손가락이 2개 이상(e.touches.length >= 2)이면 touchstart·touchmove 모두에서 즉시 preventDefault 합니다.
+   → 삼성 인터넷·크롬이 핀치 줌 제스처를 시작하기 전에 막아, 스와이프를 몇 번 한 뒤에도 확대가 뚫리지 않습니다.
+   한 손가락(e.touches.length === 1)일 때는 절대 preventDefault 하지 않아 스크롤·탭·입력이 그대로 동작합니다.
+   html·body 의 touch-action: pan-x pan-y · viewport maximum-scale=1.0, user-scalable=no 와 함께 동작하며,
+   Safari 계열의 gesturestart·gesturechange·gestureend 도 preventDefault 로 막습니다. */
+(function () {
+  function blockPinch(ev) {
+    var t = ev.touches;
+    if (t && t.length >= 2 && ev.cancelable) ev.preventDefault();
+  }
+  document.addEventListener('touchstart', blockPinch, { passive: false });
+  document.addEventListener('touchmove', blockPinch, { passive: false });
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (name) {
+    document.addEventListener(name, function (ev) { if (ev.cancelable) ev.preventDefault(); }, { passive: false });
+  });
+})();
+</script>
 <div id="pin-gate" role="dialog" aria-modal="true" aria-label="잠금 화면">
   <div class="pin-card" id="pin-card">
     <div class="pin-logo"><img src="icon-192.png" alt=""></div>
@@ -631,7 +653,7 @@
     <header class="topbar">
       <div class="brand" id="topbar-left">
         <h1>연금 · 주식</h1>
-        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v54 · 2026-12-17</span></span>
+        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v55 · 2026-12-18</span></span>
       </div>
       <div class="top-actions">
         <button type="button" class="pill-btn yellow" id="btn-open-div">
@@ -1103,7 +1125,7 @@ window.__bootPensionApp = function () {
 
   var heroGroup = "ALL";
   var selectedAccId = null;
-  var VERSION = "v54 · 2026-12-17";
+  var VERSION = "v55 · 2026-12-18";
   var syncText = "시세 자동연동 · 5분 주기 · " + VERSION;
 
   /* ---------- v54 · 폰 시스템 뒤로가기: 팝업 → 계좌 상세 → 메인 ----------
