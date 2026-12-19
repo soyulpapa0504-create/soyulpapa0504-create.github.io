@@ -53,6 +53,7 @@
   a { color: var(--blue); text-decoration: none; }
   .num { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
   .wrap { max-width: 520px; margin: 0 auto; padding: 0 12px; }
+  #app { touch-action: pan-y; }   /* v5: 본문 좌우 스와이프는 탭 전환으로, 세로 스크롤만 브라우저에 맡김 */
   .muted { color: var(--muted); }
   .sub { color: var(--sub); }
   .small { font-size: 12px; }
@@ -320,7 +321,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v4 · 2026-12-19</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v5 · 2026-12-19</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -526,10 +527,10 @@
     $btnToday.disabled = isToday && state.idx === state.dates.length - 1;
     $syncInfo.textContent = state.fromCache ? ('저장본 ' + (state.cacheAt || '')) : (state.cacheAt ? state.cacheAt + ' 동기화' : '');
     var latest = state.dates[state.dates.length - 1] || '2026-12-19';
-    $verBadge.textContent = 'v4 · ' + latest;
+    $verBadge.textContent = 'v5 · ' + latest;
   }
 
-  /* ================= 렌더 (v4 · 7탭) ================= */
+  /* ================= 렌더 (v5 · 7탭) ================= */
   function updateTabBar() {
     if (!$tabBar) return;
     var btns = $tabBar.querySelectorAll('.tab');
@@ -550,10 +551,32 @@
     if (left < 0) left = 0;
     try { $tabBar.scrollTo({ left: left, behavior: 'smooth' }); } catch (e) { $tabBar.scrollLeft = left; }
   }
-  function switchTab(id) {
+  /* ---------- v5 · 기기 뒤로가기 — 상세 탭에서는 총괄(중요체크포인트)로 복귀 ---------- */
+  var tabHistPushed = 0;   /* 상세 탭에서 pushState 한 히스토리 엔트리 수 (0 또는 1) */
+  var tabHistSkip = 0;     /* 우리가 직접 부른 history.back()의 popstate를 무시하기 위한 카운터 */
+  function tabHistState(id) { return { briefingTab: id }; }
+  function recordTabHistory(id) {
+    /* 총괄 → 상세: pushState / 상세 A → 상세 B: replaceState / 총괄 탭 직접 클릭: 쌓인 상세 엔트리 제거 */
+    if (id === 'overview') {
+      if (tabHistPushed > 0) {
+        tabHistPushed = 0;
+        try { tabHistSkip++; history.back(); }
+        catch (e) { tabHistSkip = Math.max(0, tabHistSkip - 1); }
+      } else {
+        try { history.replaceState(tabHistState('overview'), ''); } catch (e) {}
+      }
+      return;
+    }
+    try {
+      if (tabHistPushed > 0) history.replaceState(tabHistState(id), '');
+      else { history.pushState(tabHistState(id), ''); tabHistPushed = 1; }
+    } catch (e) {}
+  }
+  function selectTab(id, fromHistory) {
     if (!TAB_BY_ID[id]) return;
     if (state.tab === id) { scrollTopSmooth(); return; }
     state.tab = id;
+    if (!fromHistory) recordTabHistory(id);
     render();
     scrollTopSmooth();
     scrollTabIntoView(id);
@@ -583,9 +606,9 @@
     bindHero(item.date);
     var gotos = $app.querySelectorAll('[data-goto]');
     for (var gi = 0; gi < gotos.length; gi++) {
-      gotos[gi].addEventListener('click', function () { switchTab(this.getAttribute('data-goto')); });
+      gotos[gi].addEventListener('click', function () { selectTab(this.getAttribute('data-goto')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v4 · 2026-12-19';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v5 · 2026-12-19';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -831,21 +854,60 @@
     var n = Number(v);
     return n > 0 ? 'up' : n < 0 ? 'down' : '';
   }
-  function renderPension(p, live, fromCache) {
+  /* v5 · 연금 당일 변동 보정
+     livePension.dayChange는 '현재평가액 - tab.bases.today'라서 04:05 기준액 갱신 후·주말·장 시작 전에는 0이 된다.
+     이때는 브리핑(data.pension)에 저장된 직전 거래일 변동(dayChange)을 그대로 살리고, dayPct도 dayChange/(value-dayChange)*100로 계산해 쓴다. */
+  function calcDayPct(change, value) {
+    var dc = Number(change) || 0;
+    var prev = (Number(value) || 0) - dc;
+    return prev > 0 ? (dc / prev) * 100 : 0;
+  }
+  function pensionView(p, live) {
     p = p || {};
     var hasLive = !!(live && typeof live.total === 'number' && isFinite(live.total));
-    var src = hasLive ? live : p;
+    var liveDc = hasLive ? (Number(live.dayChange) || 0) : 0;
+    var storedDc = Number(p.dayChange) || 0;
+    var carried = hasLive && liveDc === 0 && storedDc !== 0;   /* 실시간 변동 0 → 저장된 직전 거래일 변동 사용 */
+    var total = hasLive ? live.total : (p.total !== undefined && p.total !== null && isFinite(Number(p.total)) ? Number(p.total) : null);
+    var dayChange = hasLive ? (liveDc !== 0 ? liveDc : storedDc) : storedDc;
+    var dayPct = dayChange === 0 ? (Number(hasLive ? live.dayPct : p.dayPct) || 0) : calcDayPct(dayChange, total);
+    var liveAccs = (hasLive && live.accounts && live.accounts.length) ? live.accounts : null;
+    var storedAccs = p.accounts || [];
+    var accounts = (liveAccs || storedAccs).map(function (a, i) {
+      var dc, st = null;
+      if (carried) {
+        for (var j = 0; j < storedAccs.length; j++) {
+          if (storedAccs[j] && storedAccs[j].name === a.name) { st = storedAccs[j]; break; }
+        }
+        dc = st ? (Number(st.dayChange) || 0) : 0;
+      } else {
+        dc = Number(a.dayChange) || 0;
+      }
+      var dp = dc === 0 ? (Number(a.dayPct) || 0) : calcDayPct(dc, a.value);
+      return { name: a.name, value: a.value, dayChange: dc, dayPct: dp, mtdPct: a.mtdPct, ytdPct: a.ytdPct };
+    });
+    return {
+      hasLive: hasLive, carried: carried, total: total, dayChange: dayChange, dayPct: dayPct, accounts: accounts,
+      holdings: (hasLive && live.holdings && live.holdings.length) ? live.holdings : (p.holdings || [])
+    };
+  }
+  function renderPension(p, live, fromCache) {
+    p = p || {};
+    var pv = pensionView(p, live);
+    var hasLive = pv.hasLive;
     var asOfTxt = hasLive
       ? ((fromCache ? '저장본 ' : '⚡ 실시간 ') + (live.asOf ? live.asOf + ' ' : '') + '기준')
       : ((p.asOf ? p.asOf + ' ' : '') + '기준');
+    var chgLbl = pv.carried ? '직전 거래일 대비 ' : '전일 대비 ';
+    var accLbl = pv.carried ? '직전 거래일 ' : '전일 대비 ';
     var h = '<section class="card">';
     h += '<div class="card-h"><h2>📈 연금·주식 기준 현황</h2><span class="card-sub">' + esc(asOfTxt) + '</span></div>';
-    var dchg = Number(src.dayChange) || 0;
-    var dPct = Number(src.dayPct);
+    var dchg = pv.dayChange;
+    var dPct = Number(pv.dayPct);
     var dPctTxt = isFinite(dPct) ? ' (' + (dPct > 0 ? '+' : '') + dPct.toFixed(2) + '%)' : '';
-    h += '<div class="p-total"><b class="num">' + won(src.total) + '원</b>'
-      + '<span class="p-chg num ' + (dchg > 0 ? 'up' : dchg < 0 ? 'down' : '') + '">전일 대비 ' + (dchg > 0 ? '+' : '') + won(dchg) + '원' + dPctTxt + '</span></div>';
-    (src.accounts || []).forEach(function (a) {
+    h += '<div class="p-total"><b class="num">' + won(pv.total) + '원</b>'
+      + '<span class="p-chg num ' + (dchg > 0 ? 'up' : dchg < 0 ? 'down' : '') + '">' + chgLbl + (dchg > 0 ? '+' : '') + won(dchg) + '원' + dPctTxt + '</span></div>';
+    pv.accounts.forEach(function (a) {
       var dc = Number(a.dayChange) || 0;
       var dp = Number(a.dayPct);
       var dpTxt = isFinite(dp) ? ' (' + (dp > 0 ? '+' : '') + dp.toFixed(2) + '%)' : '';
@@ -853,12 +915,12 @@
         + '<div class="p-acc-h"><span class="p-name">' + esc(a.name) + '</span>'
         + '<span class="p-val num">' + won(a.value) + '원</span></div>'
         + '<div class="p-days">'
-        + '<span class="chip ' + (dc > 0 ? 'c-red' : dc < 0 ? 'c-blue' : 'c-gray') + ' num">전일 ' + (dc > 0 ? '+' : '') + won(dc) + '원' + dpTxt + '</span>'
+        + '<span class="chip ' + (dc > 0 ? 'c-red' : dc < 0 ? 'c-blue' : 'c-gray') + ' num">' + accLbl + (dc > 0 ? '+' : '') + won(dc) + '원' + dpTxt + '</span>'
         + (a.mtdPct !== undefined && a.mtdPct !== null ? '<span class="chip ' + (a.mtdPct > 0 ? 'c-red' : a.mtdPct < 0 ? 'c-blue' : 'c-gray') + ' num">MTD ' + pctText(a.mtdPct) + '</span>' : '')
         + (a.ytdPct !== undefined && a.ytdPct !== null ? '<span class="chip ' + (a.ytdPct > 0 ? 'c-red' : a.ytdPct < 0 ? 'c-blue' : 'c-gray') + ' num">YTD ' + pctText(a.ytdPct) + '</span>' : '')
         + '</div></div>';
     });
-    var hold = (hasLive && live.holdings && live.holdings.length) ? live.holdings : (p.holdings || []);
+    var hold = pv.holdings;
     if (hold && hold.length) {
       h += '<div class="p-hold">보유 ' + hold.length + '종목 · ' + esc(hold.join(' · ')) + '</div>';
     }
@@ -954,7 +1016,7 @@
     return h;
   }
 
-  /* ================= v4 · 탭별 분류와 렌더 ================= */
+  /* ================= v4 · 탭별 분류와 렌더 (v5에서도 그대로 유지) ================= */
   var FIN_RE = /보험료|결제|청구|납부|이체|출금|입금|할부|분배금|증권|ETF|예산|가계부|연금|캐시백|지역화폐|온통대전|카드값|대출|세금|공과금|관리비|신용카드|체크카드|하나카드|롯데카드|삼성카드|월세|학원비/;
   var WORK_RE = /근무|출근|퇴근|특근|업무|회사|사내|결재|마감|캠퍼스|품질보증|생산기술|클린룸|자재|DNF|오아시스|그룹웨어|태블릿|노조|반차|휴가|연차|매니저|주임|대리|공지|식단표|과제 모집/;
   function routeSchedule(s) {
@@ -1113,28 +1175,18 @@
     if (oilDue && oil.mentions.length) dParts.push(oil.mentions[0]);
     return gotoBtn('car', '🚗', '자동차 · 충전/주유 필요', parts.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(''), esc(dParts.join(' · ')), 'orange');
   }
-  /* 연금/주식 체크포인트: 일 수익률 ±3% 이상 급등·급락일 때만 */
-  function pensionDayPct(src) {
-    if (!src) return null;
-    if (src.dayPct !== undefined && src.dayPct !== null && src.dayPct !== '' && isFinite(Number(src.dayPct))) return Number(src.dayPct);
-    var dc = Number(src.dayChange) || 0;
-    var total = Number(src.total) || 0;
-    var prev = total - dc;
-    if (prev > 0) return (dc / prev) * 100;
-    return 0;
-  }
+  /* 연금/주식 체크포인트: 일 수익률 ±3% 이상 급등·급락일 때만 (v5: 보정된 dayPct 사용) */
   function sumPensionCheckpoint(ctx) {
     var d = ctx.d, p = d.pension || null, live = ctx.livePension || null;
-    var hasLive = !!(live && typeof live.total === 'number' && isFinite(live.total));
-    var src = hasLive ? live : p;
-    if (!src || src.total === undefined || src.total === null) return '';
-    var pct = pensionDayPct(src);
-    if (pct === null || Math.abs(pct) < 3) return '';
+    var pv = pensionView(p, live);
+    if (!pv || pv.total === null || pv.total === undefined || !isFinite(Number(pv.total))) return '';
+    var pct = Number(pv.dayPct);
+    if (!isFinite(pct) || Math.abs(pct) < 3) return '';
     var up = pct > 0;
-    var dc = Number(src.dayChange) || 0;
+    var dc = pv.dayChange;
     var badge = (up ? '급등 +' : '급락 ') + pct.toFixed(2) + '%';
-    var vHtml = '<span class="num">' + won(src.total) + '원</span><span class="chip ' + (up ? 'c-red' : 'c-blue') + ' num">' + esc(badge) + '</span>';
-    var dTxt = (hasLive ? '⚡ 실시간 ' + (live.asOf || '') + ' 기준 · ' : '') + '전일 대비 ' + (dc > 0 ? '+' : '') + won(dc) + '원';
+    var vHtml = '<span class="num">' + won(pv.total) + '원</span><span class="chip ' + (up ? 'c-red' : 'c-blue') + ' num">' + esc(badge) + '</span>';
+    var dTxt = (pv.hasLive ? '⚡ 실시간 ' + (live.asOf || '') + ' 기준 · ' : '') + (pv.carried ? '직전 거래일 대비 ' : '전일 대비 ') + (dc > 0 ? '+' : '') + won(dc) + '원';
     return gotoBtn('pension', '📈', '연금/주식 · ' + (up ? '급등' : '급락'), vHtml, esc(dTxt), up ? 'red' : 'blue');
   }
   /* 가계부 체크포인트: 예산 사용률 90% 이상만 (90% 주의 · 110% 경고 · 150% 비상) */
@@ -1352,12 +1404,20 @@
   }
 
   /* ================= 이벤트 ================= */
-  $btnPrev.addEventListener('click', function () {
-    if (state.idx > 0) { state.idx--; state.selected = state.dates[state.idx]; updateBar(); render(); window.scrollTo(0, 0); }
-  });
-  $btnNext.addEventListener('click', function () {
-    if (state.idx < state.dates.length - 1) { state.idx++; state.selected = state.dates[state.idx]; updateBar(); render(); window.scrollTo(0, 0); }
-  });
+  function stepDate(delta, viaSwipe) {
+    if (!state.dates.length) return;
+    var ni = state.idx + delta;
+    if (ni < 0 || ni >= state.dates.length) {   /* 가장 오래된 날·최신 날 경계는 그대로 막음 */
+      if (viaSwipe) toast(delta < 0 ? '가장 오래된 날짜예요' : '최신 날짜예요');
+      return;
+    }
+    state.idx = ni;
+    state.selected = state.dates[state.idx];
+    updateBar(); render(); window.scrollTo(0, 0);
+    if (viaSwipe) toast((delta < 0 ? '‹ ' : '› ') + fmtDate(state.selected));
+  }
+  $btnPrev.addEventListener('click', function () { stepDate(-1); });
+  $btnNext.addEventListener('click', function () { stepDate(1); });
   $btnToday.addEventListener('click', function () {
     if (!state.dates.length) return;
     state.selected = state.dates.indexOf(state.serverToday) >= 0 ? state.serverToday : state.dates[state.dates.length - 1];
@@ -1369,9 +1429,86 @@
     $tabBar.addEventListener('click', function (e) {
       var btn = e.target.closest ? e.target.closest('.tab') : null;
       if (!btn) return;
-      switchTab(btn.getAttribute('data-tab'));
+      selectTab(btn.getAttribute('data-tab'));
     });
   }
+
+  /* 기기 뒤로가기: 상세 탭이면 총괄(중요체크포인트)로 복귀, 총괄이면 앱 밖으로 (기본 동작) */
+  window.addEventListener('popstate', function (e) {
+    if (tabHistSkip > 0) { tabHistSkip--; return; }
+    var st = e.state;
+    var id = (st && st.briefingTab && TAB_BY_ID[st.briefingTab]) ? st.briefingTab : 'overview';
+    tabHistPushed = (id === 'overview') ? 0 : 1;
+    if (state.tab === id) return;
+    state.tab = id;
+    render();
+    scrollTopSmooth();
+    scrollTabIntoView(id);
+  });
+
+  /* v5 · 본문 제스처 (상단 탭 바 가로 스크롤과 분리 — 상단 바 .topbar 를 뺀 본문 영역에만 적용)
+     · 1핑거 좌우 스와이프 → 탭 전환 (왼쪽으로 밀면 다음 탭, 오른쪽으로 밀면 이전 탭)
+     · 2핑거 상하 스와이프 → 날짜 이동 (아래로 밀면 이전 날, 위로 밀면 다음 날) */
+  var swipe = null;    /* 1핑거 추적 */
+  var swipe2 = null;   /* 2핑거 추적: 시작 평균 좌표(x,y)와 마지막 평균 좌표(lastX,lastY) */
+  function inSwipeZone(t) {
+    if (!t || !t.closest) return true;
+    return !t.closest('.topbar');   /* 상단 탭 바·상단 버튼 영역은 제스처 대상에서 제외 */
+  }
+  function twoAvg(e) {
+    return {
+      x: (e.touches[0].clientX + e.touches[1].clientX) / 2,
+      y: (e.touches[0].clientY + e.touches[1].clientY) / 2
+    };
+  }
+  document.addEventListener('touchstart', function (e) {
+    var n = e.touches ? e.touches.length : 0;
+    if (!inSwipeZone(e.target)) { swipe = null; swipe2 = null; return; }
+    if (n === 2) {                       /* 2핑거가 닿으면 1핑거 추적 취소 */
+      swipe = null;
+      var a = twoAvg(e);
+      swipe2 = { x: a.x, y: a.y, lastX: a.x, lastY: a.y };
+      return;
+    }
+    swipe2 = null;
+    if (n !== 1) { swipe = null; return; }
+    swipe = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (swipe2 && e.touches && e.touches.length >= 2) {
+      var a = twoAvg(e);
+      swipe2.lastX = a.x; swipe2.lastY = a.y;
+    }
+  }, { passive: true });
+  document.addEventListener('touchcancel', function () { swipe = null; swipe2 = null; }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (swipe2) {                        /* 2핑거: 모든 손가락이 떨어졌을 때 판정 */
+      if (e.touches && e.touches.length === 0) {
+        var s2 = swipe2; swipe2 = null;
+        var ddx = s2.lastX - s2.x, ddy = s2.lastY - s2.y;
+        if (Math.abs(ddy) < 55) return;
+        if (Math.abs(ddy) < Math.abs(ddx) * 1.5) return;
+        stepDate(ddy > 0 ? -1 : 1, true);   /* 아래로 → 이전 날, 위로 → 다음 날 */
+      }
+      return;
+    }
+    if (!swipe) return;
+    var s = swipe; swipe = null;
+    if (!e.changedTouches || !e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - s.x;
+    var dy = e.changedTouches[0].clientY - s.y;
+    if (Math.abs(dx) < 55) return;                 /* 수평 이동 55px 미만은 무시 */
+    if (Math.abs(dx) < Math.abs(dy) * 1.5) return; /* 세로 스크롤과 헷갈리지 않게 */
+    var idx = -1;
+    for (var i = 0; i < TABS.length; i++) if (TABS[i].id === state.tab) { idx = i; break; }
+    if (idx < 0) return;
+    var next = dx < 0 ? idx + 1 : idx - 1;         /* 왼쪽으로 밀면 다음 탭, 오른쪽으로 밀면 이전 탭 */
+    if (next < 0 || next >= TABS.length) return;
+    selectTab(TABS[next].id);
+  }, { passive: true });
+
+  /* 시작 히스토리 엔트리를 총괄로 표시 (뒤로가기 시 되돌아올 기본 자리) */
+  try { history.replaceState(tabHistState('overview'), ''); } catch (e) {}
 
   /* 실시간 시세 자동 갱신: 화면이 보일 때 5분마다 조용히 다시 불러옴 */
   setInterval(function () { if (!document.hidden) load(false, true); }, 5 * 60 * 1000);
