@@ -40,7 +40,9 @@
      v55(v36): body 바로 아래 스크립트가 touchstart·touchmove 를 document 에 { passive: false } 로
      상시 등록해 두 손가락 순간 preventDefault — 스와이프 뒤 확대가 뚫리는 틈까지 막습니다.
      v56: 배당 관리 → 과거 배당 기록에 연환산 배당률 표시 — 총 배당 옆 (연 X.X%),
-     각 월별 행 배당금 아래 (연 X.X%). 매 렌더마다 현재 배당 데이터·현재 평가액으로 동적 계산. */
+     각 월별 행 배당금 아래 (연 X.X%). 매 렌더마다 현재 배당 데이터·현재 평가액으로 동적 계산.
+     v57: 월별 기록 팝업의 이번 달(YYYY-MM) 행은 표시용 복사본만 실시간 평가액·MTD 수익률로
+     덮어써 메인 화면과 일치(연간 수익률 요약·그래프 마지막 점 포함). 원본 tab.monthly·bases 는 불변. */
   html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
@@ -605,7 +607,7 @@
     <header class="topbar">
       <div class="brand" id="topbar-left">
         <h1>연금 · 주식</h1>
-        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v56 · 2026-12-18</span></span>
+        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v57 · 2026-12-19</span></span>
       </div>
       <div class="top-actions">
         <button type="button" class="pill-btn yellow" id="btn-open-div">
@@ -1097,7 +1099,7 @@ window.__bootPensionViewApp = function () {
 
   var heroGroup = "ALL";
   var selectedAccId = null;
-  var VERSION = "v56 · 2026-12-18";
+  var VERSION = "v57 · 2026-12-19";
   var syncText = "시세 자동연동 · 5분 주기 · " + VERSION;
 
   /* ---------- v54 · 폰 시스템 뒤로가기: 팝업 → 계좌 상세 → 메인 ----------
@@ -2456,7 +2458,30 @@ window.__bootPensionViewApp = function () {
   function renderMonthlyModal() {
     var tab = getActiveTab();
     document.getElementById("monthly-modal-title").textContent = tab.name + " · 월별 기록";
-    var rows = Array.isArray(tab.monthly) ? tab.monthly.slice() : [];
+    /* v57: 이번 달(YYYY-MM) 행은 저장된 옛 평가액 대신 지금 화면의 실시간 합계·MTD 로 덮어써
+       메인 화면과 같은 숫자를 보여 준다. 표시용 복사본만 바꾸므로 원본 tab.monthly·bases 는 그대로. */
+    var nowDt = new Date();
+    var curYm = nowDt.getFullYear() + "-" + (nowDt.getMonth() + 1 < 10 ? "0" : "") + (nowDt.getMonth() + 1);
+    var liveTotal = calcTabTotal(tab);
+    var liveBaseMtd = num(tab.bases && tab.bases.mtd);
+    var liveExTotal = 0;
+    (tab.accounts || []).forEach(function (acc) {
+      if ((acc.group || "").indexOf("퇴직") === -1) liveExTotal += calcAccount(acc).total;
+    });
+    var rows = Array.isArray(tab.monthly) ? tab.monthly.map(function (m) {
+      var c = { ym: m.ym, eval: m.eval, sub: m.sub, profit: m.profit, dividend: m.dividend };
+      if (c.ym === curYm && isFinite(liveTotal) && liveTotal > 0) {
+        c.eval = fmt(liveTotal);
+        if (isFinite(liveBaseMtd) && liveBaseMtd > 0) {
+          var liveDiff = liveTotal - liveBaseMtd;
+          c.profit = fmtSigned(liveDiff) + " (" + fmtPct(liveDiff / liveBaseMtd * 100) + ")";
+        }
+        if (c.sub && c.sub.indexOf("퇴직제외") !== -1 && liveExTotal > 0) {
+          c.sub = c.sub.replace(/퇴직제외\s*[\d,]+/, "퇴직제외 " + fmt(liveExTotal));
+        }
+      }
+      return c;
+    }) : [];
     rows.sort(function (a, b) { return a.ym < b.ym ? 1 : (a.ym > b.ym ? -1 : 0); });
 
     var curYr = new Date().getFullYear();
@@ -2469,6 +2494,8 @@ window.__bootPensionViewApp = function () {
     if (monYearFilter !== "ALL" && years.indexOf(monYearFilter) === -1) monYearFilter = "ALL";
     // v49: 과거 연도 <select>가 미리 선택돼 있어 같은 연도를 다시 눌러도 change가 안 오던 버그 수정
     //      → 모든 연도를 한 번에 누를 수 있는 칩 버튼으로 표시 (전체 · 2026년 · 2025년 · 2024년 …)
+    // v57: 아래 연간 수익률 요약·꺾은선 그래프·목록은 모두 이 rows(실시간 덮어쓴 표시용 복사본)를 쓰므로
+    //      2026년 수익률 요약과 그래프 마지막 점도 이번 달 실시간 평가액·MTD 로 자동 일치한다.
     var yrChips = years.slice().sort().reverse();
     var fHtml = '<button type="button" class="mon-chip' + (monYearFilter === "ALL" ? ' active' : '') + '" data-mon-yr="ALL">전체</button>';
     yrChips.forEach(function (y) {
