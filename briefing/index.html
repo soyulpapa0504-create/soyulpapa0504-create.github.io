@@ -228,6 +228,10 @@
   .b-pct { margin-left: auto; font-size: 15px; font-weight: 800; color: var(--orange-d); }
   .b-bar { margin-top: 8px; height: 11px; }
   .b-note { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .b-pace { font-weight: 700; }
+  .b-pace.tone-orange { color: var(--orange-d); }
+  .b-pace.tone-red { color: #d92d3a; }
+  .b-pace.ok { color: var(--green); }
   .b-list { margin-top: 10px; }
   .brow { padding: 9px 10px; border-radius: 12px; margin-top: 6px; background: #f7f8fa; }
   .brow.over { background: var(--red-bg); }
@@ -321,7 +325,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v5 · 2026-12-19</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v6 · 2026-12-19</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -527,10 +531,10 @@
     $btnToday.disabled = isToday && state.idx === state.dates.length - 1;
     $syncInfo.textContent = state.fromCache ? ('저장본 ' + (state.cacheAt || '')) : (state.cacheAt ? state.cacheAt + ' 동기화' : '');
     var latest = state.dates[state.dates.length - 1] || '2026-12-19';
-    $verBadge.textContent = 'v5 · ' + latest;
+    $verBadge.textContent = 'v6 · ' + latest;
   }
 
-  /* ================= 렌더 (v5 · 7탭) ================= */
+  /* ================= 렌더 (v6 · 7탭) ================= */
   function updateTabBar() {
     if (!$tabBar) return;
     var btns = $tabBar.querySelectorAll('.tab');
@@ -608,7 +612,7 @@
     for (var gi = 0; gi < gotos.length; gi++) {
       gotos[gi].addEventListener('click', function () { selectTab(this.getAttribute('data-goto')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v5 · 2026-12-19';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v6 · 2026-12-19';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -985,13 +989,17 @@
     var w = Math.max(0, Math.min(100, Number(pct) || 0));
     return '<div class="bar"><i style="width:' + w + '%"></i></div>';
   }
-  function renderBudget(b) {
+  function renderBudget(b, date) {
     b = b || {};
-    var pct = Number(b.pct) || 0;
+    var pct = budgetUsedPct(b);
+    var pace = pacePct(date);
+    var bi = budgetBadgeInfo(pct, date);
     var h = '<section class="card">';
     h += '<div class="card-h"><h2>💳 이번 달 가계부</h2><span class="card-sub">' + esc(b.month || '') + (b.asOf ? ' · ' + esc(b.asOf) + ' 기준' : '') + '</span></div>';
-    h += '<div class="b-top"><span class="b-spent num">' + won(b.spent) + '원</span><span class="b-of num">/ ' + won(b.budget) + '원</span><span class="b-pct num">' + pct.toFixed(1) + '%</span></div>';
-    h += '<div class="bar b-bar"><i style="width:' + Math.min(100, Math.max(0, pct)) + '%;background:' + (pct >= 100 ? 'var(--red)' : pct >= 90 ? 'var(--orange)' : 'var(--green)') + '"></i></div>';
+    h += '<div class="b-top"><span class="b-spent num">' + won(b.spent) + '원</span><span class="b-of num">/ ' + won(b.budget) + '원</span><span class="b-pct num">' + pct.toFixed(1) + '%</span>'
+      + (bi ? '<span class="chip ' + bi.cls + '">' + bi.label + '</span>' : '') + '</div>';
+    h += '<div class="bar b-bar"><i style="width:' + Math.min(100, Math.max(0, pct)) + '%;background:' + (pct >= 100 ? 'var(--red)' : pct > pace ? 'var(--orange)' : 'var(--green)') + '"></i></div>';
+    h += '<div class="b-note b-pace' + (bi ? ' tone-' + bi.tone : ' ok') + '">' + budgetPaceText(pct, date) + '</div>';
     if (b.note) h += '<div class="b-note">' + esc(b.note) + '</div>';
     h += '<div class="b-list">';
     (b.over || []).forEach(function (x) {
@@ -1189,24 +1197,45 @@
     var dTxt = (pv.hasLive ? '⚡ 실시간 ' + (live.asOf || '') + ' 기준 · ' : '') + (pv.carried ? '직전 거래일 대비 ' : '전일 대비 ') + (dc > 0 ? '+' : '') + won(dc) + '원';
     return gotoBtn('pension', '📈', '연금/주식 · ' + (up ? '급등' : '급락'), vHtml, esc(dTxt), up ? 'red' : 'blue');
   }
-  /* 가계부 체크포인트: 예산 사용률 90% 이상만 (90% 주의 · 110% 경고 · 150% 비상) */
-  function budgetBadgeInfo(pct) {
-    if (pct >= 150) return { label: '비상', cls: 'c-red', tone: 'red' };
-    if (pct >= 110) return { label: '경고', cls: 'c-red', tone: 'red' };
-    if (pct >= 90) return { label: '주의', cls: 'c-orange', tone: 'orange' };
+  /* v6 · 가계부 예산 판정: 날짜별 일할 비율(pacePct) 기준
+     — 150% 비상 · 110% 경고 · pacePct 초과 시 주의 · pacePct 이하면 주의 없음 (총괄·가계부 탭 공통) */
+  function pacePct(date) {
+    var p = String(date || '').split('-');
+    var y = +p[0], mo = +p[1], day = +p[2];
+    if (!y || !mo || !day) { var t = new Date(); y = t.getFullYear(); mo = t.getMonth() + 1; day = t.getDate(); }
+    var dim = new Date(y, mo, 0).getDate();
+    return (Math.min(day, dim) / dim) * 100;
+  }
+  function budgetUsedPct(b) {
+    b = b || {};
+    var spent = Number(b.spent) || 0, budget = Number(b.budget) || 0;
+    if (budget > 0) return (spent / budget) * 100;
+    return Number(b.pct) || 0;
+  }
+  function budgetPaceText(pct, date) {
+    return '일할 기준 ' + pacePct(date).toFixed(1) + '% 대비 ' + pct.toFixed(1) + '%';
+  }
+  function budgetBadgeInfo(pct, date) {
+    var pace = pacePct(date);
+    if (pct >= 150) return { label: '비상', cls: 'c-red', tone: 'red', pace: pace };
+    if (pct >= 110) return { label: '경고', cls: 'c-red', tone: 'red', pace: pace };
+    if (pct > pace) return { label: '주의', cls: 'c-orange', tone: 'orange', pace: pace };
     return null;
   }
   function sumLedgerCheckpoint(ctx) {
     var b = ctx.d.budget;
     if (!b) return '';
-    var pct = Number(b.pct) || 0;
-    var bi = budgetBadgeInfo(pct);
+    var pct = budgetUsedPct(b);
+    var bi = budgetBadgeInfo(pct, ctx.date);
     if (!bi) return '';
     var vHtml = '<span class="num">' + pct.toFixed(1) + '%</span><span class="chip ' + bi.cls + '">' + bi.label + '</span>'
       + '<span class="sub num" style="font-size:12px">' + won(b.spent) + '원 / ' + won(b.budget) + '원</span>';
     var over = b.over || [];
-    var dTxt = over.length ? ('초과: ' + over.map(function (x) { return x.name + ' ' + Number(x.pct).toFixed(1) + '%'; }).join(' · ')) : (b.note || '');
-    if (b.note && over.length) dTxt += ' · ' + b.note;
+    var dTxt = '';
+    if (bi.label === '주의') dTxt = budgetPaceText(pct, ctx.date);
+    if (over.length) dTxt += (dTxt ? ' · ' : '') + '초과: ' + over.map(function (x) { return x.name + ' ' + Number(x.pct).toFixed(1) + '%'; }).join(' · ');
+    else if (b.note) dTxt += (dTxt ? ' · ' : '') + b.note;
+    if (bi.label === '주의' && b.note && over.length) dTxt += ' · ' + b.note;
     return gotoBtn('ledger', '💳', '가계부 · 예산 사용률 ' + (b.month || ''), vHtml, esc(dTxt), bi.tone);
   }
   function renderOverview(ctx) {
@@ -1382,7 +1411,7 @@
     var d = ctx.d, cls = ctx.cls;
     if (!d.budget && !cls.ledgerSched.length && !cls.ledgerNotif.length && !ctx.checks.ledger.length) return tabEmpty('💳');
     var h = '';
-    if (d.budget) h += renderBudget(d.budget);
+    if (d.budget) h += renderBudget(d.budget, ctx.date);
     if (ctx.checks.ledger.length) h += renderHero(d, ctx.date, ctx.checks.ledger, '가계부 체크리스트');
     h += renderScheduleCard(cls.ledgerSched, '🗓️ 결제·청구·마감 일정', undefined, '오늘은 해당 항목이 없어요');
     h += renderNotificationsCard(cls.ledgerNotif, '🔔 금융 알림 요약', '오늘은 해당 항목이 없어요');
