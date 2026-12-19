@@ -243,6 +243,69 @@
   .brow.ok .bar > i { background: #7aa7f7; }
   .b-out { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
 
+  /* ---------- v4 탭 바 ---------- */
+  .tabs-wrap { margin: 7px -12px 0; padding: 0 12px 7px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .tabs-wrap::-webkit-scrollbar { display: none; }
+  .tabs { display: flex; gap: 6px; width: max-content; padding: 1px 0 2px; }
+  .tab { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; padding: 7px 12px; border-radius: 999px; background: #fff; color: #4e5968; font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; border: 1px solid #e5e8eb; box-shadow: 0 1px 2px rgba(17,24,39,0.04); transition: background .18s, color .18s, border-color .18s, box-shadow .18s, transform .12s; }
+  .tab:active { transform: scale(0.96); }
+  .tab.on { background: var(--orange); color: #fff; border-color: var(--orange); box-shadow: 0 2px 6px rgba(255,138,0,0.30); }
+  .tab .tab-badge { font-size: 9.5px; font-weight: 800; padding: 1px 5px; border-radius: 6px; background: var(--orange-bg); color: var(--orange-d); line-height: 1.35; }
+  .tab.on .tab-badge { background: rgba(255,255,255,0.26); color: #fff; }
+  .tab-head { display: flex; align-items: center; gap: 7px; margin-top: 13px; padding: 0 3px; }
+  .tab-head h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 6px; }
+  .tab-head .tab-desc { margin-left: auto; font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .tab-view { animation: tabIn .22s ease; }
+  @keyframes tabIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- v4 총괄 요약 카드 ---------- */
+  .sum-card { width: 100%; text-align: left; display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 18px; padding: 12px 13px; margin-top: 9px; box-shadow: 0 1px 2px rgba(17,24,39,0.04); border: 1px solid #f0f1f4; transition: transform .12s, background .12s; }
+  .sum-card:active { transform: scale(0.99); background: #fafbfc; }
+  .sum-card.tone-orange { background: linear-gradient(140deg, #fff7ec 0%, #ffffff 75%); border-color: #ffe3ba; }
+  .sum-card.tone-red { background: linear-gradient(140deg, #fff1f2 0%, #ffffff 75%); border-color: #ffd3d6; }
+  .sum-card.tone-blue { background: linear-gradient(140deg, #eef6ff 0%, #ffffff 75%); border-color: #cfe4ff; }
+  .sum-ico { width: 28px; flex: 0 0 28px; text-align: center; font-size: 20px; line-height: 1.2; }
+  .sum-body { flex: 1; min-width: 0; display: block; }
+  .sum-k { font-size: 11px; font-weight: 800; color: var(--sub); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .sum-v { font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; margin-top: 2px; line-height: 1.4; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .sum-d { display: block; font-size: 11.8px; color: var(--sub); font-weight: 600; margin-top: 3px; line-height: 1.45; }
+  .sum-arrow { flex: 0 0 auto; color: #b0b8c1; font-size: 17px; font-weight: 800; padding-left: 2px; }
+  .sum-list-card { background: #fff; border-radius: 18px; padding: 12px 13px 6px; margin-top: 9px; box-shadow: 0 1px 2px rgba(17,24,39,0.04); border: 1px solid #f0f1f4; }
+  .sum-list-h { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 800; }
+  .sum-list-h .card-sub { margin-left: auto; font-size: 11px; color: var(--muted); font-weight: 600; }
+  .sum-srow { width: 100%; text-align: left; display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .sum-srow:active { opacity: 0.65; }
+  .sum-when { flex: 0 0 84px; font-size: 11px; font-weight: 800; color: #4e5968; line-height: 1.5; }
+  .sum-srow.lvl-high .sum-when { color: #d92d3a; }
+  .sum-srow.lvl-info .sum-when { color: var(--orange-d); }
+  .sum-sbody { display: block; }
+  .sum-stitle { font-size: 12.8px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.42; display: block; }
+  .sum-sroute { font-size: 10.5px; color: var(--muted); font-weight: 700; margin-top: 1px; display: block; }
+
+  /* ---------- v4 빈 상태·판단 박스·엔진오일 ---------- */
+  .empty-msg { font-size: 12.5px; color: var(--muted); font-weight: 600; padding: 4px 0 2px; }
+  .verdict { margin-top: 7px; padding: 9px 11px; border-radius: 12px; font-size: 12px; line-height: 1.45; }
+  .verdict b { display: block; font-size: 13px; font-weight: 800; letter-spacing: -0.01em; }
+  .verdict span { display: block; margin-top: 2px; font-weight: 600; }
+  .verdict.need { background: var(--orange-bg); color: #8a4b00; }
+  .verdict.warn { background: #fff5e5; color: #8a4b00; }
+  .verdict.ok { background: var(--green-bg); color: #007a4d; }
+  .verdict.alert { background: var(--red-bg); color: #c02431; }
+  .verdict.blue { background: var(--blue-bg); color: #1b54b8; }
+  .car-note { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+  .oil-block { padding: 10px 0 4px; border-top: 1px solid var(--line); }
+  .oil-block:first-of-type { border-top: none; padding-top: 0; }
+  .oil-h { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .oil-h b { font-size: 13.5px; font-weight: 800; }
+  .oil-num { font-size: 12px; color: var(--sub); font-weight: 600; margin-top: 3px; line-height: 1.45; }
+  .oil-bar { margin-top: 6px; }
+  .oil-bar > i { background: var(--orange); }
+  .w-caution { margin-top: 10px; padding: 10px 12px; border-radius: 14px; font-size: 12.3px; font-weight: 700; line-height: 1.5; }
+  .w-caution.ok { background: var(--green-bg); color: #007a4d; }
+  .w-caution.warn { background: #fff1e0; color: #8a4b00; }
+  .w-caution.blue { background: var(--blue-bg); color: #1b54b8; }
+  .w-caution b { font-weight: 800; }
+
   /* ---------- 상태 ---------- */
   .state { padding: 38px 16px; text-align: center; color: var(--sub); font-size: 13.5px; font-weight: 600; }
   .state .big { font-size: 26px; margin-bottom: 6px; }
@@ -257,7 +320,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v3 · 2026-12-18</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v4 · 2026-12-19</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -268,6 +331,17 @@
       <button class="today-btn" id="btnToday">오늘</button>
       <span class="spacer"></span>
       <span class="sync-info num" id="syncInfo"></span>
+    </div>
+    <div class="tabs-wrap" id="tabBar" role="tablist" aria-label="브리핑 탭">
+      <div class="tabs">
+        <button class="tab on" role="tab" aria-selected="true" data-tab="overview" id="tab-overview">⭐ 중요체크포인트 <span class="tab-badge">총괄</span></button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="work">🏢 업무</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="weather">☀️ 날씨</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="car">🚗 자동차</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="pension">📈 연금/주식</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="ledger">💳 가계부</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="etc">📦 기타</button>
+      </div>
     </div>
   </div>
 </header>
@@ -295,11 +369,24 @@
 
   var CACHE_KEY = 'briefing_cache_v1';
   var CHECK_PREFIX = 'briefing_check_v1_';
-  var state = { dates: [], items: [], idx: -1, selected: '', today: '', serverToday: '', fromCache: false, cacheAt: '', liveEv: null };
+  var state = { dates: [], items: [], idx: -1, selected: '', today: '', serverToday: '', fromCache: false, cacheAt: '', liveEv: null, livePension: null, tab: 'overview' };
   var cbSeq = 0;
   var lastLoadAt = 0;
 
+  var TABS = [
+    { id: 'overview', icon: '⭐', title: '중요체크포인트', badge: '총괄', desc: '오늘 핵심만 한눈에' },
+    { id: 'work', icon: '🏢', title: '업무', desc: '근무·같은 조·업무 알림' },
+    { id: 'weather', icon: '☀️', title: '날씨', desc: '오늘·내일·모레' },
+    { id: 'car', icon: '🚗', title: '자동차', desc: '캐스퍼·쏘렌토' },
+    { id: 'pension', icon: '📈', title: '연금/주식', desc: '실시간 평가액·뉴스' },
+    { id: 'ledger', icon: '💳', title: '가계부', desc: '이번 달 예산·결제' },
+    { id: 'etc', icon: '📦', title: '기타', desc: '택배·기타 알림' }
+  ];
+  var TAB_BY_ID = {};
+  TABS.forEach(function (t) { TAB_BY_ID[t.id] = t; });
+
   var $app = document.getElementById('app');
+  var $tabBar = document.getElementById('tabBar');
   var $dateLabel = document.getElementById('dateLabel');
   var $btnPrev = document.getElementById('btnPrev');
   var $btnNext = document.getElementById('btnNext');
@@ -385,6 +472,7 @@
     state.cacheAt = r && r.now ? r.now.slice(11, 16) : '';
     var latestItem = state.items.length ? state.items[state.items.length - 1] : null;
     state.liveEv = (r && r.liveEv) ? r.liveEv : ((latestItem && latestItem.liveEv) ? latestItem.liveEv : null);
+    state.livePension = (r && r.livePension) ? r.livePension : ((latestItem && latestItem.livePension) ? latestItem.livePension : null);
     if (!state.selected || state.dates.indexOf(state.selected) < 0) {
       state.selected = state.dates.indexOf(state.serverToday) >= 0 ? state.serverToday : (state.dates.length ? state.dates[state.dates.length - 1] : '');
     }
@@ -402,7 +490,7 @@
       $btnRefresh.classList.remove('spin');
       lastLoadAt = Date.now();
       applyResponse(r, false);
-      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), now: r.now || '', items: state.items, liveEv: state.liveEv })); } catch (e) {}
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), now: r.now || '', items: state.items, liveEv: state.liveEv, livePension: state.livePension })); } catch (e) {}
       if (manual) toast('최신 브리핑으로 업데이트했어요');
     }).catch(function (err) {
       state.loading = false;
@@ -437,33 +525,67 @@
     $btnToday.classList.toggle('on', isToday);
     $btnToday.disabled = isToday && state.idx === state.dates.length - 1;
     $syncInfo.textContent = state.fromCache ? ('저장본 ' + (state.cacheAt || '')) : (state.cacheAt ? state.cacheAt + ' 동기화' : '');
-    var latest = state.dates[state.dates.length - 1] || '2026-12-18';
-    $verBadge.textContent = 'v3 · ' + latest;
+    var latest = state.dates[state.dates.length - 1] || '2026-12-19';
+    $verBadge.textContent = 'v4 · ' + latest;
   }
 
-  /* ================= 렌더 ================= */
+  /* ================= 렌더 (v4 · 7탭) ================= */
+  function updateTabBar() {
+    if (!$tabBar) return;
+    var btns = $tabBar.querySelectorAll('.tab');
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute('data-tab') === state.tab;
+      btns[i].classList.toggle('on', on);
+      btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+  }
+  function scrollTopSmooth() {
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+  }
+  function scrollTabIntoView(id) {
+    if (!$tabBar) return;
+    var btn = $tabBar.querySelector('.tab[data-tab="' + id + '"]');
+    if (!btn) return;
+    var left = btn.offsetLeft - ($tabBar.clientWidth - btn.offsetWidth) / 2;
+    if (left < 0) left = 0;
+    try { $tabBar.scrollTo({ left: left, behavior: 'smooth' }); } catch (e) { $tabBar.scrollLeft = left; }
+  }
+  function switchTab(id) {
+    if (!TAB_BY_ID[id]) return;
+    if (state.tab === id) { scrollTopSmooth(); return; }
+    state.tab = id;
+    render();
+    scrollTopSmooth();
+    scrollTabIntoView(id);
+  }
+  function buildCtx(item, d) {
+    var isLatest = item.date === state.dates[state.dates.length - 1];
+    var ev = isLatest ? (item.liveEv || state.liveEv || d.ev || null) : (d.ev || null);
+    var livePension = isLatest ? (item.livePension || state.livePension || null) : null;
+    return { item: item, date: item.date, d: d, isLatest: isLatest, ev: ev, livePension: livePension, fromCache: state.fromCache, cls: classifyData(d), checks: classifyChecks(d.checklist) };
+  }
   function render() {
+    updateTabBar();
     var item = currentItem();
     if (!item) {
       $app.innerHTML = '<div class="card state"><div class="big">☀️</div>이 날짜에는 저장된 브리핑이 없어요.<br><span class="small muted">날짜를 옮겨 보거나 오늘 버튼을 눌러 주세요.</span></div>';
+      $footer.innerHTML = '';
       return;
     }
     var d = item.data || {};
+    var ctx = buildCtx(item, d);
+    var t = TAB_BY_ID[state.tab] || TAB_BY_ID.overview;
     var html = '';
     if (state.fromCache) html += '<div class="cache-banner">오프라인 저장본을 보여드려요 · 연결되면 ↻ 새로고침</div>';
-    html += renderHero(d, item.date);
-    html += renderWeather(d.weather, state.liveEv, state.fromCache);
-    html += renderWork(d.work);
-    html += renderSchedule(d.schedule);
-    html += renderNotifications(d.notifications);
-    var isLatest = item.date === state.dates[state.dates.length - 1];
-    html += renderPension(d.pension, isLatest ? item.livePension : null, state.fromCache);
-    html += renderMarket(d.market);
-    html += renderParcels(d.parcels);
-    html += renderBudget(d.budget);
+    html += '<div class="tab-head"><h1>' + esc(t.icon) + ' ' + esc(t.title) + (t.badge ? ' <span class="chip c-orange">' + esc(t.badge) + '</span>' : '') + '</h1><span class="tab-desc">' + esc(t.desc || '') + '</span></div>';
+    html += '<div class="tab-view" data-tab-view="' + esc(t.id) + '">' + renderTab(ctx) + '</div>';
     $app.innerHTML = html;
     bindHero(item.date);
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v3 · 2026-12-18';
+    var gotos = $app.querySelectorAll('[data-goto]');
+    for (var gi = 0; gi < gotos.length; gi++) {
+      gotos[gi].addEventListener('click', function () { switchTab(this.getAttribute('data-goto')); });
+    }
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v4 · 2026-12-19';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -476,11 +598,15 @@
   function setChecks(date, arr) {
     try { localStorage.setItem(CHECK_PREFIX + date, JSON.stringify(arr)); } catch (e) {}
   }
-  function renderHero(d, date) {
-    var list = d.checklist || [];
+  function renderHeadline(d, date) {
+    return '<section class="card hero"><div class="hero-top"><span class="hero-sun">☀️</span><div><div class="hero-kicker">' + esc(d.title || fmtDate(date)) + '</div><div class="hero-title">' + esc(d.headline || '') + '</div></div></div></section>';
+  }
+  function renderHero(d, date, list, title) {
+    list = list || [];
+    if (!list.length) return '';
     var done = getChecks(date);
     var h = '<section class="card hero">';
-    h += '<div class="hero-top"><span class="hero-sun">☀️</span><div><div class="hero-kicker">' + esc(d.title || fmtDate(date)) + '</div><div class="hero-title">' + esc(d.headline || '') + '</div></div></div>';
+    h += '<div class="hero-top"><span class="hero-sun">☀️</span><div><div class="hero-kicker">' + esc(title || d.title || fmtDate(date)) + '</div></div></div>';
     h += '<div class="check-list" id="checkList">';
     list.forEach(function (it) {
       var on = done.indexOf(it.id) >= 0;
@@ -569,11 +695,22 @@
     h += '</div>';
     return h;
   }
-  function renderWeather(w, ev, fromCache) {
+  function weatherAlerts(w) {
+    w = w || {};
+    var fc = w.forecast || [];
+    var bad = [];
+    fc.forEach(function (f) {
+      var rain = Number(f.rain) || 0;
+      if (rain >= 20 || /비|눈|소나기|진눈깨비/.test(String(f.cond || ''))) bad.push(f);
+    });
+    var colds = fc.filter(function (f) { return Number(f.low) <= 0; });
+    return { bad: bad, colds: colds };
+  }
+  function renderWeather(w) {
     w = w || {};
     var now = w.now || {};
     var h = '<section class="card">';
-    h += '<div class="card-h"><h2>☀️ 날씨 &amp; 전기차 충전</h2><span class="card-sub">' + esc(w.place || '') + '</span></div>';
+    h += '<div class="card-h"><h2>☀️ 날씨</h2><span class="card-sub">' + esc(w.place || '') + '</span></div>';
     h += '<div class="w-top">'
       + '<div class="w-temp num">' + esc(now.temp !== undefined ? now.temp + '°' : '') + '</div>'
       + '<div><div class="w-cond">' + esc(now.cond || '') + (now.feels !== undefined ? ' · 체감 ' + esc(now.feels) + '°' : '') + '</div>'
@@ -583,15 +720,26 @@
     if (w.forecast && w.forecast.length) {
       h += '<div class="forecast">';
       w.forecast.forEach(function (f) {
+        var snow = /눈/.test(String(f.cond || ''));
         h += '<div class="fc"><div class="fc-l">' + esc(f.label) + '</div><div class="fc-d">' + esc(f.date) + '</div><div class="fc-c">' + esc(f.cond) + '</div>'
           + '<div class="fc-t num"><b>' + esc(f.high) + '°</b> <span>' + esc(f.low) + '°</span></div>'
-          + '<div class="fc-r">비 ' + esc(f.rain) + '%</div></div>';
+          + '<div class="fc-r">' + (snow ? '눈 ' : '비 ') + esc(f.rain) + '%</div></div>';
       });
       h += '</div>';
     }
-    if (w.rainNote) h += '<div class="small sub" style="margin-top:7px;font-weight:700">☔ ' + esc(w.rainNote) + '</div>';
-    if (w.evTip) h += '<div class="tip">⚡ ' + esc(w.evTip) + '</div>';
-    h += renderEvBlock(ev, fromCache);
+    var al = weatherAlerts(w);
+    if (al.bad.length) {
+      h += '<div class="w-caution warn"><b>☔ 비·눈 주의</b> · ' + esc(al.bad.map(function (f) { return f.label + '(' + f.date + ') ' + f.cond + ' · 강수 ' + f.rain + '%'; }).join(' / ')) + '</div>';
+    } else if (w.rainNote) {
+      h += '<div class="w-caution ok"><b>☀️ 비·눈 예보 없음</b> · ' + esc(w.rainNote) + '</div>';
+    } else {
+      h += '<div class="w-caution ok"><b>☀️ 비·눈 주의 없음</b></div>';
+    }
+    if (al.bad.length && w.rainNote) h += '<div class="small sub" style="margin-top:7px;font-weight:700">☔ ' + esc(w.rainNote) + '</div>';
+    if (al.colds.length) {
+      var minLow = Math.min.apply(null, al.colds.map(function (f) { return Number(f.low); }));
+      h += '<div class="tip">🧥 아침 영하권 추위 — 최저 ' + esc(minLow) + '°C까지 내려가요</div>';
+    }
     if (w.attribution) h += '<div class="attr">' + mdLinks(w.attribution) + '</div>';
     h += '</section>';
     return h;
@@ -603,8 +751,9 @@
     var t = w.today || {}, n = w.next || {};
     var h = '<section class="card">';
     h += '<div class="card-h"><h2>🏢 근무 &amp; 같은 조</h2><span class="card-sub">' + esc(w.today && w.today.date ? fmtDate(w.today.date) : '') + '</span></div>';
+    var isMaknae = /근무막내/.test(String(t.label || '') + ' ' + String(t.detail || ''));
     h += '<div class="work-now"><span class="wn-ico">' + (t.working ? '🛠️' : '🏠') + '</span><div>'
-      + '<div class="wn-label">' + esc(t.label || '') + '</div>'
+      + '<div class="wn-label">' + esc(t.label || '') + (isMaknae ? ' <span class="chip c-orange" style="vertical-align:middle">근무막내</span>' : '') + '</div>'
       + '<div class="wn-detail">' + esc(t.detail || '') + (t.time ? ' · ' + esc(t.time) : '') + '</div></div></div>';
     if (n.date) {
       h += '<div class="work-next">'
@@ -655,6 +804,7 @@
     if (tag === '가족') return 'c-purple';
     if (tag === '보안') return 'c-red';
     if (tag === '회사') return 'c-gray';
+    if (tag === '보험' || tag === '카드') return 'c-green';
     return 'c-orange';
   }
   function renderNotifications(list) {
@@ -804,6 +954,403 @@
     return h;
   }
 
+  /* ================= v4 · 탭별 분류와 렌더 ================= */
+  var FIN_RE = /보험료|결제|청구|납부|이체|출금|입금|할부|분배금|증권|ETF|예산|가계부|연금|캐시백|지역화폐|온통대전|카드값|대출|세금|공과금|관리비|신용카드|체크카드|하나카드|롯데카드|삼성카드|월세|학원비/;
+  var WORK_RE = /근무|출근|퇴근|특근|업무|회사|사내|결재|마감|캠퍼스|품질보증|생산기술|클린룸|자재|DNF|오아시스|그룹웨어|태블릿|노조|반차|휴가|연차|매니저|주임|대리|공지|식단표|과제 모집/;
+  function routeSchedule(s) {
+    var tag = String((s && s.tag) || '');
+    var txt = String((s && s.title) || '') + ' ' + String((s && s.detail) || '');
+    if (/^(금융|보험|카드)$/.test(tag) || FIN_RE.test(txt)) return 'ledger';
+    if (/^(근무|업무|회사|마감|노조)$/.test(tag) || WORK_RE.test(txt)) return 'work';
+    return 'etc';
+  }
+  function routeNotif(n) {
+    var tag = String((n && n.tag) || '');
+    var txt = String((n && n.title) || '') + ' ' + String((n && n.detail) || '');
+    if (/^(금융|보험|카드)$/.test(tag)) return 'ledger';
+    if (/^(업무|회사|노조)$/.test(tag)) return 'work';
+    if (tag !== '가족' && WORK_RE.test(txt)) return 'work';
+    if (tag !== '가족' && FIN_RE.test(txt)) return 'ledger';
+    return 'etc';
+  }
+  function classifyData(d) {
+    var out = { workSched: [], ledgerSched: [], etcSched: [], workNotif: [], ledgerNotif: [], etcNotif: [] };
+    ((d && d.schedule) || []).forEach(function (s) { out[routeSchedule(s) + 'Sched'].push(s); });
+    ((d && d.notifications) || []).forEach(function (n) { out[routeNotif(n) + 'Notif'].push(n); });
+    return out;
+  }
+  function routeChecklist(it) {
+    var tag = String((it && it.tag) || '');
+    var txt = String((it && it.text) || '');
+    if (/보험|금융|카드|결제|청구|납부/.test(tag) || /보험료|결제|청구|납부|이체|출금|입금/.test(txt)) return 'ledger';
+    if (/충전|주유|세차|정비|엔진오일/.test(tag) || /캐스퍼|쏘렌토|충전|주유|엔진오일/.test(txt)) return 'car';
+    if (/배송|택배|우편/.test(tag) || /택배|배송|우편함/.test(txt)) return 'etc';
+    if (/근무|업무|회사|마감|서명|교육|제출|공지|노조/.test(tag) || WORK_RE.test(txt)) return 'work';
+    return 'etc';
+  }
+  function classifyChecks(list) {
+    var out = { work: [], car: [], ledger: [], etc: [], weather: [], pension: [] };
+    (list || []).forEach(function (it) { if (!it) return; out[routeChecklist(it)].push(it); });
+    return out;
+  }
+  function emptyMsg(txt) { return '<div class="empty-msg">' + esc(txt || '오늘은 해당 항목이 없어요') + '</div>'; }
+  function numOrNull(v) {
+    if (v === null || v === undefined || v === '') return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+  function fmtKm(n) { return Math.round(Number(n) || 0).toLocaleString('ko-KR'); }
+
+  function renderTab(ctx) {
+    switch (state.tab) {
+      case 'work': return renderWorkTab(ctx);
+      case 'weather': return renderWeatherTab(ctx);
+      case 'car': return renderCarTab(ctx);
+      case 'pension': return renderPensionTab(ctx);
+      case 'ledger': return renderLedgerTab(ctx);
+      case 'etc': return renderEtcTab(ctx);
+      default: return renderOverview(ctx);
+    }
+  }
+
+  /* ---------- 탭 1. 중요체크포인트(총괄) ---------- */
+  function gotoBtn(tab, ico, k, vHtml, dHtml, tone) {
+    return '<button class="sum-card' + (tone ? ' tone-' + tone : '') + '" data-goto="' + esc(tab) + '">'
+      + '<span class="sum-ico">' + ico + '</span>'
+      + '<span class="sum-body"><span class="sum-k">' + k + '</span><span class="sum-v">' + vHtml + '</span>'
+      + (dHtml ? '<span class="sum-d">' + dHtml + '</span>' : '') + '</span>'
+      + '<span class="sum-arrow">›</span></button>';
+  }
+  var ACTION_WORK_RE = /서명|교육|제출|마감|공지|신청|모집|회신|요청|점검|보고|승인|작성|평가|설문|증빙|견적|예약|공유|금지/;
+  function titleSig(t) {
+    var s = String(t || '')
+      .replace(/^\s*\d{1,2}[\/.\-]\d{1,2}(~\d{1,2}[\/.\-]\d{1,2})?\s*/, '')
+      .replace(/^(오늘|내일|모레|이번|다음)\s*/g, '');
+    s = s.replace(/[^가-힣A-Za-z]/g, '');
+    return s.slice(0, 4);
+  }
+  /* 업무 체크포인트: 서명·교육·제출·마감·공지 등 '조치 필요' 항목만 (단순 근태·일반 일정 제외) */
+  function collectWorkActions(ctx) {
+    var out = [], seen = {};
+    function push(it) {
+      var txt = String(it.title || '') + ' ' + String(it.detail || '');
+      if (!ACTION_WORK_RE.test(txt)) return;
+      if (/완료/.test(String(it.detail || ''))) return;
+      var sg = titleSig(it.title);
+      if (sg && seen[sg]) return;
+      if (sg) seen[sg] = 1;
+      out.push(it);
+    }
+    var rank = { high: 0, info: 1, low: 2 };
+    ctx.cls.workSched.slice().sort(function (a, b) { return (rank[a.level] === undefined ? 1 : rank[a.level]) - (rank[b.level] === undefined ? 1 : rank[b.level]); }).forEach(function (s) {
+      push({ title: s.title, detail: s.detail, when: s.when, level: s.level, kind: '일정' });
+    });
+    ctx.cls.workNotif.forEach(function (n) { push({ title: n.title, detail: n.detail, when: '알림', kind: '알림' }); });
+    (ctx.checks.work || []).forEach(function (c) { push({ title: c.text, detail: '', when: '체크', kind: '체크' }); });
+    return out;
+  }
+  function sumWorkCheckpoint(ctx) {
+    var items = collectWorkActions(ctx);
+    if (!items.length) return '';
+    var first = items[0];
+    var vHtml = esc(first.title) + (items.length > 1 ? ' <span class="chip c-orange">외 ' + (items.length - 1) + '건</span>' : '');
+    var dParts = [];
+    if (first.when) dParts.push(first.when);
+    if (first.detail) dParts.push(first.detail);
+    for (var i = 1; i < items.length && i < 3; i++) dParts.push('· ' + items[i].title);
+    return gotoBtn('work', '🏢', '업무 · 조치 필요 (' + items.length + '건)', vHtml, esc(dParts.join(' ')), 'blue');
+  }
+  /* 날씨 체크포인트: 비/눈 예보·특보가 있을 때만 */
+  function sumWeatherCheckpoint(ctx) {
+    var w = ctx.d.weather;
+    if (!w) return '';
+    var al = weatherAlerts(w);
+    var extra = [w.alert, w.warning, w.warnings, w.summary, w.rainNote].filter(Boolean).join(' ');
+    var alertHit = /호우|폭설|대설|특보/.test(extra);
+    if (!al.bad.length && !alertHit) return '';
+    var vTxt = al.bad.length
+      ? al.bad.map(function (f) { return f.label + ' ' + f.cond + ' · ' + (/눈/.test(String(f.cond || '')) ? '눈 ' : '비 ') + f.rain + '%'; }).join(' / ')
+      : (extra.match(/.{0,10}(호우|폭설|대설|특보).{0,14}/) || ['특보'])[0];
+    var dTxt = [w.rainNote, w.summary].filter(Boolean).join(' · ');
+    return gotoBtn('weather', '☔', '날씨 · 비/눈 주의', '<span>' + esc(vTxt) + '</span>', esc(dTxt), 'blue');
+  }
+  /* 자동차 체크포인트: 충전 필요·주유 필요·엔진오일 교체 필요만 */
+  function computeOil(d) {
+    var odo = null;
+    if (d && d.ev) {
+      odo = numOrNull(d.ev.sorento && d.ev.sorento.odo);
+      if (odo === null && d.ev.odo) odo = numOrNull(d.ev.odo.sorento);
+      if (odo === null && d.ev.sorento) odo = numOrNull(d.ev.sorento.odometer);
+    }
+    if (odo === null && d && d.engineOil) odo = numOrNull(d.engineOil.sorentoKm || d.engineOil.odo);
+    var isBase = false;
+    if (odo === null) { odo = 84754; isBase = true; }
+    var next = Math.ceil((odo + 1) / 10000) * 10000;
+    var mentions = [];
+    ((d && d.checklist) || []).forEach(function (c) { if (/엔진오일|오일 교체/.test(String(c.text || ''))) mentions.push(c.text); });
+    ((d && d.schedule) || []).forEach(function (s) { if (/엔진오일|오일 교체/.test(String((s.title || '') + ' ' + (s.detail || '')))) mentions.push(s.title + (s.detail ? ' — ' + s.detail : '')); });
+    ((d && d.notifications) || []).forEach(function (n) { if (/엔진오일|오일 교체/.test(String((n.title || '') + ' ' + (n.detail || '')))) mentions.push(n.title + (n.detail ? ' — ' + n.detail : '')); });
+    return { odo: odo, next: next, remain: next - odo, isBase: isBase, mentions: mentions };
+  }
+  function sumCarCheckpoint(ctx) {
+    var ev = ctx.ev || {};
+    var c = ev.casper || null, s = ev.sorento || null;
+    var vd = casperVerdict(ctx.ev, ctx.d);
+    var b = numOrNull(c && c.battery);
+    var kmS = numOrNull(s && s.rangeKm);
+    var casperNeed = !!(vd && (vd.tone === 'need' || vd.tone === 'warn') && b !== null);
+    var sorentoNeed = kmS !== null && kmS < 200;
+    var oil = computeOil(ctx.d);
+    var oilDue = oil.remain <= 1000 || oil.mentions.length > 0;
+    if (!casperNeed && !sorentoNeed && !oilDue) return '';
+    var parts = [];
+    if (casperNeed) parts.push('🔋 캐스퍼 ' + Math.round(b) + '% → ' + (vd.tone === 'need' ? '오늘 회사 충전 필요 (80%까지)' : '충전 필요'));
+    if (sorentoNeed) parts.push('⛽ 쏘렌토 ' + fmtKm(kmS) + 'km → 온통대전 7만 원 충전');
+    if (oilDue) parts.push('🛢️ 쏘렌토 엔진오일 교체 필요' + (oil.remain <= 1000 ? ' (' + fmtKm(oil.next) + 'km · 약 ' + fmtKm(Math.max(0, oil.remain)) + 'km 남음)' : ''));
+    var dParts = [];
+    if (vd && casperNeed) dParts.push(vd.detail);
+    if (sorentoNeed) dParts.push('200km 미만 기준');
+    if (oilDue && oil.mentions.length) dParts.push(oil.mentions[0]);
+    return gotoBtn('car', '🚗', '자동차 · 충전/주유 필요', parts.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(''), esc(dParts.join(' · ')), 'orange');
+  }
+  /* 연금/주식 체크포인트: 일 수익률 ±3% 이상 급등·급락일 때만 */
+  function pensionDayPct(src) {
+    if (!src) return null;
+    if (src.dayPct !== undefined && src.dayPct !== null && src.dayPct !== '' && isFinite(Number(src.dayPct))) return Number(src.dayPct);
+    var dc = Number(src.dayChange) || 0;
+    var total = Number(src.total) || 0;
+    var prev = total - dc;
+    if (prev > 0) return (dc / prev) * 100;
+    return 0;
+  }
+  function sumPensionCheckpoint(ctx) {
+    var d = ctx.d, p = d.pension || null, live = ctx.livePension || null;
+    var hasLive = !!(live && typeof live.total === 'number' && isFinite(live.total));
+    var src = hasLive ? live : p;
+    if (!src || src.total === undefined || src.total === null) return '';
+    var pct = pensionDayPct(src);
+    if (pct === null || Math.abs(pct) < 3) return '';
+    var up = pct > 0;
+    var dc = Number(src.dayChange) || 0;
+    var badge = (up ? '급등 +' : '급락 ') + pct.toFixed(2) + '%';
+    var vHtml = '<span class="num">' + won(src.total) + '원</span><span class="chip ' + (up ? 'c-red' : 'c-blue') + ' num">' + esc(badge) + '</span>';
+    var dTxt = (hasLive ? '⚡ 실시간 ' + (live.asOf || '') + ' 기준 · ' : '') + '전일 대비 ' + (dc > 0 ? '+' : '') + won(dc) + '원';
+    return gotoBtn('pension', '📈', '연금/주식 · ' + (up ? '급등' : '급락'), vHtml, esc(dTxt), up ? 'red' : 'blue');
+  }
+  /* 가계부 체크포인트: 예산 사용률 90% 이상만 (90% 주의 · 110% 경고 · 150% 비상) */
+  function budgetBadgeInfo(pct) {
+    if (pct >= 150) return { label: '비상', cls: 'c-red', tone: 'red' };
+    if (pct >= 110) return { label: '경고', cls: 'c-red', tone: 'red' };
+    if (pct >= 90) return { label: '주의', cls: 'c-orange', tone: 'orange' };
+    return null;
+  }
+  function sumLedgerCheckpoint(ctx) {
+    var b = ctx.d.budget;
+    if (!b) return '';
+    var pct = Number(b.pct) || 0;
+    var bi = budgetBadgeInfo(pct);
+    if (!bi) return '';
+    var vHtml = '<span class="num">' + pct.toFixed(1) + '%</span><span class="chip ' + bi.cls + '">' + bi.label + '</span>'
+      + '<span class="sub num" style="font-size:12px">' + won(b.spent) + '원 / ' + won(b.budget) + '원</span>';
+    var over = b.over || [];
+    var dTxt = over.length ? ('초과: ' + over.map(function (x) { return x.name + ' ' + Number(x.pct).toFixed(1) + '%'; }).join(' · ')) : (b.note || '');
+    if (b.note && over.length) dTxt += ' · ' + b.note;
+    return gotoBtn('ledger', '💳', '가계부 · 예산 사용률 ' + (b.month || ''), vHtml, esc(dTxt), bi.tone);
+  }
+  function renderOverview(ctx) {
+    var cards = '';
+    cards += sumWorkCheckpoint(ctx);
+    cards += sumWeatherCheckpoint(ctx);
+    cards += sumCarCheckpoint(ctx);
+    cards += sumPensionCheckpoint(ctx);
+    cards += sumLedgerCheckpoint(ctx);
+    if (!cards) return '<div class="card state"><div class="big">✅</div>오늘 체크할 중요 항목이 없어요</div>';
+    return cards;
+  }
+
+  /* ---------- 공통 카드 ---------- */
+  function renderScheduleCard(list, title, sub, emptyText) {
+    list = (list || []).slice();
+    var rank = { high: 0, info: 1, low: 2 };
+    list.sort(function (a, b) { return (rank[a.level] === undefined ? 1 : rank[a.level]) - (rank[b.level] === undefined ? 1 : rank[b.level]); });
+    var h = '<section class="card"><div class="card-h"><h2>' + title + '</h2><span class="card-sub">' + (sub !== undefined ? esc(sub) : list.length + '건') + '</span></div>';
+    if (!list.length) h += emptyMsg(emptyText);
+    list.forEach(function (s) {
+      h += '<div class="srow lvl-' + esc(s.level || 'low') + '">'
+        + '<div class="swhen num">' + esc(s.when || '') + '</div>'
+        + '<div class="sbody grow"><div class="stitle">' + esc(s.title || '') + '</div>'
+        + (s.detail ? '<div class="sdetail">' + esc(s.detail) + '</div>' : '')
+        + (s.tag ? '<span class="chip ' + (s.level === 'high' ? 'c-red' : s.level === 'info' ? 'c-orange' : 'c-gray') + '">' + esc(s.tag) + '</span>' : '')
+        + '</div></div>';
+    });
+    h += '</section>';
+    return h;
+  }
+  function renderNotificationsCard(list, title, emptyText) {
+    list = list || [];
+    var h = '<section class="card"><div class="card-h"><h2>' + title + '</h2><span class="card-sub">' + list.length + '건</span></div>';
+    if (!list.length) h += emptyMsg(emptyText);
+    list.forEach(function (n) {
+      h += '<div class="nrow">'
+        + '<span class="chip ntag ' + tagClass(n.tag) + '">' + esc(n.tag || '알림') + '</span>'
+        + '<div class="grow"><div class="ntitle">' + esc(n.title || '') + '</div>'
+        + (n.detail ? '<div class="ndetail">' + esc(n.detail) + '</div>' : '') + '</div></div>';
+    });
+    h += '</section>';
+    return h;
+  }
+  function tabEmpty(ico) { return '<div class="card state"><div class="big">' + ico + '</div>오늘은 해당 항목이 없어요</div>'; }
+
+  /* ---------- 탭 2. 업무 ---------- */
+  function renderWorkTab(ctx) {
+    var d = ctx.d, cls = ctx.cls;
+    if (!d.work && !cls.workSched.length && !cls.workNotif.length && !ctx.checks.work.length) return tabEmpty('🏢');
+    var h = '';
+    h += renderHeadline(d, ctx.date);
+    if (d.work) h += renderWork(d.work);
+    if (ctx.checks.work.length) h += renderHero(d, ctx.date, ctx.checks.work, '업무 체크리스트');
+    h += renderScheduleCard(cls.workSched, '🗓️ 업무 일정', undefined, '오늘은 해당 항목이 없어요');
+    h += renderNotificationsCard(cls.workNotif, '🔔 업무·노조 알림', '오늘은 해당 항목이 없어요');
+    return h;
+  }
+
+  /* ---------- 탭 3. 날씨 ---------- */
+  function renderWeatherTab(ctx) {
+    var w = ctx.d.weather;
+    if (!w || (!w.now && !(w.forecast && w.forecast.length) && w.low === undefined)) return tabEmpty('☀️');
+    return renderWeather(w);
+  }
+
+  /* ---------- 탭 4. 자동차 ---------- */
+  function casperVerdict(ev, d) {
+    var c = ev && ev.casper;
+    var b = numOrNull(c && c.battery);
+    if (b === null) return null;
+    var working = !!(d && d.work && d.work.today && d.work.today.working);
+    var fc = (d && d.weather && d.weather.forecast) || [];
+    var tm = fc[1] || null;
+    var rainTm = tm && ((Number(tm.rain) || 0) >= 30 || /비|눈/.test(String(tm.cond || '')));
+    if (working) {
+      if (b <= 50) return { tone: 'need', title: '오늘 회사에서 충전 필요 (80%까지)', detail: '실시간 ' + Math.round(b) + '% · 출근일 기준 50% 이하라 내일 출근 시 30% 미만 우려' };
+      if (rainTm && b < 75) return { tone: 'need', title: '내일 비 예보 → 오늘 미리 충전 권장', detail: '실시간 ' + Math.round(b) + '% · 내일 ' + (tm.cond || '') + ' ' + tm.rain + '%' };
+      return { tone: 'ok', title: '오늘 회사 충전 패스 가능', detail: '실시간 ' + Math.round(b) + '% · 30~80% 유지 범위' };
+    }
+    if (b < 30) return { tone: 'warn', title: '배터리 ' + Math.round(b) + '% · 충전 필요', detail: '다음 출근 전 30% 이상 확보 권장' };
+    return { tone: 'ok', title: '오늘은 출근일 아님', detail: '실시간 ' + Math.round(b) + '% · 다음 출근 전 30~80% 유지' };
+  }
+  function renderCarLiveCard(ev, d, fromCache) {
+    var c = ev && ev.casper, s = ev && ev.sorento;
+    var tip = (d && d.weather && d.weather.evTip) ? d.weather.evTip : '';
+    var h = '<section class="card">';
+    h += '<div class="card-h"><h2>🚗 내 차 실시간 상태</h2><span class="card-sub">' + (fromCache ? '저장본' : '홈 위젯') + '</span></div>';
+    if (!c && !s) {
+      h += emptyMsg('오늘은 실시간 차량 상태가 없어요');
+    } else {
+      if (c) {
+        var b = numOrNull(c.battery), km = numOrNull(c.rangeKm);
+        var low = b !== null && b <= 30;
+        var metaC = evMeta(c);
+        h += '<div class="ev-row' + (low ? ' low' : '') + '">'
+          + '<div class="ev-top"><span class="ev-name">' + esc(c.name || '캐스퍼 Electric') + '</span>'
+          + (low ? '<span class="chip c-orange">배터리 부족</span>' : '') + '</div>'
+          + '<div class="ev-main">'
+          + (b !== null ? '<span class="ev-batt">🔋 ' + Math.round(b) + '%</span>' : '')
+          + (b !== null && km !== null ? '<span class="ev-sep">·</span>' : '')
+          + (km !== null ? '<span class="ev-range">주행가능 <b class="num">' + esc(c.rangeKm) + 'km</b></span>' : '')
+          + '</div>'
+          + (b !== null ? '<div class="bar ev-bar"><i style="width:' + Math.max(0, Math.min(100, b)) + '%"></i></div>' : '')
+          + (metaC ? '<div class="ev-meta num">' + esc(metaC) + '</div>' : '');
+        var v = casperVerdict(ev, d);
+        if (v) h += '<div class="verdict ' + v.tone + '"><b>⚡ ' + esc(v.title) + '</b><span>' + esc(v.detail) + '</span></div>';
+        h += '</div>';
+      }
+      if (s) {
+        var kmS = numOrNull(s.rangeKm);
+        var metaS = evMeta(s);
+        h += '<div class="ev-row">'
+          + '<div class="ev-top"><span class="ev-name">' + esc(s.name || '쏘렌토') + '</span>'
+          + (kmS !== null && kmS < 200 ? '<span class="chip c-red">200km 미만</span>' : '') + '</div>'
+          + '<div class="ev-main"><span class="ev-range">⛽ 주행가능 <b class="num">' + (kmS !== null ? esc(s.rangeKm) + 'km' : '-') + '</b></span></div>'
+          + (metaS ? '<div class="ev-meta num">' + esc(metaS) + '</div>' : '');
+        if (kmS !== null) {
+          if (kmS < 200) {
+            h += '<div class="verdict alert"><b>⛽ 쏘렌토 ' + esc(s.rangeKm) + 'km → 온통대전 7만 원 충전 권장</b><span>200km 미만 기준 · 온통대전 충전 후 주유소에서 사용</span></div>';
+          } else {
+            h += '<div class="verdict ok"><b>⛽ 주유 여유 있음</b><span>' + esc(s.rangeKm) + 'km · 200km 이상</span></div>';
+          }
+        }
+        h += '</div>';
+      }
+      h += '<div class="car-note">· 쏘렌토는 200km 미만이면 온통대전 7만 원 충전을 안내해요 (150km 이하 시 아내분께 자동 주유 알림).<br>· 캐스퍼는 회사에서만 충전 · 배터리 30~80% 유지 기준.</div>';
+    }
+    if (tip) h += '<div class="tip">⚡ 아침 브리핑 판단 · ' + esc(tip) + '</div>';
+    h += '</section>';
+    return h;
+  }
+  function renderEngineOilCard(d) {
+    var oil = computeOil(d);
+    var odoS = oil.odo, next = oil.next, remain = oil.remain, isBase = oil.isBase;
+    var pct = ((odoS % 10000) / 10000) * 100;
+    if (!isFinite(pct)) pct = 0;
+    var h = '<section class="card">';
+    h += '<div class="card-h"><h2>🛢️ 엔진오일 교체 시기</h2><span class="card-sub">쏘렌토 1만 km마다</span></div>';
+    h += '<div class="oil-block">'
+      + '<div class="oil-h"><b>쏘렌토</b><span class="chip ' + (remain <= 1000 ? 'c-red' : 'c-orange') + ' num">' + fmtKm(next) + 'km까지 ' + fmtKm(remain) + 'km</span></div>'
+      + '<div class="oil-num num">' + (isBase ? '2026-12-19 기준 누적 ' : '누적 ') + fmtKm(odoS) + 'km · 다음 교체 ' + fmtKm(next) + 'km (그다음 ' + fmtKm(next + 10000) + 'km)</div>'
+      + '<div class="bar oil-bar"><i style="width:' + Math.max(0, Math.min(100, pct)).toFixed(1) + '%"></i></div>'
+      + '</div>';
+    h += '<div class="oil-block"><div class="oil-h"><b>캐스퍼</b><span class="chip c-green">전기차 · 엔진오일 없음</span></div><div class="oil-num num">2026-12-19 기준 누적 13,495km</div></div>';
+    if (oil.mentions.length) h += '<div class="tip">🔔 ' + esc(oil.mentions[0]) + '</div>';
+    h += '<div class="car-note">· 월 주행거리(캐롯 알림)가 쌓이면 도달 예상 시점을 계산해 아침 브리핑에서 미리 알려줘요.</div>';
+    h += '</section>';
+    return h;
+  }
+  function renderCarTab(ctx) {
+    var h = '';
+    h += renderCarLiveCard(ctx.ev, ctx.d, ctx.fromCache);
+    if (ctx.checks.car.length) h += renderHero(ctx.d, ctx.date, ctx.checks.car, '자동차 체크리스트');
+    h += renderEngineOilCard(ctx.d);
+    return h;
+  }
+
+  /* ---------- 탭 5. 연금/주식 ---------- */
+  function renderPensionTab(ctx) {
+    var d = ctx.d, p = d.pension || null, live = ctx.livePension || null, m = d.market || null;
+    if (!p && !live && !m) return tabEmpty('📈');
+    var h = '';
+    if (p || live) h += renderPension(p, live, ctx.fromCache);
+    else h += '<section class="card"><div class="card-h"><h2>📈 연금·주식 기준 현황</h2></div>' + emptyMsg() + '</section>';
+    if (m) h += renderMarket(m);
+    else h += '<section class="card"><div class="card-h"><h2>📰 증시 &amp; 보유 종목 기사</h2></div>' + emptyMsg() + '</section>';
+    return h;
+  }
+
+  /* ---------- 탭 6. 가계부 ---------- */
+  function renderLedgerTab(ctx) {
+    var d = ctx.d, cls = ctx.cls;
+    if (!d.budget && !cls.ledgerSched.length && !cls.ledgerNotif.length && !ctx.checks.ledger.length) return tabEmpty('💳');
+    var h = '';
+    if (d.budget) h += renderBudget(d.budget);
+    if (ctx.checks.ledger.length) h += renderHero(d, ctx.date, ctx.checks.ledger, '가계부 체크리스트');
+    h += renderScheduleCard(cls.ledgerSched, '🗓️ 결제·청구·마감 일정', undefined, '오늘은 해당 항목이 없어요');
+    h += renderNotificationsCard(cls.ledgerNotif, '🔔 금융 알림 요약', '오늘은 해당 항목이 없어요');
+    return h;
+  }
+
+  /* ---------- 탭 7. 기타 ---------- */
+  function renderEtcTab(ctx) {
+    var d = ctx.d, cls = ctx.cls;
+    var parcels = d.parcels || null;
+    var hasParcel = !!(parcels && ((parcels.active && parcels.active.length) || (parcels.recent && parcels.recent.length)));
+    if (!hasParcel && !cls.etcNotif.length && !cls.etcSched.length && !ctx.checks.etc.length) return tabEmpty('📦');
+    var h = '';
+    if (parcels) h += renderParcels(parcels);
+    if (ctx.checks.etc.length) h += renderHero(d, ctx.date, ctx.checks.etc, '기타 체크리스트');
+    h += renderNotificationsCard(cls.etcNotif, '🔔 일반·기타 알림', '오늘은 해당 항목이 없어요');
+    h += renderScheduleCard(cls.etcSched, '🗒️ 기타 일정·메모', undefined, '오늘은 해당 항목이 없어요');
+    return h;
+  }
+
   /* ================= 이벤트 ================= */
   $btnPrev.addEventListener('click', function () {
     if (state.idx > 0) { state.idx--; state.selected = state.dates[state.idx]; updateBar(); render(); window.scrollTo(0, 0); }
@@ -818,6 +1365,13 @@
     updateBar(); render(); window.scrollTo(0, 0);
   });
   $btnRefresh.addEventListener('click', function () { load(true); });
+  if ($tabBar) {
+    $tabBar.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.tab') : null;
+      if (!btn) return;
+      switchTab(btn.getAttribute('data-tab'));
+    });
+  }
 
   /* 실시간 시세 자동 갱신: 화면이 보일 때 5분마다 조용히 다시 불러옴 */
   setInterval(function () { if (!document.hidden) load(false, true); }, 5 * 60 * 1000);
@@ -844,7 +1398,7 @@
     var cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
     if (cached && cached.items && cached.items.length) {
       state.selected = cached.items[cached.items.length - 1].date;
-      applyResponse({ now: cached.now || '', items: cached.items, liveEv: cached.liveEv || null }, true);
+      applyResponse({ now: cached.now || '', items: cached.items, liveEv: cached.liveEv || null, livePension: cached.livePension || null }, true);
     }
   } catch (e) {}
   load(false);
