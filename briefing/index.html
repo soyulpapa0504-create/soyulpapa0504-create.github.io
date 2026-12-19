@@ -165,6 +165,13 @@
   @media (prefers-reduced-motion: reduce) { .ev-row.charging .ev-bar > i { animation: none; } }
   .sum-card.tone-green { background: linear-gradient(140deg, #ecfdf5 0%, #ffffff 75%); border-color: #b7e6d2; }
   .verdict.charge { background: linear-gradient(135deg, #e3f9ef 0%, #e6f1ff 100%); color: #0a6b4d; }
+  /* ---------- v8 · 캐스퍼 충전완료 표시 (정적 완료 색, 흐름 애니메이션 없음) ---------- */
+  .chip.c-done { background: linear-gradient(135deg, #e0f2fe 0%, #e4f7f5 100%); color: #0b5f8a; border: 1px solid #9fd4ee; box-shadow: 0 1px 2px rgba(14,165,233,0.14); }
+  .ev-row.done .ev-batt { color: #0b6b8a; }
+  .ev-row.done .ev-bar { background: #e1f1f8; }
+  .ev-row.done .ev-bar > i { background: linear-gradient(90deg, #0ea5e9 0%, #14b8a6 100%); }
+  .ev-done-line { margin-top: 6px; font-size: 12px; font-weight: 800; color: #0b5f8a; letter-spacing: -0.01em; }
+  .verdict.done { background: linear-gradient(135deg, #e0f2fe 0%, #e4f7f5 100%); color: #0b5f8a; }
 
   /* ---------- 3. 근무 ---------- */
   .work-now { display: flex; align-items: center; gap: 9px; background: #f7f8fa; border-radius: 14px; padding: 12px; }
@@ -335,7 +342,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v7 · 2026-12-19</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v8 · 2026-12-19</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -541,7 +548,7 @@
     $btnToday.disabled = isToday && state.idx === state.dates.length - 1;
     $syncInfo.textContent = state.fromCache ? ('저장본 ' + (state.cacheAt || '')) : (state.cacheAt ? state.cacheAt + ' 동기화' : '');
     var latest = state.dates[state.dates.length - 1] || '2026-12-19';
-    $verBadge.textContent = 'v7 · ' + latest;
+    $verBadge.textContent = 'v8 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -622,7 +629,7 @@
     for (var gi = 0; gi < gotos.length; gi++) {
       gotos[gi].addEventListener('click', function () { selectTab(this.getAttribute('data-goto')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v7 · 2026-12-19';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v8 · 2026-12-19';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -697,14 +704,24 @@
     if (hm) parts.push(hm + ' 수신');
     return parts.join(' · ');
   }
-  /* ---------- v7 · 캐스퍼 충전중 표시 ---------- */
+  /* ---------- v7 · 캐스퍼 충전중 표시 / v8 · 충전완료 표시 ---------- */
   function evIsCharging(c) {
     return !!(c && c.charging === true);
+  }
+  function evIsChargeDone(c) {
+    return !!(c && (c.chargeState === '충전완료' || c.chargeDone === true));
   }
   function evChargeRange(c) {
     var b = numOrNull(c && c.battery), p = numOrNull(c && c.prevBattery);
     if (b === null) return '';
     if (p === null) return Math.round(b) + '%';
+    return Math.round(p) + '% → ' + Math.round(b) + '%';
+  }
+  /* 충전완료용: 직전 배터리가 현재보다 작을 때만 'A% → B%', 아니면 'B%'만 */
+  function evDoneRange(c) {
+    var b = numOrNull(c && c.battery), p = numOrNull(c && c.prevBattery);
+    if (b === null) return '';
+    if (p === null || p >= b) return Math.round(b) + '%';
     return Math.round(p) + '% → ' + Math.round(b) + '%';
   }
   function evChargeDelta(c) {
@@ -719,7 +736,14 @@
     if (!r) return '';
     return '⚡ ' + r + (d !== null ? ' (+' + Math.round(d) + '%p)' : '');
   }
+  function evDoneLine(c) {
+    var r = evDoneRange(c);
+    var d = evChargeDelta(c);
+    if (!r) return '';
+    return '✅ ' + r + (d !== null ? ' (+' + Math.round(d) + '%p)' : '');
+  }
   function evChargeChip(c) {
+    if (evIsChargeDone(c)) return '<span class="chip c-done">✅ 충전완료</span>';
     return evIsCharging(c) ? '<span class="chip c-charge">⚡ 충전중</span>' : '';
   }
   function renderEvBlock(ev, fromCache) {
@@ -732,9 +756,10 @@
       var b = hasB ? Number(c.battery) : null;
       var low = hasB && b <= 30;
       var charging = evIsCharging(c);
+      var chargeDone = evIsChargeDone(c);
       var hasKm = c.rangeKm !== null && c.rangeKm !== undefined && c.rangeKm !== '';
       var metaC = evMeta(c);
-      h += '<div class="ev-row' + (low ? ' low' : '') + (charging ? ' charging' : '') + '">'
+      h += '<div class="ev-row' + (low ? ' low' : '') + (charging ? ' charging' : '') + (chargeDone ? ' done' : '') + '">'
         + '<div class="ev-top"><span class="ev-name">' + esc(c.name || '캐스퍼 Electric') + '</span>'
         + evChargeChip(c)
         + (low ? '<span class="chip c-orange">배터리 부족</span>' : '') + '</div>'
@@ -745,6 +770,7 @@
         + '</div>'
         + (hasB ? '<div class="bar ev-bar"><i style="width:' + Math.max(0, Math.min(100, b)) + '%"></i></div>' : '')
         + (charging ? '<div class="ev-chg-line num">' + esc(evChargeLine(c)) + '</div>' : '')
+        + (chargeDone ? '<div class="ev-done-line num">' + esc(evDoneLine(c)) + '</div>' : '')
         + (metaC ? '<div class="ev-meta num">' + esc(metaC) + '</div>' : '')
         + '</div>';
     }
@@ -1207,12 +1233,18 @@
     var b = numOrNull(c && c.battery);
     var kmS = numOrNull(s && s.rangeKm);
     var charging = evIsCharging(c);
-    var casperNeed = !charging && !!(vd && (vd.tone === 'need' || vd.tone === 'warn') && b !== null);
+    var chargeDone = evIsChargeDone(c);
+    var chargeActive = charging || chargeDone;
+    var casperNeed = !chargeActive && !!(vd && (vd.tone === 'need' || vd.tone === 'warn') && b !== null);
     var sorentoNeed = kmS !== null && kmS < 200;
     var oil = computeOil(ctx.d);
     var oilDue = oil.remain <= 1000 || oil.mentions.length > 0;
-    if (!charging && !casperNeed && !sorentoNeed && !oilDue) return '';
+    if (!chargeActive && !casperNeed && !sorentoNeed && !oilDue) return '';
     var parts = [];
+    if (chargeDone) {
+      var dr = evDoneRange(c), dd = evChargeDelta(c);
+      parts.push('✅ 캐스퍼 충전완료' + (dr ? ' · ' + dr + (dd !== null ? ' (+' + Math.round(dd) + '%p)' : '') : ''));
+    }
     if (charging) {
       var cr = evChargeRange(c), cd = evChargeDelta(c);
       parts.push('⚡ 캐스퍼 충전중' + (cr ? ' · ' + cr + (cd !== null ? ' (+' + Math.round(cd) + '%p)' : '') : ''));
@@ -1222,10 +1254,11 @@
     if (oilDue) parts.push('🛢️ 쏘렌토 엔진오일 교체 필요' + (oil.remain <= 1000 ? ' (' + fmtKm(oil.next) + 'km · 약 ' + fmtKm(Math.max(0, oil.remain)) + 'km 남음)' : ''));
     var dParts = [];
     if (charging) dParts.push(evChargeLine(c).replace(/^⚡ /, '') ? '위젯 배터리 증가 감지 · ' + evChargeLine(c).replace(/^⚡ /, '') : '배터리가 직전 저장값보다 늘어 충전 중');
+    if (chargeDone) dParts.push(evDoneLine(c).replace(/^✅ /, '') ? '충전 완료 감지 · ' + evDoneLine(c).replace(/^✅ /, '') : '배터리 100% 도달 또는 증가 멈춤 · 충전 완료');
     if (vd && casperNeed) dParts.push(vd.detail);
     if (sorentoNeed) dParts.push('200km 미만 기준');
     if (oilDue && oil.mentions.length) dParts.push(oil.mentions[0]);
-    return gotoBtn('car', '🚗', charging ? '자동차 · 충전중' : '자동차 · 충전/주유 필요', parts.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(''), esc(dParts.join(' · ')), charging ? 'green' : 'orange');
+    return gotoBtn('car', '🚗', chargeDone ? '자동차 · 충전완료' : charging ? '자동차 · 충전중' : '자동차 · 충전/주유 필요', parts.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(''), esc(dParts.join(' · ')), chargeActive ? 'green' : 'orange');
   }
   /* 연금/주식 체크포인트: 일 수익률 ±3% 이상 급등·급락일 때만 (v5: 보정된 dayPct 사용) */
   function sumPensionCheckpoint(ctx) {
@@ -1375,8 +1408,9 @@
         var b = numOrNull(c.battery), km = numOrNull(c.rangeKm);
         var low = b !== null && b <= 30;
         var charging = evIsCharging(c);
+        var chargeDone = evIsChargeDone(c);
         var metaC = evMeta(c);
-        h += '<div class="ev-row' + (low ? ' low' : '') + (charging ? ' charging' : '') + '">'
+        h += '<div class="ev-row' + (low ? ' low' : '') + (charging ? ' charging' : '') + (chargeDone ? ' done' : '') + '">'
           + '<div class="ev-top"><span class="ev-name">' + esc(c.name || '캐스퍼 Electric') + '</span>'
           + evChargeChip(c)
           + (low ? '<span class="chip c-orange">배터리 부족</span>' : '') + '</div>'
@@ -1387,9 +1421,15 @@
           + '</div>'
           + (b !== null ? '<div class="bar ev-bar"><i style="width:' + Math.max(0, Math.min(100, b)) + '%"></i></div>' : '')
           + (charging ? '<div class="ev-chg-line num">' + esc(evChargeLine(c)) + '</div>' : '')
+          + (chargeDone ? '<div class="ev-done-line num">' + esc(evDoneLine(c)) + '</div>' : '')
           + (metaC ? '<div class="ev-meta num">' + esc(metaC) + '</div>' : '');
         var v = casperVerdict(ev, d);
-        if (charging) {
+        if (chargeDone) {
+          var dnD = evChargeDelta(c);
+          var dnSub = '충전이 완료됐어요';
+          if (evDoneRange(c)) dnSub = evDoneRange(c) + (dnD !== null ? ' (+' + Math.round(dnD) + '%p)' : '') + ' · 충전이 완료됐어요';
+          h += '<div class="verdict done"><b>✅ 충전완료' + (b !== null ? ' · ' + Math.round(b) + '%' : '') + '</b><span>' + esc(dnSub) + '</span></div>';
+        } else if (charging) {
           var chgD = evChargeDelta(c);
           var chgSub = '배터리가 직전 저장값보다 늘어 충전 중이에요';
           if (evChargeRange(c)) chgSub = evChargeRange(c) + (chgD !== null ? ' (+' + Math.round(chgD) + '%p)' : '') + ' · 충전이 진행 중이에요';
