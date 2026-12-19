@@ -272,7 +272,7 @@
   <div class="tb-inner">
     <div class="tb-row1">
       <div class="brand">💳 지역화폐 잔액</div>
-      <span class="ver" id="verBadge">v6 · 2026-12-19</span>
+      <span class="ver" id="verBadge">v7 · 2026-12-19</span>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -395,7 +395,7 @@
   /* 금액 수정 팝업 안내 문구 기본값 — API가 notes를 내려주면 그 문구를 우선 쓴다 */
   var DEFAULT_NOTES = {
     '온통대전': '특별 캐시백 적용 · 11월 16일~12월 31일 한시적 캐시백 13% 적용 (월 한도 70만 원, 예산 소진 시 조기 종료 · 평시 0%)',
-    '온누리': '선차감 7% 적용 · 결제 후 캐시백 없음 (평시 0%, 12월 14일 10% 특판 조기 종료)',
+    '온누리': '7% 선할인 적용 · 결제 후 캐시백 없음 (평시 0%, 12월 14일 10% 특판 조기 종료)',
     '안창 계룡': '특별 캐시백 적용 · 12월 14일~12월 31일 한시적 캐시백 13% 적용 (월 한도 40만 원, 예산 소진 시 조기 종료 · 평시 10%)',
     '권영 계룡': '특별 캐시백 적용 · 12월 14일~12월 31일 한시적 캐시백 13% 적용 (월 한도 40만 원, 예산 소진 시 조기 종료 · 평시 10%)'
   };
@@ -459,8 +459,8 @@
     var v = Math.round((Number(r) || 0) * 100) / 100;
     return String(v);
   }
-  /* 요율 표시 전용 — 온누리는 후캐시백 0%(내부 계산은 그대로 0)지만 선차감 7%로 보여 준다 */
-  var RATE_TEXT = { '온누리': '선차감 7%' };
+  /* 요율 표시 전용 — 온누리는 후캐시백 0%(내부 계산은 그대로 0)지만 7% 선할인으로 보여 준다 */
+  var RATE_TEXT = { '온누리': '7% 선할인' };
   function rateLabel(acc) {
     if (RATE_TEXT[acc]) return RATE_TEXT[acc];
     return fmtRate(rateOf(acc)) + '%';
@@ -534,18 +534,22 @@
     }
     return out;
   }
+  function fixDiscountWording(s) {
+    /* 표기는 '7% 선할인'으로 통일 */
+    return String(s).replace(/선차감\s*7%/g, '7% 선할인').replace(/선차감/g, '선할인');
+  }
   function normNotes(n) {
     var out = {};
     if (!n) return out;
     if (Array.isArray(n)) {
       n.forEach(function (x) {
-        if (x && x.account && typeof x.note === 'string' && x.note.trim()) out[String(x.account)] = x.note.trim();
+        if (x && x.account && typeof x.note === 'string' && x.note.trim()) out[String(x.account)] = fixDiscountWording(x.note.trim());
       });
       return out;
     }
     if (typeof n === 'object') {
       ACCOUNTS.forEach(function (a) {
-        if (typeof n[a] === 'string' && n[a].trim()) out[a] = n[a].trim();
+        if (typeof n[a] === 'string' && n[a].trim()) out[a] = fixDiscountWording(n[a].trim());
       });
     }
     return out;
