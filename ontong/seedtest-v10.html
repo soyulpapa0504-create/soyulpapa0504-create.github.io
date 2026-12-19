@@ -1304,6 +1304,25 @@
   loadCache();
   state.items = normItems([{"id": "s1", "account": "온통대전", "date": "2026-12-18", "type": "충전", "amount": 20000, "memo": "온통대전 충전", "updatedAt": "2026-12-19 10:00:01"}, {"id": "s2", "account": "온통대전", "date": "2026-12-19", "type": "충전조정", "amount": 27000, "memo": "충전금액 수정", "updatedAt": "2026-12-19 10:00:02"}, {"id": "s3", "account": "온통대전", "date": "2026-12-19", "type": "정책", "amount": 30000, "memo": "정책지원금 수정", "updatedAt": "2026-12-19 10:00:03"}, {"id": "s4", "account": "온통대전", "date": "2026-12-19", "type": "캐시백", "amount": 4276, "memo": "캐시백 수정", "updatedAt": "2026-12-19 10:00:04"}, {"id": "s5", "account": "온통대전", "date": "2026-12-19", "type": "한도", "amount": 20000, "memo": "12월 월 한도 보정", "updatedAt": "2026-12-19 10:00:05"}, {"id": "s6", "account": "온통대전", "date": "2026-11-02", "type": "사용", "amount": -12345, "memo": "사용처 A", "updatedAt": "2026-12-19 10:00:01"}, {"id": "s7", "account": "온통대전", "date": "2026-11-03", "type": "사용", "amount": -23450, "memo": "사용처 B", "updatedAt": "2026-12-19 10:00:01"}, {"id": "s8", "account": "온통대전", "date": "2026-11-04", "type": "사용", "amount": -87655, "memo": "사용처 C", "updatedAt": "2026-12-19 10:00:01"}, {"id": "s9", "account": "온통대전", "date": "2026-11-05", "type": "캐시백", "amount": 13000, "memo": "캐시백 1", "updatedAt": "2026-12-19 10:00:01"}, {"id": "s10", "account": "온통대전", "date": "2026-11-06", "type": "캐시백", "amount": 159, "memo": "캐시백 2", "updatedAt": "2026-12-19 10:00:01"}, {"id": "s11", "account": "온통대전", "date": "2026-11-10", "type": "충전", "amount": 10000, "memo": "충전 1", "updatedAt": "2026-12-19 10:00:01"}, {"id": "s12", "account": "온통대전", "date": "2026-11-11", "type": "충전", "amount": 10000, "memo": "충전 2", "updatedAt": "2026-12-19 10:00:01"}, {"id": "s13", "account": "온통대전", "date": "2026-11-12", "type": "충전", "amount": 10000, "memo": "충전 3", "updatedAt": "2026-12-19 10:00:01"}, {"id": "s14", "account": "온통대전", "date": "2026-11-13", "type": "충전", "amount": 10000, "memo": "충전 4", "updatedAt": "2026-12-19 10:00:01"}, {"id": "s15", "account": "온통대전", "date": "2026-11-14", "type": "충전", "amount": 10000, "memo": "충전 5", "updatedAt": "2026-12-19 10:00:01"}, {"id": "s16", "account": "온통대전", "date": "2026-11-15", "type": "충전", "amount": 10000, "memo": "충전 6", "updatedAt": "2026-12-19 10:00:01"}, {"id": "s17", "account": "온통대전", "date": "2026-11-16", "type": "충전", "amount": 10000, "memo": "충전 7", "updatedAt": "2026-12-19 10:00:01"}, {"id": "s18", "account": "온통대전", "date": "2026-11-28", "type": "한도", "amount": 50000, "memo": "11월 월 한도 보정", "updatedAt": "2026-12-19 10:00:01"}, {"id": "s19", "account": "온누리", "date": "2026-12-10", "type": "사용", "amount": -34000, "memo": "온누리 사용", "updatedAt": "2026-12-19 10:00:06"}, {"id": "s20", "account": "온누리", "date": "2026-12-11", "type": "충전", "amount": 50000, "memo": "온누리 충전", "updatedAt": "2026-12-19 10:00:07"}, {"id": "s21", "account": "안창 계룡", "date": "2026-12-15", "type": "캐시백", "amount": 3400, "memo": "캐시백 수정", "updatedAt": "2026-12-19 10:00:08"}]);
   state.now = '2026-12-19 10:09:38'; state.loaded = true; saveCache();
+  /* 검증용: API 쓰기 없이 저장/삭제를 흉내 내는 가짜 jsonp (임시 테스트 페이지 전용) */
+  var __fakeSeq = 0;
+  jsonp = function (params) {
+    if (params && params.action === 'save') {
+      var it = JSON.parse(params.item);
+      if (!it.id) it.id = 'fake_' + (++__fakeSeq);
+      if (!it.updatedAt) it.updatedAt = '2026-12-19 10:30:00';
+      var normed = normItems([it])[0];
+      var idx = -1;
+      for (var i = 0; i < state.items.length; i++) if (state.items[i].id === normed.id) { idx = i; break; }
+      if (idx >= 0) state.items[idx] = normed; else state.items.push(normed);
+      return Promise.resolve({ ok: true, items: state.items, now: state.now, rates: state.rates });
+    }
+    if (params && params.action === 'delete') {
+      state.items = state.items.filter(function (x) { return x.id !== params.id; });
+      return Promise.resolve({ ok: true, items: state.items, now: state.now, rates: state.rates });
+    }
+    return Promise.reject(new Error('blocked_in_test'));
+  };
   render();
   /* loadAll(false); */
 
