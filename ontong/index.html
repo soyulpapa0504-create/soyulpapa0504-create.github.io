@@ -203,12 +203,19 @@
   .amt-diff { margin-top: 5px; font-size: 10.5px; font-weight: 600; color: var(--muted); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .amt-diff.changed { color: var(--blue); font-weight: 700; }
   .hist-sec { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin-top: 7px; border-top: 1px solid var(--line); }
-  .hist-nav { flex: none; display: flex; align-items: center; gap: 3px; padding: 5px 0 3px; }
+  .hist-nav { flex: none; display: flex; align-items: center; gap: 3px; padding: 5px 0 3px; min-width: 0; }
   .hn-btn { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #eef2f6; color: var(--sub); font-size: 17px; font-weight: 800; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
   .hn-btn:active { background: #dfe5eb; }
   .hn-btn:disabled { opacity: .25; }
-  .hn-month { min-width: 60px; text-align: center; font-size: 14px; font-weight: 800; letter-spacing: -0.01em; color: var(--text); }
-  .hn-count { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .hn-month { flex: none; min-width: 60px; text-align: center; font-size: 14px; font-weight: 800; letter-spacing: -0.01em; color: var(--text); }
+  /* 한 달 총 사용금액 / 발생 캐시백 요약 (월 이동 줄 오른쪽, 건수 바로 왼쪽) */
+  .hn-sum { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: baseline; justify-content: flex-end; gap: 3px; font-size: 12px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; overflow: hidden; }
+  .hn-sum .hs-use { flex: none; color: var(--text); }
+  .hn-sum .hs-sep { flex: none; color: var(--muted); font-weight: 700; }
+  .hn-sum .hs-cb { flex: none; color: var(--green); }
+  .hn-sum .hs-cb.zero { color: var(--sub); }
+  .hn-sum .hs-cb.neg { color: var(--red); }
+  .hn-count { flex: none; margin-left: 1px; font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
   .hist-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
   .amt-actions { padding: 7px 12px 9px; gap: 6px; }
   .amt-actions button { padding: 10px 0; border-radius: 12px; font-size: 14px; }
@@ -294,7 +301,7 @@
   <div class="tb-inner">
     <div class="tb-row1">
       <div class="brand">💳 지역화폐 잔액</div>
-      <span class="ver" id="verBadge">v9 · 2026-12-19</span>
+      <span class="ver" id="verBadge">v10 · 2026-12-19</span>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -378,6 +385,7 @@
           <span class="hn-month num" id="histMonth">2026.12</span>
           <button type="button" class="hn-btn" id="histNext" aria-label="다음 달">›</button>
           <span class="spacer"></span>
+          <span class="hn-sum num" id="histSum" aria-label="한 달 사용금액 · 발생 캐시백"></span>
           <span class="hn-count" id="histCount">0건</span>
         </div>
         <div class="hist-list" id="histList"></div>
@@ -904,12 +912,32 @@
     $histMonth.textContent = ym.slice(0, 4) + '.' + ym.slice(5, 7);
     var list = accountItems(amtAcc).filter(function (x) { return String(x.date || '').slice(0, 7) === ym; });
     $histCount.textContent = list.length + '건';
+    paintHistSum(list);
     $histNext.disabled = (ym >= ymOfToday());
     if (!list.length) {
       $histList.innerHTML = '<div class="empty">이번 달 내역이 없어요</div>';
       return;
     }
     $histList.innerHTML = list.map(histRowHtml).join('');
+  }
+  /* 그 달(목록 기준 · 한도 보정 행 제외) 총 사용금액 = '사용' 금액 절대값 합, 발생 캐시백 = '캐시백' 금액 합 */
+  function monthSummary(list) {
+    var use = 0, cb = 0;
+    (list || []).forEach(function (x) {
+      if (x.type === '사용') use += Math.abs(Number(x.amount) || 0);
+      else if (x.type === '캐시백') cb += Number(x.amount) || 0;
+    });
+    return { use: Math.round(use), cb: Math.round(cb) };
+  }
+  function paintHistSum(list) {
+    var el = document.getElementById('histSum');
+    if (!el) return;
+    var s = monthSummary(list);
+    var cls = s.cb > 0 ? '' : (s.cb < 0 ? ' neg' : ' zero');
+    el.innerHTML = '<span class="hs-use">' + esc(won(s.use)) + '</span>' +
+      '<span class="hs-sep">/</span>' +
+      '<span class="hs-cb' + cls + '">' + esc(signedWon(s.cb)) + '</span>';
+    el.setAttribute('aria-label', '한 달 사용금액 ' + won(s.use) + ', 한 달 발생 캐시백 ' + signedWon(s.cb));
   }
   function shiftAmtMonth(delta) {
     if (!amtMonth) return;
