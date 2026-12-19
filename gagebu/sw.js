@@ -9,7 +9,7 @@ var VERSION = 'v47-2026-12-19';
 var PREFIX = 'gagebu-';
 var CACHE = PREFIX + VERSION;
 var LEGACY = [];
-var SHELL = ['index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'sorento.png', 'casper.png'];
+var SHELL = ['index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'sorento.png', 'casper.png?v=47'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
