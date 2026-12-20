@@ -196,6 +196,19 @@
   .stitle { font-size: 13.8px; font-weight: 800; letter-spacing: -0.01em; }
   .sdetail { font-size: 12px; color: var(--sub); line-height: 1.45; margin-top: 2px; }
   .sbody .chip { margin-top: 4px; }
+  /* ---------- v12 · 업무 일정 금일/명일/기타 섹션 ---------- */
+  .sch-sec { margin-top: 11px; }
+  .sch-sec:first-of-type { margin-top: 2px; }
+  .sch-sec-h { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px; background: #f2f4f6; }
+  .sch-sec-t { font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; color: #333d4b; }
+  .sch-sec-n { margin-left: auto; font-size: 11px; font-weight: 800; color: #6b7684; }
+  .sch-sec.today .sch-sec-h { background: var(--blue-bg); }
+  .sch-sec.today .sch-sec-t, .sch-sec.today .sch-sec-n { color: #1b64da; }
+  .sch-sec.tomorrow .sch-sec-h { background: var(--orange-bg); }
+  .sch-sec.tomorrow .sch-sec-t, .sch-sec.tomorrow .sch-sec-n { color: var(--orange-d); }
+  .sch-sec.later .sch-sec-h { background: #f2f4f6; }
+  .sch-sec-h + .srow { border-top: none; padding-top: 6px; }
+  .sch-none { font-size: 12px; color: var(--muted); font-weight: 600; padding: 7px 2px 1px; }
 
   /* ---------- 5. 알림 ---------- */
   .nrow { display: flex; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); }
@@ -342,7 +355,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v11 · 2026-12-20</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v12 · 2026-12-20</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -548,7 +561,7 @@
     $btnToday.disabled = isToday && state.idx === state.dates.length - 1;
     $syncInfo.textContent = state.fromCache ? ('저장본 ' + (state.cacheAt || '')) : (state.cacheAt ? state.cacheAt + ' 동기화' : '');
     var latest = state.dates[state.dates.length - 1] || '2026-12-19';
-    $verBadge.textContent = 'v11 · ' + latest;
+    $verBadge.textContent = 'v12 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -629,7 +642,7 @@
     for (var gi = 0; gi < gotos.length; gi++) {
       gotos[gi].addEventListener('click', function () { selectTab(this.getAttribute('data-goto')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v11 · 2026-12-20';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v12 · 2026-12-20';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -1394,13 +1407,10 @@
   }
 
   /* ---------- 공통 카드 ---------- */
-  function renderScheduleCard(list, title, sub, emptyText) {
-    list = (list || []).slice();
+  function scheduleRowsHtml(list) {
     var rank = { high: 0, info: 1, low: 2 };
-    list.sort(function (a, b) { return (rank[a.level] === undefined ? 1 : rank[a.level]) - (rank[b.level] === undefined ? 1 : rank[b.level]); });
-    var h = '<section class="card"><div class="card-h"><h2>' + title + '</h2><span class="card-sub">' + (sub !== undefined ? esc(sub) : list.length + '건') + '</span></div>';
-    if (!list.length) h += emptyMsg(emptyText);
-    list.forEach(function (s) {
+    var h = '';
+    (list || []).slice().sort(function (a, b) { return (rank[a.level] === undefined ? 1 : rank[a.level]) - (rank[b.level] === undefined ? 1 : rank[b.level]); }).forEach(function (s) {
       h += '<div class="srow lvl-' + esc(s.level || 'low') + '">'
         + '<div class="swhen num">' + esc(s.when || '') + '</div>'
         + '<div class="sbody grow"><div class="stitle">' + esc(s.title || '') + '</div>'
@@ -1408,6 +1418,50 @@
         + (s.tag ? '<span class="chip ' + (s.level === 'high' ? 'c-red' : s.level === 'info' ? 'c-orange' : 'c-gray') + '">' + esc(s.tag) + '</span>' : '')
         + '</div></div>';
     });
+    return h;
+  }
+  function renderScheduleCard(list, title, sub, emptyText) {
+    list = (list || []).slice();
+    var h = '<section class="card"><div class="card-h"><h2>' + title + '</h2><span class="card-sub">' + (sub !== undefined ? esc(sub) : list.length + '건') + '</span></div>';
+    if (!list.length) h += emptyMsg(emptyText);
+    h += scheduleRowsHtml(list);
+    h += '</section>';
+    return h;
+  }
+  /* v12 · 업무 일정 카드 — 금일 업무 / 명일 업무 / 기타 예정 분리
+     · 금일: when에 '오늘' 또는 표시 중인 날짜(MM/DD) 포함
+     · 명일: when에 '내일' 또는 다음 날(MM/DD) 포함
+     · 그 외(모레 이후·기간 일정 등): 기타 예정
+     · 두 섹션 모두 0건이고 목록도 비어 있으면 기존 빈 안내 유지, 섹션별 0건은 '없음' 한 줄 */
+  function mdKey(date) {
+    var p = String(date || '').split('-');
+    return p.length >= 3 ? p[1] + '/' + p[2] : '';
+  }
+  function addDays(date, n) {
+    var dt = parseDate(date);
+    dt.setDate(dt.getDate() + n);
+    return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate());
+  }
+  function renderWorkScheduleCard(list, date, emptyText) {
+    list = (list || []).slice();
+    var h = '<section class="card"><div class="card-h"><h2>🗓️ 업무 일정</h2><span class="card-sub">' + list.length + '건</span></div>';
+    if (!list.length) return h + emptyMsg(emptyText) + '</section>';
+    var todayKey = mdKey(date), tmKey = mdKey(addDays(date, 1));
+    var today = [], tomorrow = [], later = [];
+    list.forEach(function (s) {
+      var w = String((s && s.when) || '');
+      if (/오늘/.test(w) || (todayKey && w.indexOf(todayKey) >= 0)) today.push(s);
+      else if (/내일/.test(w) || (tmKey && w.indexOf(tmKey) >= 0)) tomorrow.push(s);
+      else later.push(s);
+    });
+    function sec(cls, label, arr, force) {
+      if (!arr.length && !force) return '';
+      return '<div class="sch-sec ' + cls + '"><div class="sch-sec-h"><span class="sch-sec-t">' + label + '</span><span class="sch-sec-n num">' + arr.length + '건</span></div>'
+        + (arr.length ? scheduleRowsHtml(arr) : '<div class="sch-none">없음</div>') + '</div>';
+    }
+    h += sec('today', '금일 업무', today, true);
+    h += sec('tomorrow', '명일 업무', tomorrow, true);
+    if (later.length) h += sec('later', '기타 예정', later, false);
     h += '</section>';
     return h;
   }
@@ -1446,7 +1500,7 @@
     /* v9 · 상단 일반 요약(노란 headline 박스)은 업무 탭에서 표시하지 않음 (자동차 안내 혼입 방지) */
     if (d.work) h += renderWork(d.work);
     if (ctx.checks.work.length) h += renderHero(d, ctx.date, ctx.checks.work, '업무 체크리스트');
-    h += renderScheduleCard(cls.workSched, '🗓️ 업무 일정', undefined, '오늘은 해당 항목이 없어요');
+    h += renderWorkScheduleCard(cls.workSched, ctx.date, '오늘은 해당 항목이 없어요');   /* v12 · 금일·명일·기타 예정 분리 */
     h += renderNotificationsCard(cls.workNotif, '🔔 업무·노조 알림', '오늘은 해당 항목이 없어요');
     return h;
   }
