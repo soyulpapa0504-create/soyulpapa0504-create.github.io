@@ -46,7 +46,10 @@
      배치(행 탭 → 배당 수정). + 배당 입력은 헤더 오른쪽 닫기 옆 상시 표시.
      v58-2: 월별 기록 모달의 배당 표시 제거 — 상단 요약 '기록 N개월 · 배당 X', 각 월별 행 '· 배당 X원'.
      v59: 배당 관리 모달 스크롤 고정 — 헤더·연도 버튼·막대 그래프 요약 카드를 flex-shrink:0으로 상단 고정,
-     월별 배당 합계 리스트(#div-list)만 독립 스크롤. 월별 기록 모달도 요약·그래프 고정, 목록만 스크롤. */
+     월별 배당 합계 리스트(#div-list)만 독립 스크롤. 월별 기록 모달도 요약·그래프 고정, 목록만 스크롤.
+     v60: 목표 비중 0%(또는 미입력) 종목은 비중 분모·리밸런싱(±N주)·평가액 합산에서 제외 — 매수/매도 추천 없음.
+     비중은 목표 비중 1% 이상인 종목끼리만 나눠 100%. 그 합이 100%가 아니면 '보유 종목 N개' 옆에 빨간 '비중오류'
+     배지를 표시하고 ±N주 배지는 보류. 합이 100%면 그 종목들의 평가액 합(rebalTotal) 기준으로 ±N주 계산. */
   html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
@@ -669,7 +672,7 @@
     <header class="topbar">
       <div class="brand" id="topbar-left">
         <h1>연금 · 주식</h1>
-        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v59 · 2026-12-21</span></span>
+        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v60 · 2026-12-21</span></span>
       </div>
       <div class="top-actions">
         <button type="button" class="pill-btn yellow" id="btn-open-div">
@@ -1121,7 +1124,7 @@ window.__bootPensionApp = function () {
 
   var heroGroup = "ALL";
   var selectedAccId = null;
-  var VERSION = "v59 · 2026-12-21";
+  var VERSION = "v60 · 2026-12-21";
   var syncText = "시세 자동연동 · 5분 주기 · " + VERSION;
 
   /* ---------- v54 · 폰 시스템 뒤로가기: 팝업 → 계좌 상세 → 메인 ----------
@@ -1428,15 +1431,28 @@ window.__bootPensionApp = function () {
       var c = calcHolding(h);
       if (isFinite(c.evalAmt)) { total += c.evalAmt; anyEval = true; }
       if (isFinite(c.cost)) { cost += c.cost; anyCost = true; }
-      if (isFinite(c.target)) { targetSum += c.target; anyTarget = true; }
       return c;
     });
     var extra = num(acc.extra);
     var base = total + (isFinite(extra) ? extra : 0);
+    /* v60: 목표 비중 > 0(1% 이상)인 종목만 비중 분모·리밸런싱 대상.
+       0%(또는 미입력) 종목은 비중·평가액 합산·±N주 계산에서 제외. */
+    var rebalTotal = 0;
     rows.forEach(function (c) {
-      c.weight = (isFinite(c.evalAmt) && total !== 0) ? c.evalAmt / total * 100 : NaN;
-      c.adjust = (isFinite(c.target) && isFinite(c.evalAmt) && isFinite(c.cur) && c.cur !== 0)
-        ? Math.trunc((base * c.target / 100 - c.evalAmt) / c.cur) : NaN;
+      c.active = isFinite(c.target) && c.target > 0;
+      if (c.active) {
+        targetSum += c.target; anyTarget = true;
+        if (isFinite(c.evalAmt)) rebalTotal += c.evalAmt;
+      }
+    });
+    var weightErr = anyTarget && Math.abs(targetSum - 100) > 0.01;
+    var sumOk = anyTarget && !weightErr;
+    var weightBase = anyTarget ? rebalTotal : total;
+    rows.forEach(function (c) {
+      c.weight = (c.active || !anyTarget) && isFinite(c.evalAmt) && weightBase !== 0
+        ? c.evalAmt / weightBase * 100 : NaN;
+      c.adjust = (sumOk && c.active && isFinite(c.evalAmt) && isFinite(c.cur) && c.cur !== 0)
+        ? Math.trunc((rebalTotal * c.target / 100 - c.evalAmt) / c.cur) : NaN;
     });
     var prin = num(acc.principal);
     var realCost = (isFinite(prin) && prin > 0) ? prin : cost;
@@ -1445,7 +1461,7 @@ window.__bootPensionApp = function () {
     return {
       rows: rows, total: total, cost: realCost, anyEval: anyEval, profit: profit,
       rate: (isFinite(profit) && realCost !== 0) ? profit / realCost * 100 : NaN,
-      targetSum: targetSum, anyTarget: anyTarget, base: base
+      targetSum: targetSum, anyTarget: anyTarget, weightErr: weightErr, base: base
     };
   }
 
@@ -1668,7 +1684,7 @@ window.__bootPensionApp = function () {
 
     document.getElementById("view-detail").innerHTML = '' +
     '<section class="card" data-account="' + esc(acc.id) + '">' +
-      '<div class="section-title"><span>보유 종목 ' + acc.holdings.length + '개</span><span style="font-size:12px;font-weight:500;color:var(--muted)">종목 수정 · 수량 누르면 매수/매도</span></div>' +
+      '<div class="section-title"><span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0">보유 종목 ' + acc.holdings.length + '개' + (c.weightErr ? ' <span class="badge red" style="white-space:nowrap">비중오류</span>' : '') + '</span><span style="font-size:11px;font-weight:500;color:var(--muted);text-align:right;line-height:1.25">종목 수정 · 수량 누르면 매수/매도</span></div>' +
       '<div>' + holdsHtml + '</div>' +
       '<div class="card-footer">' +
         '<button type="button" class="text-btn" data-action="add-holding">+ 종목 추가</button>' +
