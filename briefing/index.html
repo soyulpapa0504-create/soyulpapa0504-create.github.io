@@ -212,7 +212,7 @@
      높이 84px contain 기준 차체 폭 캐스퍼 128.19px·쏘렌토 153.91px(비 83.29%) → scale = 0.8 × 153.91 ÷ 128.19 = 0.96055 (기존 0.8은 66.6%로 보임) */
   .car-photo img.c-casper { transform: scale(0.96055); transform-origin: center center; }
   .car-photo img.c-sorento { transform: none; }
-  .car-now { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+  .car-now { display: flex; align-items: baseline; gap: 4px; flex-wrap: nowrap; font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
   .car-now .c-batt, .car-now .c-fuel { color: #00925a; }
   .car-now .c-sep { color: var(--muted); font-weight: 700; }
   .car-now .c-none { font-size: 11.5px; color: var(--muted); font-weight: 700; }
@@ -226,9 +226,8 @@
   .car-col.fuel-mid .ev-bar { background: #fff1dc; }
   .car-col.fuel-mid .ev-bar > i { background: var(--orange); }
   .car-col .ev-bar { margin-top: 5px; height: 7px; }
-  /* v17 · 주행가능거리 아래 한 줄 — 당월 추정 전비/연비(가계부_차계부 est_km 기준) */
-  .car-eff { font-size: 10.3px; font-weight: 700; color: #5b6470; margin-top: 1px; line-height: 1.35; letter-spacing: -0.01em; white-space: nowrap; }
-  .car-eff b { font-weight: 800; color: #191f28; }
+  /* v18 · 당월 추정 전비/연비(가계부_차계부 est_km 기준) — 주행가능거리와 같은 줄 오른쪽에 작게 */
+  .car-now .c-eff { flex: 0 0 auto; font-size: 9.6px; font-weight: 700; color: #6b7684; letter-spacing: -0.02em; white-space: nowrap; margin-left: 1px; }
   .car-meta { font-size: 9.8px; color: var(--muted); font-weight: 600; margin-top: 4px; line-height: 1.4; word-break: keep-all; min-height: 2.8em; }
   .car-sec { margin-top: 8px; padding-top: 7px; border-top: 1px solid #eceff2; }
   /* v17 · 캐스퍼 엔진오일 없음에도 쏘렌토 엔진오일 바 높이만큼 자리를 비워 두고, 메타 2줄 예약 + 각 섹션 동일 구조로 양옆 섹션 Y를 맞춘다 */
@@ -1936,19 +1935,21 @@
     var cls = 'car-col ' + (isC ? 'casper' : 'sorento');
     var km = st.rangeKm, b = st.battery;
     var now = '', bar = '';
+    var eff = st.eff;
+    var effSpan = eff ? '<span class="c-eff num" title="' + (isC ? '추정 전비' : '추정 연비') + '">' + Number(eff.eff).toFixed(1) + (isC ? 'km/kWh' : 'km/L') + '</span>' : '';
     if (isC) {
       if (b !== null && b <= 30) cls += ' low';
       var bt = b !== null ? Math.round(b) : null;
       now = (bt !== null ? '<span class="c-batt">' + carIco('battery') + bt + '%</span>' : '')
         + (bt !== null && km !== null ? '<span class="c-sep">·</span>' : '')
-        + (km !== null ? '<span class="c-km num">' + fmtKm(km) + 'km</span>' : '');
+        + (km !== null ? '<span class="c-km num">' + fmtKm(km) + 'km</span>' + effSpan : '');
       if (!now) now = '<span class="c-none">실시간 정보 없음</span>';
       bar = bt !== null ? '<div class="bar ev-bar"><i style="width:' + Math.max(0, Math.min(100, bt)) + '%"></i></div>' : '';
     } else {
       var pct = km !== null ? sorentoFuelPct(km) : null;
       if (km !== null) cls += ' ' + sorentoFuelCls(km);
       now = (pct !== null ? '<span class="c-fuel">' + carIco('fuel') + pct + '%</span><span class="c-sep">·</span>' : '')
-        + (km !== null ? '<span class="c-km num">' + fmtKm(km) + 'km</span>' : '<span class="c-km num">-</span>');
+        + (km !== null ? '<span class="c-km num">' + fmtKm(km) + 'km</span>' : '<span class="c-km num">-</span>') + effSpan;
       bar = pct !== null ? '<div class="bar ev-bar"><i style="width:' + pct + '%"></i></div>' : '';
     }
     var meta = evMeta(obj);
@@ -1960,9 +1961,7 @@
     var hs = '<div class="' + cls + '" data-car="' + key + '">';
     hs += '<div class="car-n">' + esc(name) + '</div>';
     hs += '<div class="car-photo"><img class="' + (isC ? 'c-casper' : 'c-sorento') + '" src="' + img + '" alt="" aria-hidden="true" decoding="async"></div>';
-    var eff = st.eff;
-    var effLine = eff ? '<div class="car-eff num">' + (isC ? '추정 전비' : '추정 연비') + ' <b>' + Number(eff.eff).toFixed(1) + (isC ? 'km/kWh' : 'km/L') + '</b></div>' : '';
-    hs += '<div class="car-now">' + now + '</div>' + effLine + bar;
+    hs += '<div class="car-now">' + now + '</div>' + bar;
     if (meta) hs += '<div class="car-meta num">' + esc(meta) + '</div>';
     /* 누적 주행거리 */
     hs += '<div class="car-sec"><div class="car-k">누적 주행거리' + (isBase ? ' <span class="car-k-sub">12/19 기준</span>' : '') + '</div>'
