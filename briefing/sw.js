@@ -1,16 +1,19 @@
 /* ☀️ 아침 브리핑 — 서비스워커
-   v16 · 2026-12-20
-   · 화면(HTML 탐색 요청)과 시세 데이터(./market-1y.json)는 **네트워크 우선**: 온라인이면 항상 서버의 최신 파일을 받고(HTTP 캐시도 건너뜀),
+   v17 · 2026-12-20
+   · 화면(HTML 탐색 요청)과 데이터(./market-1y.json·./car-eff.json)는 **네트워크 우선**: 온라인이면 항상 서버의 최신 파일을 받고(HTTP 캐시도 건너뜀),
      오프라인일 때만 마지막으로 받아 둔 화면·시세를 보여 줍니다.
    · 아이콘·manifest 같은 정적 파일만 캐시 우선(뒤에서 조용히 갱신)
    · 다른 출처(Apps Script JSONP 등)는 건드리지 않습니다.
    · 캐시 이름에 이 앱만의 접두사(briefing-)를 써서, 다른 앱(gagebu·pension…)의 캐시를 지우지 않습니다.
-   · v16: 자동차 탭 차 사진은 ../gagebu/casper.png?v=47 · ../gagebu/sorento.png?v=48 (상대경로 참조, 이 앱 캐시(briefing-)에만 저장) */
-var VERSION = 'v16-2026-12-20';
+   · v16: 자동차 탭 차 사진은 ../gagebu/casper.png?v=47 · ../gagebu/sorento.png?v=48 (상대경로 참조, 이 앱 캐시(briefing-)에만 저장)
+   · v17: 자동차 탭 양옆 모든 섹션(엔진오일·에어컨 필터·타이어) Y 정렬 — 캐스퍼 엔진오일 빈 바 예약 + 메타 2줄 높이 예약
+           + 주행가능거리 아래 당월 추정 전비·연비(car-eff.json) + 타이어(위치교환 1만·교체 5만 km) 섹션
+           + 캐스퍼 차체 사진 scale 0.96055(실제 불투명 차체 너비 = 쏘렌토의 80%) */
+var VERSION = 'v17-2026-12-20';
 var PREFIX = 'briefing-';
 var CACHE = PREFIX + VERSION;
 var LEGACY = [];
-var SHELL = ['index.html', 'market-1y.json', 'manifest.json', 'icon-192.png', 'icon-512.png', '../gagebu/casper.png?v=47', '../gagebu/sorento.png?v=48'];
+var SHELL = ['index.html', 'market-1y.json', 'car-eff.json', 'manifest.json', 'icon-192.png', 'icon-512.png', '../gagebu/casper.png?v=47', '../gagebu/sorento.png?v=48'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
@@ -42,8 +45,8 @@ self.addEventListener('fetch', function (e) {
   if (url.origin !== self.location.origin) return;   /* 외부(Apps Script)는 그대로 통과 */
 
   var isHTML = req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') >= 0;
-  var isMarket = /\/market-1y\.json$/.test(url.pathname);
-  if (isHTML || isMarket) {
+  var isData = /\/market-1y\.json$/.test(url.pathname) || /\/car-eff\.json$/.test(url.pathname);
+  if (isHTML || isData) {
     e.respondWith(
       fetch(new Request(req.url, { cache: 'no-store', credentials: 'same-origin' }))
         .then(function (res) {
@@ -56,7 +59,7 @@ self.addEventListener('fetch', function (e) {
         .catch(function () {
           return caches.match(req).then(function (hit) {
             if (hit) return hit;
-            if (isMarket) return new Response('{"ok":false,"indices":[]}', { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+            if (isData) return new Response('{"ok":false,"indices":[],"months":{}}', { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
             return caches.match('index.html') || caches.match('/briefing/index.html');
           });
         })

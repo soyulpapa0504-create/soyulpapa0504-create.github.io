@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "asOf": "2026-12-20",
+  "source": "통합관리시트 가계부_차계부·가계부_거래내역 (gagebu v53 전비·연비 계산 기준)",
+  "months": {
+    "2026-12": {
+      "casper": {
+        "eff": 5.5,
+        "unit": "km/kWh",
+        "km": 898,
+        "kmEst": true,
+        "cost": 44171,
+        "unitPrice": 270,
+        "energy": 163.6,
+        "whPerKm": 182
+      },
+      "sorento": {
+        "eff": 11.1,
+        "unit": "km/L",
+        "km": 470,
+        "kmEst": true,
+        "cost": 70000,
+        "unitPrice": 1650,
+        "energy": 42.4
+      }
+    }
+  }
+}
