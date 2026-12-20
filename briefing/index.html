@@ -342,7 +342,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v8 · 2026-12-19</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v9 · 2026-12-20</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -548,7 +548,7 @@
     $btnToday.disabled = isToday && state.idx === state.dates.length - 1;
     $syncInfo.textContent = state.fromCache ? ('저장본 ' + (state.cacheAt || '')) : (state.cacheAt ? state.cacheAt + ' 동기화' : '');
     var latest = state.dates[state.dates.length - 1] || '2026-12-19';
-    $verBadge.textContent = 'v8 · ' + latest;
+    $verBadge.textContent = 'v9 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -629,7 +629,7 @@
     for (var gi = 0; gi < gotos.length; gi++) {
       gotos[gi].addEventListener('click', function () { selectTab(this.getAttribute('data-goto')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v8 · 2026-12-19';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v9 · 2026-12-20';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -1091,10 +1091,13 @@
   /* ================= v4 · 탭별 분류와 렌더 (v5에서도 그대로 유지) ================= */
   var FIN_RE = /보험료|결제|청구|납부|이체|출금|입금|할부|분배금|증권|ETF|예산|가계부|연금|캐시백|지역화폐|온통대전|카드값|대출|세금|공과금|관리비|신용카드|체크카드|하나카드|롯데카드|삼성카드|월세|학원비/;
   var WORK_RE = /근무|출근|퇴근|특근|업무|회사|사내|결재|마감|캠퍼스|품질보증|생산기술|클린룸|자재|DNF|오아시스|그룹웨어|태블릿|노조|반차|휴가|연차|매니저|주임|대리|공지|식단표|과제 모집/;
+  /* v9 · 자동차·보험료·주유·충전 안내는 업무 탭에 넣지 않는다 (자동차 탭·총괄 전용) */
+  var CAR_WORK_RE = /캐스퍼|쏘렌토|캐롯|자동차|엔진오일|주유|세차|탑승\s*알림|주행가능|배터리|충전\s*(중|완료|필요|권장)/;
   function routeSchedule(s) {
     var tag = String((s && s.tag) || '');
     var txt = String((s && s.title) || '') + ' ' + String((s && s.detail) || '');
     if (/^(금융|보험|카드)$/.test(tag) || FIN_RE.test(txt)) return 'ledger';
+    if (CAR_WORK_RE.test(txt)) return 'etc';
     if (/^(근무|업무|회사|마감|노조)$/.test(tag) || WORK_RE.test(txt)) return 'work';
     return 'etc';
   }
@@ -1102,6 +1105,7 @@
     var tag = String((n && n.tag) || '');
     var txt = String((n && n.title) || '') + ' ' + String((n && n.detail) || '');
     if (/^(금융|보험|카드)$/.test(tag)) return 'ledger';
+    if (CAR_WORK_RE.test(txt)) return 'etc';
     if (/^(업무|회사|노조)$/.test(tag)) return 'work';
     if (tag !== '가족' && WORK_RE.test(txt)) return 'work';
     if (tag !== '가족' && FIN_RE.test(txt)) return 'ledger';
@@ -1360,11 +1364,23 @@
   function tabEmpty(ico) { return '<div class="card state"><div class="big">' + ico + '</div>오늘은 해당 항목이 없어요</div>'; }
 
   /* ---------- 탭 2. 업무 ---------- */
+  /* v9 · 휴무일(일요일·주말 무근무·평일 휴무)에는 업무 탭을 완전히 비운다. 주말근무/근무가 잡힌 날은 정상 표시. */
+  function isWorkOffDay(ctx) {
+    var d = ctx.d || {}, t = (d.work && d.work.today) || {};
+    var txt = String(t.label || '') + ' ' + String(t.detail || '');
+    var wd = parseDate(ctx.date).getDay();
+    var offWord = /휴무|휴가|연차|휴일|쉬는\s*날|공휴일/.test(txt);
+    var todaySched = (ctx.cls.workSched || []).some(function (s) { return /오늘/.test(String((s && s.when) || '')); });
+    var workingSignal = t.working === true || todaySched || (/주말\s*근무|특근|출근|평일\s*근무/.test(txt) && !offWord);
+    if (wd === 0 || wd === 6) return !workingSignal;   /* 토·일: 근무 신호가 없으면 휴무 */
+    return offWord && !workingSignal;                  /* 평일: 휴무 표시가 있고 근무 신호가 없으면 휴무 */
+  }
   function renderWorkTab(ctx) {
     var d = ctx.d, cls = ctx.cls;
+    if (isWorkOffDay(ctx)) return '';
     if (!d.work && !cls.workSched.length && !cls.workNotif.length && !ctx.checks.work.length) return tabEmpty('🏢');
     var h = '';
-    h += renderHeadline(d, ctx.date);
+    /* v9 · 상단 일반 요약(노란 headline 박스)은 업무 탭에서 표시하지 않음 (자동차 안내 혼입 방지) */
     if (d.work) h += renderWork(d.work);
     if (ctx.checks.work.length) h += renderHero(d, ctx.date, ctx.checks.work, '업무 체크리스트');
     h += renderScheduleCard(cls.workSched, '🗓️ 업무 일정', undefined, '오늘은 해당 항목이 없어요');
