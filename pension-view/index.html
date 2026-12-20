@@ -46,7 +46,9 @@
      v58: 배당 관리 모달을 단일 화면으로 통합 — '월별 배당 (1~12월)'/'과거 배당 기록' 탭, '2026년 배당금 (실제 기록)'
      제목줄, '보유 종목별 배당 기준' 섹션 삭제. 하단에 과거 배당 기록의 월별 배당 합계 리스트를 선택 연도와 연동해
      배치(행 탭 → 배당 수정). + 배당 입력은 헤더 오른쪽 닫기 옆 상시 표시.
-     v58-2: 월별 기록 모달의 배당 표시 제거 — 상단 요약 '기록 N개월 · 배당 X', 각 월별 행 '· 배당 X원'. */
+     v58-2: 월별 기록 모달의 배당 표시 제거 — 상단 요약 '기록 N개월 · 배당 X', 각 월별 행 '· 배당 X원'.
+     v59: 배당 관리 모달 스크롤 고정 — 헤더·연도 버튼·막대 그래프 요약 카드를 flex-shrink:0으로 상단 고정,
+     월별 배당 합계 리스트(#div-list)만 독립 스크롤. 월별 기록 모달도 요약·그래프 고정, 목록만 스크롤. */
   html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
@@ -148,6 +150,9 @@
   .div-stack-legend { display: flex; flex-wrap: wrap; gap: 8px 12px; font-size: 11px; color: var(--sub); font-weight: 600; }
   .div-stack-legend span { display: inline-flex; align-items: center; gap: 4px; }
   .div-stack-legend i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+  /* v59: 배당 관리 모달 — 헤더·연도 칩·막대 그래프 요약 카드는 상단 고정, 월별 배당 합계 리스트만 스크롤 */
+  #div-modal > .modal > .modal-head, #div-modal #div-bar-years, #div-modal .div-bars-wrap { flex-shrink: 0; }
+  #div-list { overflow-y: auto; flex: 1; min-height: 0; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
   .mon-list {
     max-height: 55vh; overflow-y: auto; display: flex; flex-direction: column;
     border-top: 1px solid var(--line);
@@ -179,10 +184,10 @@
     -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
   }
   #monthly-modal .mon-summary {
-    padding: 7px 10px; margin-bottom: 6px; font-size: 11px; border-radius: 10px;
+    padding: 7px 10px; margin-bottom: 6px; font-size: 11px; border-radius: 10px; flex-shrink: 0;
   }
   #monthly-modal .chart-box {
-    padding: 7px 8px 3px; margin-top: 0; margin-bottom: 2px; border-radius: 12px;
+    padding: 7px 8px 3px; margin-top: 0; margin-bottom: 2px; border-radius: 12px; flex-shrink: 0;
   }
   #monthly-modal .chart-box .chart-legend { font-size: 10px; margin-bottom: 1px; gap: 8px; }
   #monthly-modal .mon-list {
@@ -611,7 +616,7 @@
     <header class="topbar">
       <div class="brand" id="topbar-left">
         <h1>연금 · 주식</h1>
-        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v58 · 2026-12-21</span></span>
+        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v59 · 2026-12-21</span></span>
       </div>
       <div class="top-actions">
         <button type="button" class="pill-btn yellow" id="btn-open-div">
@@ -878,9 +883,9 @@
       <button type="button" class="text-btn muted" id="monthly-close" style="font-size:13px">닫기</button>
     </div>
     <div class="mon-filters" id="mon-filters"></div>
+    <div class="mon-summary num" id="mon-summary"></div>
+    <div class="chart-box" id="mon-chart" style="display:none"></div>
     <div class="mon-scroll" id="mon-scroll">
-      <div class="mon-summary num" id="mon-summary"></div>
-      <div class="chart-box" id="mon-chart" style="display:none"></div>
       <div class="mon-list" id="mon-list"></div>
     </div>
   </div>
@@ -928,25 +933,23 @@
 
 <div class="modal-bg" id="div-modal" role="dialog" aria-modal="true" aria-labelledby="div-title">
   <div class="modal" style="max-height:88vh;display:flex;flex-direction:column;">
-    <div class="modal-head" style="justify-content:space-between;align-items:center;gap:6px">
+    <div class="modal-head" style="justify-content:space-between;align-items:center;gap:6px;flex-shrink:0">
       <h3 id="div-title" style="margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">배당 관리</h3>
       <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
         <button type="button" class="pill-btn yellow" id="btn-add-div" style="padding:4px 9px;font-size:11.5px">+ 배당 입력</button>
         <button type="button" class="pill-btn ghost" id="div-close" style="padding:4px 8px;font-size:12px">닫기</button>
       </div>
     </div>
-    <div id="div-forecast-pane" style="overflow-y:auto;flex:1">
-      <div class="mon-filters" id="div-bar-years" style="margin:0 0 8px"></div>
-      <div class="div-bars-wrap">
-        <div class="div-bars-head">
-          <div class="num" id="div-forecast-total" style="font-size:18px;font-weight:800">연 0원</div>
-        </div>
-        <div class="div-bars" id="div-bars"></div>
-        <div class="div-stack-bar" id="div-stack-bar"></div>
-        <div class="div-stack-legend" id="div-stack-legend"></div>
+    <div class="mon-filters" id="div-bar-years" style="margin:0 0 8px;flex-shrink:0"></div>
+    <div class="div-bars-wrap" style="flex-shrink:0">
+      <div class="div-bars-head">
+        <div class="num" id="div-forecast-total" style="font-size:18px;font-weight:800">연 0원</div>
       </div>
-      <div id="div-list"></div>
+      <div class="div-bars" id="div-bars"></div>
+      <div class="div-stack-bar" id="div-stack-bar"></div>
+      <div class="div-stack-legend" id="div-stack-legend"></div>
     </div>
+    <div id="div-list" style="overflow-y:auto;flex:1;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain"></div>
   </div>
 </div>
 
@@ -1085,7 +1088,7 @@ window.__bootPensionViewApp = function () {
 
   var heroGroup = "ALL";
   var selectedAccId = null;
-  var VERSION = "v58 · 2026-12-21";
+  var VERSION = "v59 · 2026-12-21";
   var syncText = "시세 자동연동 · 5분 주기 · " + VERSION;
 
   /* ---------- v54 · 폰 시스템 뒤로가기: 팝업 → 계좌 상세 → 메인 ----------
