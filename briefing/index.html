@@ -452,7 +452,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v18 · 2026-12-20</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v19 · 2026-12-20</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -605,7 +605,7 @@
     var latestItem = state.items.length ? state.items[state.items.length - 1] : null;
     state.liveEv = (r && r.liveEv) ? r.liveEv : ((latestItem && latestItem.liveEv) ? latestItem.liveEv : null);
     state.livePension = (r && r.livePension) ? r.livePension : ((latestItem && latestItem.livePension) ? latestItem.livePension : null);
-    saveLastEv(state.liveEv);   /* v16 · 위젯 0km 오류 순간에 대비해 마지막 정상 차량 값을 저장 */
+    saveLastEv(state.liveEv, latestItem && latestItem.data ? latestItem.data.ev : null);   /* v16 · 위젯 0km 오류 순간에 대비해 마지막 정상 차량 값을 저장 (v19 · 오독값은 저장하지 않음) */
     if (!state.selected || state.dates.indexOf(state.selected) < 0) {
       state.selected = state.dates.indexOf(state.serverToday) >= 0 ? state.serverToday : (state.dates.length ? state.dates[state.dates.length - 1] : '');
     }
@@ -688,7 +688,7 @@
     $btnToday.disabled = isToday && state.idx === state.dates.length - 1;
     $syncInfo.textContent = state.fromCache ? ('저장본 ' + (state.cacheAt || '')) : (state.cacheAt ? state.cacheAt + ' 동기화' : '');
     var latest = state.dates[state.dates.length - 1] || '2026-12-19';
-    $verBadge.textContent = 'v18 · ' + latest;
+    $verBadge.textContent = 'v19 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -744,9 +744,10 @@
   }
   function buildCtx(item, d) {
     var isLatest = item.date === state.dates[state.dates.length - 1];
-    var ev = isLatest ? (item.liveEv || state.liveEv || d.ev || null) : (d.ev || null);
+    var evRaw = isLatest ? (item.liveEv || state.liveEv || d.ev || null) : (d.ev || null);
+    var ev = sanitizeEv(evRaw, d, isLatest);
     var livePension = isLatest ? (item.livePension || state.livePension || null) : null;
-    return { item: item, date: item.date, d: d, isLatest: isLatest, ev: ev, livePension: livePension, fromCache: state.fromCache, cls: classifyData(d), checks: classifyChecks(d.checklist) };
+    return { item: item, date: item.date, d: d, isLatest: isLatest, evRaw: evRaw, ev: ev, livePension: livePension, fromCache: state.fromCache, cls: classifyData(d), checks: classifyChecks(d.checklist) };
   }
   function render() {
     updateTabBar();
@@ -769,7 +770,7 @@
     for (var gi = 0; gi < gotos.length; gi++) {
       gotos[gi].addEventListener('click', function () { selectTab(this.getAttribute('data-goto')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v18 · 2026-12-20';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v19 · 2026-12-20';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -1833,28 +1834,28 @@
   function loadLastEv() {
     try { return JSON.parse(localStorage.getItem(LAST_EV_KEY) || 'null') || {}; } catch (e) { return {}; }
   }
-  function saveLastEv(ev) {
-    if (!ev) return;
-    try {
-      var cur = loadLastEv(), ch = false;
-      ['casper', 'sorento'].forEach(function (k) {
-        var v = ev[k]; if (!v) return;
-        var km = numOrNull(v.rangeKm), bt = numOrNull(v.battery);
-        var rec = cur[k] || {};
-        if (km !== null && km > 0) { rec.rangeKm = km; ch = true; }
-        if (bt !== null && bt > 0) { rec.battery = bt; ch = true; }
-        if (rec.rangeKm || rec.battery) cur[k] = rec;
-      });
-      if (ch) localStorage.setItem(LAST_EV_KEY, JSON.stringify(cur));
-    } catch (e) {}
+  /* v19 · 차량 위젯 오독 판정 — <=0, 한 자리 저주행거리(<15km·직전 정상값이 20km 미만이면 허용),
+     직전 정상값 대비 60% 이상 급락(prev >= 50 && cur < prev * 0.4)을 오독으로 본다 */
+  var EV_KM_ABSURD = 15;
+  var EV_KM_LOW_OK = 20;
+  var EV_DROP_FLOOR = 50;
+  var EV_DROP_RATIO = 0.4;
+  function evKmWrong(cur, prev) {
+    if (cur === null || cur === undefined) return false;
+    if (cur <= 0) return true;
+    if (cur < EV_KM_ABSURD && !(prev !== null && prev < EV_KM_LOW_OK)) return true;
+    if (prev !== null && prev >= EV_DROP_FLOOR && cur < prev * EV_DROP_RATIO) return true;
+    return false;
   }
-  /* v16 · 위젯 읽기 오류(rangeKm <= 0 등) 방어 — 오늘 브리핑 JSON(d.ev) → 이전 날짜 브리핑 → 마지막 정상 저장값 순으로 대체 */
-  function carField(ev, d, carKey, field, isLatest) {
-    var live = (ev && ev[carKey]) || null;
-    var liveRaw = live ? live[field] : null;
-    var liveN = numOrNull(liveRaw);
-    if (liveN !== null && liveN > 0) return { val: liveN, badZero: false };
-    if (!live) return { val: null, badZero: false };
+  function evBattWrong(cur, prev, kmWrong) {
+    if (cur === null || cur === undefined) return false;
+    if (kmWrong) return true;   /* rangeKm이 오독이면 같은 패킷의 battery도 함께 무시 */
+    if (cur <= 0) return true;
+    if (prev !== null && prev >= EV_DROP_FLOOR && cur < prev * EV_DROP_RATIO) return true;
+    return false;
+  }
+  /* 직전 정상값 후보 — 오늘 브리핑 JSON(d.ev) → 이전 날짜 브리핑 → localStorage 마지막 정상 저장값 */
+  function evPrevList(d, carKey, field, isLatest) {
     var cands = [];
     if (d && d.ev && d.ev[carKey]) cands.push(d.ev[carKey][field]);
     if (isLatest) {
@@ -1864,11 +1865,80 @@
       }
       var le = loadLastEv(); if (le[carKey]) cands.push(le[carKey][field]);
     }
+    var out = [];
     for (var j = 0; j < cands.length; j++) {
       var n = numOrNull(cands[j]);
-      if (n !== null && n > 0) return { val: n, badZero: liveN !== null && liveN <= 0 };
+      if (n !== null && n > 0) out.push(n);
     }
-    return { val: liveN, badZero: false };
+    return out;
+  }
+  /* 직전 정상값은 브리핑 최신값(오늘 d.ev)을 우선 신뢰한다 — 오늘 값이 이미 20km 미만이면 실제 저주행거리로 본다 */
+  function evPickPrev(list, field) {
+    return list.length ? list[0] : null;
+  }
+  function saveLastEv(ev, snapEv) {
+    if (!ev) return;
+    try {
+      var cur = loadLastEv(), ch = false;
+      ['casper', 'sorento'].forEach(function (k) {
+        var v = ev[k]; if (!v) return;
+        var km = numOrNull(v.rangeKm), bt = numOrNull(v.battery);
+        var rec = cur[k] || {};
+        var s = (snapEv && snapEv[k]) || {};
+        var prevKm = numOrNull(s.rangeKm); if (prevKm === null) prevKm = numOrNull(rec.rangeKm);
+        var prevBt = numOrNull(s.battery); if (prevBt === null) prevBt = numOrNull(rec.battery);
+        var kmBad = evKmWrong(km, prevKm);
+        if (km !== null && km > 0 && !kmBad) { rec.rangeKm = km; ch = true; }
+        if (bt !== null && bt > 0 && !evBattWrong(bt, prevBt, kmBad)) { rec.battery = bt; ch = true; }
+        if (rec.rangeKm || rec.battery) cur[k] = rec;
+      });
+      if (ch) localStorage.setItem(LAST_EV_KEY, JSON.stringify(cur));
+    } catch (e) {}
+  }
+  /* v16 · 위젯 읽기 오류(rangeKm <= 0 등) 방어 / v19 · 한 자리 오독(<15km)·급락(60%+)까지 방어 —
+     오독은 버리고 오늘 브리핑 JSON(d.ev) → 이전 날짜 브리핑 → 마지막 정상 저장값 순으로 대체 */
+  function carField(ev, d, carKey, field, isLatest) {
+    var live = (ev && ev[carKey]) || null;
+    if (!live) return { val: null, badZero: false };
+    var liveN = numOrNull(live[field]);
+    var prev = evPickPrev(evPrevList(d, carKey, field, isLatest), field);
+    var prevKm = evPickPrev(evPrevList(d, carKey, 'rangeKm', isLatest), 'rangeKm');
+    var kmWrong = evKmWrong(numOrNull(live.rangeKm), prevKm);
+    var wrong = false;
+    if (field === 'rangeKm') wrong = kmWrong;
+    else if (field === 'battery') wrong = evBattWrong(liveN, prev, kmWrong);
+    if (liveN !== null && liveN > 0 && !wrong) return { val: liveN, badZero: false };
+    if (prev !== null) return { val: prev, badZero: true };
+    if (liveN !== null) return { val: liveN, badZero: false };
+    return { val: null, badZero: false };
+  }
+  /* v19 · 모든 탭이 같은 방어값을 쓰도록 liveEv 정리 — 오독 필드는 직전 정상값으로 바꾸고,
+     오독 전송 때문에 생긴 가짜 충전중/충전완료(예: 30%→91% +61%p)도 걷어 낸다 */
+  function sanitizeEv(ev, d, isLatest) {
+    if (!ev) return ev;
+    var out = {};
+    for (var k in ev) if (Object.prototype.hasOwnProperty.call(ev, k)) out[k] = ev[k];
+    ['casper', 'sorento'].forEach(function (carKey) {
+      var src = ev[carKey];
+      if (!src) return;
+      var c = {};
+      for (var f in src) if (Object.prototype.hasOwnProperty.call(src, f)) c[f] = src[f];
+      var km = carField(ev, d, carKey, 'rangeKm', isLatest);
+      if (km.val !== null && km.badZero) c.rangeKm = km.val;
+      if (carKey === 'casper') {
+        var bt = carField(ev, d, carKey, 'battery', isLatest);
+        if (bt.val !== null && bt.badZero) c.battery = bt.val;
+        var liveB = numOrNull(src.battery);
+        var prevB = evPickPrev(evPrevList(d, carKey, 'battery', isLatest), 'battery');
+        var falseCharge = (bt.val !== null && bt.badZero) || (prevB !== null && liveB !== null && prevB >= liveB);
+        var st = String(c.chargeState || '');
+        if (falseCharge && liveB !== 100 && (c.charging === true || c.chargeDone === true || st === '충전중' || st === '충전완료')) {
+          c.charging = false; c.chargeDone = false; c.chargeState = ''; c.prevBattery = null; c.chargeDelta = null;
+        }
+      }
+      out[carKey] = c;
+    });
+    return out;
   }
   function carEffFor(month, key) {
     var m = state.carEff && state.carEff.months && state.carEff.months[month];
@@ -1876,18 +1946,20 @@
     return (x && isFinite(Number(x.eff)) && Number(x.eff) > 0) ? x : null;
   }
   function renderCarCard(ctx) {
-    var ev = ctx.ev || {};
+    var ev = ctx.evRaw || ctx.ev || {};
+    var safe = ctx.ev || ev;
     var d = ctx.d || {};
     var oil = computeOil(d, ctx.ev);
     var cLive = ev.casper || null, sLive = ev.sorento || null;
+    var cSafe = safe.casper || {};
     var cb = carField(ev, d, 'casper', 'battery', ctx.isLatest);
     var ck = carField(ev, d, 'casper', 'rangeKm', ctx.isLatest);
     var sk = carField(ev, d, 'sorento', 'rangeKm', ctx.isLatest);
     var cObj = {
       name: (cLive && cLive.name) || '캐스퍼 Electric', battery: cb.val, rangeKm: ck.val,
       widgetTime: cLive && cLive.widgetTime, updatedAt: cLive && cLive.updatedAt,
-      charging: cLive && cLive.charging, chargeState: cLive && cLive.chargeState,
-      chargeDone: cLive && cLive.chargeDone, prevBattery: cLive && cLive.prevBattery, chargeDelta: cLive && cLive.chargeDelta
+      charging: cSafe.charging, chargeState: cSafe.chargeState,
+      chargeDone: cSafe.chargeDone, prevBattery: cSafe.prevBattery, chargeDelta: cSafe.chargeDelta
     };
     var sObj = {
       name: (sLive && sLive.name) || '쏘렌토', rangeKm: sk.val,
