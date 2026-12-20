@@ -40,7 +40,11 @@
      v56: 배당 관리 → 과거 배당 기록에 연환산 배당률 표시 — 총 배당 옆 (연 X.X%),
      각 월별 행 배당금 아래 (연 X.X%). 매 렌더마다 현재 배당 데이터·현재 평가액으로 동적 계산.
      v57: 월별 기록 팝업의 이번 달(YYYY-MM) 행은 표시용 복사본만 실시간 평가액·MTD 수익률로
-     덮어써 메인 화면과 일치(연간 수익률 요약·그래프 마지막 점 포함). 원본 tab.monthly·bases 는 불변. */
+     덮어써 메인 화면과 일치(연간 수익률 요약·그래프 마지막 점 포함). 원본 tab.monthly·bases 는 불변.
+     v58: 배당 관리 모달을 단일 화면으로 통합 — '월별 배당 (1~12월)'/'과거 배당 기록' 탭, '2026년 배당금 (실제 기록)'
+     제목줄, '보유 종목별 배당 기준' 섹션 삭제. 하단에 과거 배당 기록의 월별 배당 합계 리스트를 선택 연도와 연동해
+     배치(행 탭 → 배당 수정). + 배당 입력은 헤더 오른쪽 닫기 옆 상시 표시.
+     v58-2: 월별 기록 모달의 배당 표시 제거 — 상단 요약 '기록 N개월 · 배당 X', 각 월별 행 '· 배당 X원'. */
   html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
@@ -660,7 +664,7 @@
     <header class="topbar">
       <div class="brand" id="topbar-left">
         <h1>연금 · 주식</h1>
-        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v57 · 2026-12-19</span></span>
+        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v58 · 2026-12-21</span></span>
       </div>
       <div class="top-actions">
         <button type="button" class="pill-btn yellow" id="btn-open-div">
@@ -977,41 +981,23 @@
 
 <div class="modal-bg" id="div-modal" role="dialog" aria-modal="true" aria-labelledby="div-title">
   <div class="modal" style="max-height:88vh;display:flex;flex-direction:column;">
-    <div class="modal-head" style="justify-content:space-between;align-items:center">
-      <div style="display:flex;align-items:center;gap:8px">
-        <h3 id="div-title" style="margin:0">배당 관리</h3>
-        <button type="button" class="pill-btn yellow" id="btn-add-div" style="padding:4px 9px;font-size:11.5px;display:none">+ 배당 입력</button>
+    <div class="modal-head" style="justify-content:space-between;align-items:center;gap:6px">
+      <h3 id="div-title" style="margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">배당 관리</h3>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+        <button type="button" class="pill-btn yellow" id="btn-add-div" style="padding:4px 9px;font-size:11.5px">+ 배당 입력</button>
+        <button type="button" class="pill-btn ghost" id="div-close" style="padding:4px 8px;font-size:12px">닫기</button>
       </div>
-      <button type="button" class="pill-btn ghost" id="div-close" style="padding:4px 8px;font-size:12px">닫기</button>
-    </div>
-    <div class="mon-toggle" style="margin-bottom:8px;align-self:flex-start">
-      <button type="button" data-dtab="forecast" class="active">월별 배당 (1~12월)</button>
-      <button type="button" data-dtab="history">과거 배당 기록</button>
     </div>
     <div id="div-forecast-pane" style="overflow-y:auto;flex:1">
       <div class="mon-filters" id="div-bar-years" style="margin:0 0 8px"></div>
       <div class="div-bars-wrap">
         <div class="div-bars-head">
-          <div>
-            <div style="font-size:12px;font-weight:700;color:var(--sub)">예상 배당금 (보유 수량 기준)</div>
-            <div class="num" id="div-forecast-total" style="font-size:18px;font-weight:800;margin-top:2px">연 0원</div>
-          </div>
-          
+          <div class="num" id="div-forecast-total" style="font-size:18px;font-weight:800">연 0원</div>
         </div>
         <div class="div-bars" id="div-bars"></div>
         <div class="div-stack-bar" id="div-stack-bar"></div>
         <div class="div-stack-legend" id="div-stack-legend"></div>
       </div>
-      <div style="font-size:12px;font-weight:700;color:var(--sub);margin:6px 2px 4px;display:flex;justify-content:space-between">
-        <span>보유 종목별 배당 기준</span>
-        <span style="font-weight:500">눌러서 실제 배당 내역 보기</span>
-      </div>
-      <div id="div-holdings-list"></div>
-    </div>
-    <div id="div-history-pane" style="display:none;overflow-y:auto;flex:1;flex-direction:column">
-      <div class="mon-filters" id="div-filters"></div>
-      <div class="mon-summary num" id="div-summary" style="display:none"></div>
-      <div class="chart-card" id="div-chart" style="display:none"></div>
       <div id="div-list"></div>
     </div>
   </div>
@@ -1132,7 +1118,7 @@ window.__bootPensionApp = function () {
 
   var heroGroup = "ALL";
   var selectedAccId = null;
-  var VERSION = "v57 · 2026-12-19";
+  var VERSION = "v58 · 2026-12-21";
   var syncText = "시세 자동연동 · 5분 주기 · " + VERSION;
 
   /* ---------- v54 · 폰 시스템 뒤로가기: 팝업 → 계좌 상세 → 메인 ----------
@@ -2538,11 +2524,6 @@ window.__bootPensionApp = function () {
       var ym = r.ym || "";
       return ym.slice(0, 4) === monYearFilter || ym === prevDecYm;
     });
-    var divSum = 0, divCount = 0;
-    shown.forEach(function (r) {
-      var d = num(r.dividend);
-      if (isFinite(d) && d > 0) { divSum += d; divCount++; }
-    });
     var sumEl = document.getElementById("mon-summary");
     var yrRows = monYearFilter === "ALL" ? shown : shown.filter(function (r) { return (r.ym || "").slice(0, 4) === monYearFilter; });
 
@@ -2578,16 +2559,11 @@ window.__bootPensionApp = function () {
     var yrReturnPct = (yrProfitCnt > 0 && denom > 0) ? (yrProfitSum / denom * 100) : NaN;
 
     if (shown.length > 0) {
-      var divSumYr = 0, divCntYr = 0;
-      yrRows.forEach(function (r) {
-        var d = num(r.dividend);
-        if (isFinite(d) && d > 0) { divSumYr += d; divCntYr++; }
-      });
       sumEl.style.display = "flex";
       var rateHtml = isFinite(yrReturnPct)
         ? '<span>' + (monYearFilter === "ALL" ? '누적 수익' : monYearFilter + '년 수익률') + ' <b style="color:' + (yrProfitSum >= 0 ? 'var(--red)' : 'var(--blue)') + '">' + (yrProfitSum >= 0 ? '+' : '') + fmtEok(yrProfitSum) + ' (' + (yrReturnPct >= 0 ? '+' : '') + yrReturnPct.toFixed(1) + '%)</b></span>'
         : '<span>최근 평가액 <b>' + esc(shown[0].eval || "—") + '원</b></span>';
-      sumEl.innerHTML = '<span>기록 <b>' + yrRows.length + '개월</b>' + (divCntYr > 0 ? ' · 배당 <b>' + fmtEok(divSumYr) + '</b>' : '') + '</span>' + rateHtml;
+      sumEl.innerHTML = '<span>기록 <b>' + yrRows.length + '개월</b></span>' + rateHtml;
     } else {
       sumEl.style.display = "none";
     }
@@ -2651,7 +2627,6 @@ window.__bootPensionApp = function () {
       var pCls = pTxt.indexOf("+") === 0 ? "pos" : (pTxt.indexOf("-") === 0 ? "neg" : "zero");
       var metaParts = [];
       if (pTxt) metaParts.push('<span class="' + pCls + '">' + esc(pTxt) + '</span>');
-      if (r.dividend) metaParts.push('<span style="color:var(--sub)">배당 ' + esc(r.dividend) + '원</span>');
       return '<div class="mon-row">' +
         '<div>' +
           '<div class="mon-ym num">' + esc(r.ym) + (prevDecYm && r.ym === prevDecYm ? ' <span class="badge">전년말 기준</span>' : '') + '</div>' +
@@ -3504,8 +3479,6 @@ window.__bootPensionApp = function () {
   var divModal = document.getElementById("div-modal");
   var divEditModal = document.getElementById("div-edit-modal");
   var divMetaModal = document.getElementById("div-meta-modal");
-  var divYearFilter = "ALL";
-  var divSubTab = "forecast"; // "forecast" | "history"
   var divTaxMode = "none"; // "partial" (일반만 15.4%) | "none" (세전) | "all" (전체 15.4%)
   var divBarYear = String(new Date().getFullYear());
   var editingDivIdx = -1;
@@ -3643,7 +3616,6 @@ window.__bootPensionApp = function () {
     // 1. Compute holding-based monthly forecast (for next year or fallback months)
     var estMonthly = [0,0,0,0,0,0,0,0,0,0,0,0];
     var byStock = {};
-    var stockRows = {};
 
     tab.accounts.forEach(function (acc) {
       var taxMult = 1;
@@ -3681,10 +3653,6 @@ window.__bootPensionApp = function () {
           });
         }
         byStock[h.name] = (byStock[h.name] || 0) + annual;
-        if (!stockRows[h.name]) stockRows[h.name] = { name: h.name, qty: 0, dps: dps, months: months, timing: meta.timing, annual: 0, perShareYear: 0, kind: meta.kind || "" };
-        stockRows[h.name].qty += q;
-        stockRows[h.name].annual += annual;
-        stockRows[h.name].perShareYear = perShareYear;
       });
     });
 
@@ -3716,12 +3684,6 @@ window.__bootPensionApp = function () {
     }
 
     var totalYear = monthlySum.reduce(function (a, b) { return a + b; }, 0);
-    var subHead = document.querySelector("#div-forecast-pane .div-bars-head div div");
-    if (subHead) {
-      subHead.textContent = isNextForecast
-        ? (divBarYear + "년 예상 배당금 (보유 수량 기준)")
-        : (actualCnt > 0 ? (divBarYear + "년 배당금 (실제 기록)") : (divBarYear + "년 예상 배당금 (보유 수량 기준)"));
-    }
     // v49: 월평균은 배당이 있는 달 수가 아니라 12개월 기준(연 합계 ÷ 12)으로 통일
     document.getElementById("div-forecast-total").textContent =
       "연 " + fmt(Math.round(totalYear)) + "원 · 월평균 " + fmt(Math.round(totalYear / 12)) + "원";
@@ -3772,17 +3734,41 @@ window.__bootPensionApp = function () {
       stackLegEl.style.display = "none";
     }
 
-    var hList = Object.keys(stockRows).map(function (k) { return stockRows[k]; })
-      .sort(function (a, b) { return b.annual - a.annual; });
-    var hlEl = document.getElementById("div-holdings-list");
-    hlEl.innerHTML = hList.map(function (s) {
-      var mTxt = divKindShort(s);
-      return '<div class="div-row" data-dm-name="' + esc(s.name) + '">' +
+    // v58: 과거 '과거 배당 기록' 탭의 월별 배당 합계 리스트를 이 화면 하단으로 통합.
+    //   연도 칩(divBarYear)과 연동해 선택한 연도의 기록만 표시하고, 행을 누르면 배당 수정 팝업을 연다.
+    //   v56: 2025-12 이하는 첫 시작 기준점(YTD·시작 기준용)이라 원본 dividends 에는 그대로 두고,
+    //   리스트 집계에서만 제외한다.
+    var list = ensureTabDividends(tab).filter(function (r) {
+      return String(r.ym || "") >= "2026-01";
+    }).slice().sort(function (a, b) {
+      return (b.ym || "").localeCompare(a.ym || "");
+    });
+    var shown = list.filter(function (r) {
+      return (r.ym || "").slice(0, 4) === divBarYear;
+    });
+    var divEvalSum = calcTabTotal(tab);
+    function divAnnualRateTxt(annualAmount) {
+      if (!(divEvalSum > 0) || !(annualAmount > 0)) return "";
+      return "(연 " + (annualAmount / divEvalSum * 100).toFixed(1) + "%)";
+    }
+    var listEl = document.getElementById("div-list");
+    if (!shown.length) {
+      listEl.innerHTML = '<div style="text-align:center;color:var(--sub);padding:28px 0">등록된 배당 내역이 없어요.<br><span style="font-size:12px">상단 [+ 배당 입력]을 눌러 기록해 보세요.</span></div>';
+      return;
+    }
+    listEl.innerHTML = shown.map(function (r) {
+      var realIdx = tab.dividends.indexOf(r);
+      var rowAmt = num(r.amount) || 0;
+      var rowRateTxt = divAnnualRateTxt(rowAmt * 12);
+      return '<div class="div-row" data-div-idx="' + realIdx + '">' +
         '<div>' +
-          '<div style="font-size:13.5px;font-weight:700">' + esc(s.name) + ' <span style="font-size:11.5px;color:var(--sub);font-weight:600">' + fmt(s.qty) + '주</span></div>' +
-          '<div style="font-size:11.5px;color:var(--sub);margin-top:2px">' + esc(mTxt) + (s.perShareYear > 0 ? ' · 1년 주당 ' + fmt(s.perShareYear) + '원' : (s.dps > 0 ? ' · 주당 ' + fmt(s.dps) + '원' : '')) + '</div>' +
+          '<div style="font-size:14px;font-weight:700">' + esc(r.ym || "—") + ' <span style="font-weight:600;color:var(--sub);font-size:12px">' + esc(r.account || "") + '</span></div>' +
+          (r.note ? '<div style="font-size:12px;color:var(--sub);margin-top:2px">' + esc(r.note) + '</div>' : '') +
         '</div>' +
-        '<div class="num" style="font-size:13.5px;font-weight:800;color:' + (s.annual > 0 ? '#e67700' : 'var(--muted)') + '">' + (s.annual > 0 ? '연 ' + fmt(Math.round(s.annual)) + '원' : '미설정') + '</div>' +
+        '<div class="num" style="text-align:right;flex-shrink:0;margin-left:8px">' +
+          '<div style="font-size:14px;font-weight:800;color:#e67700">+' + fmt(Math.round(rowAmt)) + '원</div>' +
+          (rowRateTxt ? '<div class="div-row-rate">' + rowRateTxt + '</div>' : '') +
+        '</div>' +
       '</div>';
     }).join("");
   }
@@ -3812,126 +3798,11 @@ window.__bootPensionApp = function () {
     }
   }
 
+  // v58: '월별 배당 (1~12월)'·'과거 배당 기록' 탭을 하나로 통합 — 연도 칩으로 선택한 해의
+  //   월별 막대·총액과 월별 배당 합계 리스트를 한 화면(renderDivForecast)에서 함께 보여 준다.
   function renderDivModal() {
-    var forecastPane = document.getElementById("div-forecast-pane");
-    var historyPane = document.getElementById("div-history-pane");
-    var addBtn = document.getElementById("btn-add-div");
-    divModal.querySelectorAll("[data-dtab]").forEach(function (b) {
-      b.classList.toggle("active", b.dataset.dtab === divSubTab);
-    });
-    if (divSubTab === "forecast") {
-      forecastPane.style.display = "block";
-      historyPane.style.display = "none";
-      addBtn.style.display = "none";
-      renderDivForecast();
-      return;
-    }
-    forecastPane.style.display = "none";
-    historyPane.style.display = "flex";
-    addBtn.style.display = "inline-flex";
-
-    var tab = getActiveTab();
-    // v56: 2025-12 이하는 첫 시작 기준점(YTD·시작 기준용)이라 원본 dividends 에는 그대로 두고,
-    //   과거 배당 기록의 연도 칩·총 배당·월평균·연환산 배당률·그래프·리스트 집계에서만 제외한다.
-    var list = ensureTabDividends(tab).filter(function (r) {
-      return String(r.ym || "") >= "2026-01";
-    }).slice().sort(function (a, b) {
-      return (b.ym || "").localeCompare(a.ym || "");
-    });
-    document.getElementById("div-title").textContent = tab.name + " · 배당 관리";
-
-    var yearsMap = {};
-    list.forEach(function (r) {
-      var y = (r.ym || "").slice(0, 4);
-      if (y) yearsMap[y] = true;
-    });
-    var years = Object.keys(yearsMap).sort().reverse();
-    if (divYearFilter !== "ALL" && years.indexOf(divYearFilter) === -1) divYearFilter = "ALL";
-    var curDivYr = new Date().getFullYear();
-    var curDivYrStr = String(curDivYr);
-    var pastDivYrs = years.filter(function (y) { return parseInt(y, 10) < curDivYr; });
-    // v49: 연도 필터를 칩 버튼으로 (한 번에 바로 선택)
-    var fHtml = '<button type="button" data-div-yr="ALL" class="mon-chip ' + (divYearFilter === "ALL" ? "active" : "") + '">전체</button>';
-    if (years.indexOf(curDivYrStr) !== -1) {
-      fHtml += '<button type="button" data-div-yr="' + curDivYrStr + '" class="mon-chip ' + (divYearFilter === curDivYrStr ? "active" : "") + '">' + curDivYrStr + '년</button>';
-    }
-    pastDivYrs.forEach(function (y) {
-      fHtml += '<button type="button" data-div-yr="' + y + '" class="mon-chip ' + (divYearFilter === y ? "active" : "") + '">' + y + '년</button>';
-    });
-    document.getElementById("div-filters").innerHTML = fHtml;
-
-    var shown = divYearFilter === "ALL" ? list : list.filter(function (r) {
-      return (r.ym || "").slice(0, 4) === divYearFilter;
-    });
-
-    var totalDiv = 0;
-    var byYm = {};
-    shown.forEach(function (r) {
-      var a = num(r.amount) || 0;
-      totalDiv += a;
-      if (r.ym) byYm[r.ym] = (byYm[r.ym] || 0) + a;
-    });
-    var ymKeys = Object.keys(byYm).sort();
-    var avgDiv = totalDiv / 12; // v49: 월평균은 12개월 기준
-
-    // v56: 연환산 배당률 — 고정값이 아니라 매 렌더마다 지금의 dividends 데이터와 선택 계정의
-    // 현재 총 평가액(calcTabTotal)으로 다시 계산한다. + 배당 입력으로 추가·수정해도 즉시 반영된다.
-    //   · 총 배당: 기록된 월 수 기준 월평균 × 12 (12개월이 다 찬 해·2026년은 연 총배당 그대로)
-    //     예) 2026년 4,446,109원 ÷ 12개월 × 12 ÷ 평가액 72,116,545원 × 100 = 6.2%
-    //   · 월별 행: 해당 월 배당금 × 12 ÷ 평가액 × 100 (월배당률 × 12)
-    var divEvalSum = calcTabTotal(tab);
-    var divMonths = ymKeys.length;
-    function divAnnualRateTxt(annualAmount) {
-      if (!(divEvalSum > 0) || !(annualAmount > 0)) return "";
-      return "(연 " + (annualAmount / divEvalSum * 100).toFixed(1) + "%)";
-    }
-    var annualDiv = divMonths > 0 ? totalDiv / divMonths * 12 : 0;
-    var totalRateTxt = divAnnualRateTxt(annualDiv);
-
-    var sumEl = document.getElementById("div-summary");
-    if (shown.length > 0) {
-      sumEl.style.display = "flex";
-      sumEl.innerHTML = '<span>총 배당 <b>' + fmt(Math.round(totalDiv)) + '원</b>' +
-        (totalRateTxt ? ' <span class="div-rate">' + totalRateTxt + '</span>' : '') + '</span>' +
-        '<span>월평균 <b>' + fmt(Math.round(avgDiv)) + '원</b> (12개월 기준)</span>';
-    } else {
-      sumEl.style.display = "none";
-    }
-
-    var divChartEl = document.getElementById("div-chart");
-    if (ymKeys.length >= 2) {
-      var dVals = ymKeys.map(function (k) { return byYm[k]; });
-      var dLbls = ymKeys.map(function (k) { return k.slice(2); });
-      var dSvg = buildSvgLineChart([{ name: "월배당", color: "#f59f00", dashed: false, values: dVals }], dLbls);
-      var maxD = Math.max.apply(null, dVals);
-      divChartEl.style.display = "block";
-      divChartEl.innerHTML =
-        '<div class="chart-legend num"><span><i class="leg-dot" style="background:#f59f00"></i>월별 배당 추이</span>' +
-        '<span style="margin-left:auto;color:#8b95a1">최고 ' + fmt(Math.round(maxD)) + '원</span></div>' + dSvg;
-    } else {
-      divChartEl.style.display = "none";
-    }
-
-    var listEl = document.getElementById("div-list");
-    if (!shown.length) {
-      listEl.innerHTML = '<div style="text-align:center;color:var(--sub);padding:28px 0">등록된 배당 내역이 없어요.<br><span style="font-size:12px">상단 [+ 배당 입력]을 눌러 기록해 보세요.</span></div>';
-      return;
-    }
-    listEl.innerHTML = shown.map(function (r) {
-      var realIdx = tab.dividends.indexOf(r);
-      var rowAmt = num(r.amount) || 0;
-      var rowRateTxt = divAnnualRateTxt(rowAmt * 12);
-      return '<div class="div-row" data-div-idx="' + realIdx + '">' +
-        '<div>' +
-          '<div style="font-size:14px;font-weight:700">' + esc(r.ym || "—") + ' <span style="font-weight:600;color:var(--sub);font-size:12px">' + esc(r.account || "") + '</span></div>' +
-          (r.note ? '<div style="font-size:12px;color:var(--sub);margin-top:2px">' + esc(r.note) + '</div>' : '') +
-        '</div>' +
-        '<div class="num" style="text-align:right;flex-shrink:0;margin-left:8px">' +
-          '<div style="font-size:14px;font-weight:800;color:#e67700">+' + fmt(Math.round(rowAmt)) + '원</div>' +
-          (rowRateTxt ? '<div class="div-row-rate">' + rowRateTxt + '</div>' : '') +
-        '</div>' +
-      '</div>';
-    }).join("");
+    document.getElementById("div-title").textContent = getActiveTab().name + " · 배당 관리";
+    renderDivForecast();
   }
 
   function openDivEditModal(idx) {
@@ -3964,17 +3835,10 @@ window.__bootPensionApp = function () {
   }
 
   document.getElementById("btn-open-div").addEventListener("click", function () {
-    divYearFilter = "ALL";
     renderDivModal();
     modalOpenUI("div-modal");
   });
-  divModal.querySelectorAll("[data-dtab]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      divSubTab = b.dataset.dtab;
-      renderDivModal();
-    });
-  });
-    document.getElementById("div-bar-years").addEventListener("click", function (e) {
+  document.getElementById("div-bar-years").addEventListener("click", function (e) {
     var b = e.target.closest("[data-dbyr]");
     if (!b) return;
     divBarYear = b.dataset.dbyr;
@@ -4109,12 +3973,6 @@ window.__bootPensionApp = function () {
     modalOpenUI("div-meta-modal");
   }
 
-  document.getElementById("div-holdings-list").addEventListener("click", function (e) {
-    var row = e.target.closest("[data-dm-name]");
-    if (!row) return;
-    var name = row.dataset.dmName;
-    openDivMetaModal(name, getDivMeta(getActiveTab(), name));
-  });
   document.getElementById("m-dm-dps").addEventListener("input", renderDivMetaModal);
   var _dmx = document.getElementById("dm-close-x");
   if (_dmx) _dmx.addEventListener("click", function () { modalCloseUI("div-meta-modal"); });
@@ -4144,12 +4002,6 @@ window.__bootPensionApp = function () {
 
   document.getElementById("div-close").addEventListener("click", function () { modalCloseUI("div-modal"); });
   divModal.addEventListener("click", function (e) { if (e.target === divModal) modalCloseUI("div-modal"); });
-  document.getElementById("div-filters").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-div-yr]");
-    if (!b) return;
-    divYearFilter = b.dataset.divYr;
-    renderDivModal();
-  });
   document.getElementById("btn-add-div").addEventListener("click", function () { openDivEditModal(-1); });
   document.getElementById("div-list").addEventListener("click", function (e) {
     var row = e.target.closest("[data-div-idx]");
