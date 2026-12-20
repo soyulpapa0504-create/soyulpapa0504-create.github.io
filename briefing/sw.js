@@ -1,15 +1,15 @@
 /* ☀️ 아침 브리핑 — 서비스워커
-   v13 · 2026-12-20
-   · 화면(HTML 탐색 요청)은 **네트워크 우선**: 온라인이면 항상 서버의 최신 파일을 받고(HTTP 캐시도 건너뜀),
-     오프라인일 때만 마지막으로 받아 둔 화면을 보여 줍니다.
+   v14 · 2026-12-20
+   · 화면(HTML 탐색 요청)과 시세 데이터(./market-1y.json)는 **네트워크 우선**: 온라인이면 항상 서버의 최신 파일을 받고(HTTP 캐시도 건너뜀),
+     오프라인일 때만 마지막으로 받아 둔 화면·시세를 보여 줍니다.
    · 아이콘·manifest 같은 정적 파일만 캐시 우선(뒤에서 조용히 갱신)
    · 다른 출처(Apps Script JSONP 등)는 건드리지 않습니다.
    · 캐시 이름에 이 앱만의 접두사(briefing-)를 써서, 다른 앱(gagebu·pension…)의 캐시를 지우지 않습니다. */
-var VERSION = 'v13-2026-12-20';
+var VERSION = 'v14-2026-12-20';
 var PREFIX = 'briefing-';
 var CACHE = PREFIX + VERSION;
 var LEGACY = [];
-var SHELL = ['index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+var SHELL = ['index.html', 'market-1y.json', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
@@ -41,7 +41,8 @@ self.addEventListener('fetch', function (e) {
   if (url.origin !== self.location.origin) return;   /* 외부(Apps Script)는 그대로 통과 */
 
   var isHTML = req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') >= 0;
-  if (isHTML) {
+  var isMarket = /\/market-1y\.json$/.test(url.pathname);
+  if (isHTML || isMarket) {
     e.respondWith(
       fetch(new Request(req.url, { cache: 'no-store', credentials: 'same-origin' }))
         .then(function (res) {
@@ -53,7 +54,9 @@ self.addEventListener('fetch', function (e) {
         })
         .catch(function () {
           return caches.match(req).then(function (hit) {
-            return hit || caches.match('index.html') || caches.match('/briefing/index.html');
+            if (hit) return hit;
+            if (isMarket) return new Response('{"ok":false,"indices":[]}', { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+            return caches.match('index.html') || caches.match('/briefing/index.html');
           });
         })
     );

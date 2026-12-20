@@ -240,12 +240,21 @@
   .p-days { display: flex; gap: 4px; margin-top: 3px; padding-left: 60px; flex-wrap: wrap; }
 
   /* ---------- 7. 증시 ---------- */
-  .idx-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
-  .idx { background: #f7f8fa; border-radius: 12px; padding: 8px 10px; }
-  .idx .ix-n { font-size: 11px; color: var(--sub); font-weight: 700; }
-  .idx .ix-v { font-size: 13.5px; font-weight: 800; margin-top: 1px; letter-spacing: -0.01em; }
-  .idx .ix-v.up { color: #d92d3a; }
-  .idx .ix-v.down { color: #1b64da; }
+  /* v14 · 주요증시 5종(나스닥·금·원/1달러·원/100엔·인도) + 1년 라인 그래프 */
+  .mkt-list { display: flex; flex-direction: column; gap: 7px; }
+  .mkt { background: #f7f8fa; border-radius: 13px; padding: 9px 11px 7px; }
+  .mkt-h { display: flex; align-items: baseline; gap: 6px; }
+  .mkt-n { font-size: 12.5px; font-weight: 800; color: #333d4b; letter-spacing: -0.01em; }
+  .mkt-v { margin-left: auto; font-size: 14px; font-weight: 800; letter-spacing: -0.01em; color: var(--text); }
+  .mkt-c { font-size: 11.5px; font-weight: 800; }
+  .mkt-c.up { color: #d92d3a; }
+  .mkt-c.down { color: #1b64da; }
+  .mkt-spark { display: block; width: 100%; height: 44px; margin-top: 4px; }
+  .mkt-f { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .mkt-f .mkt-y { font-weight: 800; }
+  .mkt-y.up { color: #d92d3a; }
+  .mkt-y.down { color: #1b64da; }
+  .mkt-lh { margin-left: auto; }
   .news { margin-top: 10px; }
   .nw { padding: 9px 0; border-top: 1px solid var(--line); }
   .nw-t { font-size: 13.2px; font-weight: 800; line-height: 1.4; letter-spacing: -0.01em; }
@@ -364,7 +373,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v13 · 2026-12-20</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v14 · 2026-12-20</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -413,7 +422,7 @@
 
   var CACHE_KEY = 'briefing_cache_v1';
   var CHECK_PREFIX = 'briefing_check_v1_';
-  var state = { dates: [], items: [], idx: -1, selected: '', today: '', serverToday: '', fromCache: false, cacheAt: '', liveEv: null, livePension: null, tab: 'overview' };
+  var state = { dates: [], items: [], idx: -1, selected: '', today: '', serverToday: '', fromCache: false, cacheAt: '', liveEv: null, livePension: null, market1y: null, tab: 'overview' };
   var cbSeq = 0;
   var lastLoadAt = 0;
 
@@ -525,9 +534,23 @@
     render();
   }
 
+  /* v14 · 주요증시 5종 1년 시세(./market-1y.json) — 날짜별 브리핑과 별개로 최신 1년 그래프를 불러옴 */
+  function loadMarket1y() {
+    if (!window.fetch) return;
+    fetch('./market-1y.json', { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      if (!j || !j.indices || !j.indices.length) return;
+      state.market1y = j;
+      if (state.tab === 'pension' && state.items.length) render();
+    }).catch(function () {});
+  }
+
   function load(manual, auto) {
     if (state.loading) return;
     state.loading = true;
+    loadMarket1y();
     if ($btnRefresh && manual) $btnRefresh.classList.add('spin');
     return jsonp({ action: 'get', days: 14 }, 20000).then(function (r) {
       state.loading = false;
@@ -570,7 +593,7 @@
     $btnToday.disabled = isToday && state.idx === state.dates.length - 1;
     $syncInfo.textContent = state.fromCache ? ('저장본 ' + (state.cacheAt || '')) : (state.cacheAt ? state.cacheAt + ' 동기화' : '');
     var latest = state.dates[state.dates.length - 1] || '2026-12-19';
-    $verBadge.textContent = 'v13 · ' + latest;
+    $verBadge.textContent = 'v14 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -651,7 +674,7 @@
     for (var gi = 0; gi < gotos.length; gi++) {
       gotos[gi].addEventListener('click', function () { selectTab(this.getAttribute('data-goto')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v13 · 2026-12-20';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v14 · 2026-12-20';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -1027,17 +1050,108 @@
   }
 
   /* 7. 증시 */
+  /* v14 · 주요증시는 나스닥·금·원/1달러·원/100엔·인도 5종만, 각각 1년 라인 그래프와 함께.
+     데이터: state.market1y(./market-1y.json), 시트 d.market.indices[]에 points가 있으면 그것을 우선. */
+  var MARKET_FIVE = [
+    { key: 'nasdaq', name: '나스닥' },
+    { key: 'gold', name: '금' },
+    { key: 'usdkrw', name: '원/1달러' },
+    { key: 'jpykrw100', name: '원/100엔' },
+    { key: 'india', name: '인도' }
+  ];
+  function marketKeyOf(ix) {
+    if (!ix) return null;
+    var k = String(ix.key || '');
+    for (var i = 0; i < MARKET_FIVE.length; i++) if (MARKET_FIVE[i].key === k) return k;
+    var n = String(ix.name || '').trim();
+    if (/나스닥|NASDAQ|IXIC/i.test(n)) return 'nasdaq';
+    if (/인도|니프티|NIFTY|NSEI/i.test(n)) return 'india';
+    if (/100\s*엔|엔\s*\/\s*100|엔화/i.test(n)) return 'jpykrw100';
+    if (/달러|USD\s*\/?\s*KRW|KRW=X/i.test(n)) return 'usdkrw';
+    if (/금\s*\(|금\s*선물|금값|국제\s*금|^금$|GOLD|GC=F/i.test(n)) return 'gold';
+    return null;
+  }
+  function marketList(m) {
+    var saved = (state.market1y && state.market1y.indices) || [];
+    var byKey = {};
+    saved.forEach(function (x) { var k = marketKeyOf(x); if (k) byKey[k] = x; });
+    ((m && m.indices) || []).forEach(function (x) {
+      var k = marketKeyOf(x);
+      if (k && x && x.points && x.points.length) byKey[k] = x;   /* 시트의 points 우선 */
+    });
+    var rows = [];
+    MARKET_FIVE.forEach(function (f) {
+      var x = byKey[f.key];
+      if (x) rows.push({ key: f.key, name: f.name, raw: x });
+    });
+    return { rows: rows, asOf: (state.market1y && state.market1y.asOf) || '' };
+  }
+  function fmtDec(v, dec) {
+    var n = Number(v);
+    if (!isFinite(n)) return '';
+    return n.toLocaleString('ko-KR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+  function marketPointLabel(it) {
+    var pfx = it.key === 'gold' ? '$' : '';
+    var dec = it.key === 'jpykrw100' ? 1 : 0;
+    return '저 ' + pfx + fmtDec(it.low1y, dec) + ' · 고 ' + pfx + fmtDec(it.high1y, dec);
+  }
+  function marketSparkSvg(pts, up, id) {
+    if (!pts || pts.length < 2) return '';
+    var w = 320, h = 44, pad = 3;
+    var min = Infinity, max = -Infinity;
+    pts.forEach(function (v) { v = Number(v); if (v < min) min = v; if (v > max) max = v; });
+    if (!isFinite(min) || !isFinite(max)) return '';
+    var span = (max - min) || 1, n = pts.length, step = (w - pad * 2) / (n - 1);
+    var d = '';
+    for (var i = 0; i < n; i++) {
+      var x = (pad + i * step).toFixed(1);
+      var y = (pad + (h - pad * 2) * (1 - (Number(pts[i]) - min) / span)).toFixed(1);
+      d += (i ? 'L' : 'M') + x + ' ' + y;
+    }
+    var col = up ? '#f04452' : '#3182f6';
+    var gid = 'mktg-' + id;
+    return '<svg class="mkt-spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true">'
+      + '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0%" stop-color="' + col + '" stop-opacity="0.24"/>'
+      + '<stop offset="100%" stop-color="' + col + '" stop-opacity="0"/>'
+      + '</linearGradient></defs>'
+      + '<path d="' + d + ' L' + (pad + (n - 1) * step).toFixed(1) + ' ' + h + ' L' + pad + ' ' + h + ' Z" fill="url(#' + gid + ')"/>'
+      + '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'
+      + '</svg>';
+  }
+  function renderMarketRow(f, x) {
+    x = x || {};
+    var chg = Number(x.changePct), yr = Number(x.yearChangePct);
+    var hasChg = x.changePct !== undefined && x.changePct !== null && isFinite(chg);
+    var hasYr = x.yearChangePct !== undefined && x.yearChangePct !== null && isFinite(yr);
+    var dayCls = hasChg ? (chg > 0 ? 'up' : chg < 0 ? 'down' : '') : '';
+    var yrCls = hasYr ? (yr > 0 ? 'up' : yr < 0 ? 'down' : '') : '';
+    var h = '<div class="mkt" data-key="' + esc(f.key) + '">';
+    h += '<div class="mkt-h"><span class="mkt-n">' + esc(f.name) + '</span>'
+      + '<span class="mkt-v num">' + esc(x.value !== undefined && x.value !== null ? x.value : '-') + '</span>'
+      + (hasChg ? '<span class="mkt-c num ' + dayCls + '">' + (chg > 0 ? '+' : '') + chg.toFixed(2) + '%</span>' : '')
+      + '</div>';
+    if (x.points && x.points.length >= 2) h += marketSparkSvg(x.points, !hasYr || yr >= 0, f.key);
+    h += '<div class="mkt-f num">'
+      + (hasYr ? '<span class="mkt-y ' + yrCls + '">1년 ' + (yr > 0 ? '+' : '') + yr.toFixed(2) + '%</span>' : '')
+      + (x.low1y !== undefined && x.low1y !== null && x.high1y !== undefined && x.high1y !== null && isFinite(Number(x.low1y)) && isFinite(Number(x.high1y))
+        ? '<span class="mkt-lh">' + esc(marketPointLabel({ key: f.key, low1y: x.low1y, high1y: x.high1y })) + '</span>' : '')
+      + '</div>';
+    h += '</div>';
+    return h;
+  }
   function renderMarket(m) {
     m = m || {};
     var h = '<section class="card">';
     h += '<div class="card-h"><h2>📰 증시 &amp; 보유 종목 기사</h2></div>';
     if (m.summary) h += '<div class="small" style="font-weight:800;color:#4e5968;margin-bottom:8px">' + esc(m.summary) + '</div>';
-    if (m.indices && m.indices.length) {
-      h += '<div class="idx-grid">';
-      m.indices.forEach(function (ix) {
-        h += '<div class="idx"><div class="ix-n">' + esc(ix.name) + '</div><div class="ix-v num ' + (ix.up ? 'up' : 'down') + '">' + esc(ix.value) + '</div></div>';
-      });
+    var ml = marketList(m);
+    if (ml.rows.length) {
+      h += '<div class="mkt-list">';
+      ml.rows.forEach(function (r) { h += renderMarketRow(r, r.raw); });
       h += '</div>';
+      if (ml.asOf) h += '<div class="small muted num" style="text-align:right;font-weight:600;margin-top:5px">1년 그래프 · ' + esc(String(ml.asOf).replace(/-/g, '.')) + ' 기준</div>';
     }
     if (m.news && m.news.length) {
       h += '<div class="news">';
