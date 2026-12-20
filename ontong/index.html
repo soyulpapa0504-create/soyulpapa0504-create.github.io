@@ -269,10 +269,11 @@
   .lim-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 3px; }
   .lim-head > span:first-child { font-size: 10.5px; font-weight: 700; color: var(--sub); }
   .lim-head em { font-style: normal; color: var(--muted); font-weight: 700; margin-left: 0; }
-  .lim-head .lim-cap { flex: none; font-size: 10px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+  .lim-head .lim-cap { flex: none; font-size: 10px; font-weight: 800; color: var(--sub); white-space: nowrap; }
   .lim-inline { display: flex; align-items: center; gap: 7px; }
-  .lim-inline input { flex: 1; min-width: 0; border: 1.5px solid #e3e8ee; background: #fff; border-radius: 9px; padding: 5px 8px; font-size: 14.5px; font-weight: 800; color: var(--text); outline: none; letter-spacing: -0.02em; }
-  .lim-inline input:focus { border-color: var(--blue); }
+  /* 한도 사용액 — 옆의 자동 계산 박스(캐시백 적용률)와 같은 회색 박스 (값은 직접 고칠 수 있음) */
+  .lim-inline input { flex: 1; min-width: 0; border: 1.5px solid #e6eaef; background: #eef1f4; border-radius: 10px; padding: 5px 8px; font-size: 14px; font-weight: 800; color: var(--sub); outline: none; letter-spacing: -0.02em; }
+  .lim-inline input:focus { border-color: var(--blue); background: #e8ecf0; }
   .lim-rem { flex: none; font-size: 11px; font-weight: 800; color: var(--sub); text-align: right; line-height: 1.25; white-space: nowrap; }
   .lim-box.over .lim-rem { color: var(--red); }
   .lim-bar { height: 3px; margin-top: 4px; border-radius: 99px; background: #e3e8ee; overflow: hidden; }
@@ -299,7 +300,7 @@
   <div class="tb-inner">
     <div class="tb-row1">
       <div class="brand">💳 지역화폐 잔액</div>
-      <span class="ver" id="verBadge">v11 · 2026-12-20</span>
+      <span class="ver" id="verBadge">v12 · 2026-12-21</span>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -324,7 +325,7 @@
     </div>
     <div class="sheet-body" id="editBody">
       <div class="type-chips" id="editTypeChips"></div>
-      <label class="field"><span>금액 (원)</span><input id="editAmount" type="tel" inputmode="numeric" placeholder="0" autocomplete="off"></label>
+      <label class="field"><span>금액 (원)</span><input id="editAmount" type="text" inputmode="numeric" placeholder="0" autocomplete="off"></label>
       <div class="quick-chips" id="editQuick">
         <button type="button" data-q="10000">+1만</button>
         <button type="button" data-q="50000">+5만</button>
@@ -356,9 +357,9 @@
     <div class="sheet-body amt-body" id="amtBody">
       <div class="amt-top">
         <div class="amt-grid">
-          <label class="field"><span>충전금액 (원)</span><input id="amtCharge" type="tel" inputmode="numeric" placeholder="0" autocomplete="off" enterkeyhint="next"></label>
-          <label class="field"><span>정책지원금 (원)</span><input id="amtPolicy" type="tel" inputmode="numeric" placeholder="0" autocomplete="off" enterkeyhint="next"></label>
-          <label class="field"><span>캐시백 (원)</span><input id="amtCash" type="tel" inputmode="numeric" placeholder="0" autocomplete="off" enterkeyhint="next"></label>
+          <label class="field"><span>충전금액 (원)</span><input id="amtCharge" type="text" inputmode="numeric" placeholder="0" autocomplete="off" enterkeyhint="next"></label>
+          <label class="field"><span>정책지원금 (원)</span><input id="amtPolicy" type="text" inputmode="numeric" placeholder="0" autocomplete="off" enterkeyhint="next"></label>
+          <label class="field"><span>캐시백 (원)</span><input id="amtCash" type="text" inputmode="numeric" placeholder="0" autocomplete="off" enterkeyhint="next"></label>
           <div class="field locked"><span>캐시백 적용율 (%)</span>
             <div class="ro-box" id="amtRate" role="textbox" aria-readonly="true" aria-label="캐시백 적용율 자동 반영 · 수정 불가" title="자동 반영 · 수정 불가">
               <span class="ro-val num" id="amtRateVal">0%</span>
@@ -370,7 +371,7 @@
         <div class="lim-box" id="amtLimBox">
           <div class="lim-head"><span><em id="amtLimMonth">12월</em> 한도 사용액</span><span class="lim-cap num" id="amtLimCap">한도 0원</span></div>
           <div class="lim-inline">
-            <input id="amtLimit" type="tel" inputmode="numeric" placeholder="0" autocomplete="off" enterkeyhint="done" aria-label="이번 달 한도 사용액 (원)">
+            <input id="amtLimit" type="text" inputmode="numeric" placeholder="0" autocomplete="off" enterkeyhint="done" aria-label="이번 달 한도 사용액 (원)">
             <div class="lim-rem num" id="amtLimRem">남은 0원</div>
           </div>
           <div class="lim-bar"><i id="amtLimBar" style="width:0%"></i></div>
@@ -474,6 +475,40 @@
     var t = String(v === null || v === undefined ? '' : v).replace(/[,\s%]/g, '');
     if (t === '' || t === '-' || t === '+') return NaN;
     var n = Number(t);
+    return isFinite(n) ? n : NaN;
+  }
+  /* 입력칸 천단위 쉼표 — 보여 줄 때만 쉼표를 넣고, 저장·계산 때는 amountVal()로 숫자만 남겨 읽는다 */
+  function commaDigits(raw, allowNeg) {
+    var s = String(raw === null || raw === undefined ? '' : raw).replace(/[^\d-]/g, '');
+    var neg = !!allowNeg && s.charAt(0) === '-';
+    var d = s.replace(/-/g, '');
+    if (d === '') return neg ? '-' : '';
+    d = d.replace(/^0+(?=\d)/, '');
+    return (neg ? '-' : '') + d.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function setAmountValue(el, v, allowNeg) {
+    if (!el) return;
+    el.value = commaDigits(String(v === null || v === undefined ? '' : v), allowNeg);
+  }
+  function formatAmountLive(el, allowNeg) {
+    if (!el) return;
+    var before = el.value;
+    var pos = null;
+    try { pos = el.selectionStart; } catch (e) {}
+    var keep = pos === null ? null : before.slice(0, pos).replace(/[^\d-]/g, '').length;
+    var out = commaDigits(before, allowNeg);
+    if (out === before) return;
+    el.value = out;
+    if (keep !== null) {
+      var i = 0, c = 0;
+      while (i < out.length && c < keep) { if (/[\d-]/.test(out.charAt(i))) c++; i++; }
+      try { el.setSelectionRange(i, i); } catch (e) {}
+    }
+  }
+  function amountVal(el) {
+    var raw = String(el && el.value !== undefined && el.value !== null ? el.value : '').replace(/[^\d-]/g, '');
+    if (raw === '' || raw === '-') return NaN;
+    var n = Number(raw);
     return isFinite(n) ? n : NaN;
   }
   function won(n) { return Math.round(Number(n) || 0).toLocaleString('ko-KR') + '원'; }
@@ -895,11 +930,11 @@
   }
   function paintAmt() {
     if (!amtAcc) return;
-    document.getElementById('amtCharge').value = String(Math.round(chargeOf(amtAcc)));
-    document.getElementById('amtPolicy').value = String(Math.round(policyOf(amtAcc)));
-    document.getElementById('amtCash').value = String(Math.round(cashOf(amtAcc)));
+    setAmountValue(document.getElementById('amtCharge'), Math.round(chargeOf(amtAcc)), false);
+    setAmountValue(document.getElementById('amtPolicy'), Math.round(policyOf(amtAcc)), false);
+    setAmountValue(document.getElementById('amtCash'), Math.round(cashOf(amtAcc)), false);
     document.getElementById('amtRateVal').textContent = rateLabel(amtAcc);
-    document.getElementById('amtLimit').value = String(Math.max(0, Math.round(monthUseParts(amtAcc, ymOfToday()).total)));
+    setAmountValue(document.getElementById('amtLimit'), Math.max(0, Math.round(monthUseParts(amtAcc, ymOfToday()).total)), false);
     paintNote();
     paintAmtPreview();
     renderAmtHist();
@@ -959,10 +994,10 @@
     doCloseAmt();
   }
   function readAmtInputs() {
-    var c = num(document.getElementById('amtCharge').value);
-    var p = num(document.getElementById('amtPolicy').value);
-    var k = num(document.getElementById('amtCash').value);
-    var l = num(document.getElementById('amtLimit').value);
+    var c = amountVal(document.getElementById('amtCharge'));
+    var p = amountVal(document.getElementById('amtPolicy'));
+    var k = amountVal(document.getElementById('amtCash'));
+    var l = amountVal(document.getElementById('amtLimit'));
     if (!isFinite(c)) c = 0;
     if (!isFinite(p)) p = 0;
     if (!isFinite(k)) k = 0;
@@ -996,7 +1031,7 @@
     var ym = ymOfToday();
     var cap = limitOf(amtAcc);
     var parts = monthUseParts(amtAcc, ym);
-    var v = num(document.getElementById('amtLimit').value);
+    var v = amountVal(document.getElementById('amtLimit'));
     var used = (isFinite(v) && v >= 0) ? Math.round(v) : Math.max(0, Math.round(parts.total));
     var rem = cap - used;
     var over = rem < 0;
@@ -1091,7 +1126,7 @@
   }
 
   /* ---------- 내역 수정 모달 ---------- */
-  var edit = { mode: 'edit', id: null, type: '충전', deleted: false };
+  var edit = { mode: 'edit', id: null, type: '충전', deleted: false, neg: false };
 
   function paintTypeChips() {
     var html = '';
@@ -1126,7 +1161,7 @@
       cbCheck.disabled = true;
       cbWrap.classList.add('off');
     }
-    var a = Math.abs(num(document.getElementById('editAmount').value));
+    var a = Math.abs(amountVal(document.getElementById('editAmount')));
     var cb = isFinite(a) ? Math.round(a * rate / 100) : 0;
     cbPrev.textContent = (cbCheck.checked && rate > 0 && cb > 0) ? ('+' + cb.toLocaleString('ko-KR') + '원') : '';
   }
@@ -1142,7 +1177,8 @@
     edit.type = item.type || '충전';
     edit.deleted = false;
     document.getElementById('editTitle').textContent = '내역 수정 · ' + labelOf(item.account);
-    document.getElementById('editAmount').value = (edit.type === '충전' || edit.type === '사용') ? Math.abs(item.amount) : item.amount;
+    edit.neg = (edit.type !== '충전' && edit.type !== '사용');
+    setAmountValue(document.getElementById('editAmount'), edit.neg ? item.amount : Math.abs(item.amount), edit.neg);
     document.getElementById('editDate').value = item.date || todayStr();
     document.getElementById('editMemo').value = item.memo || '';
     var delBtn = document.getElementById('editDelete');
@@ -1169,7 +1205,7 @@
   }
 
   function submitEdit() {
-    var amtRaw = num(document.getElementById('editAmount').value);
+    var amtRaw = amountVal(document.getElementById('editAmount'));
     if (!isFinite(amtRaw) || amtRaw === 0) { toast('금액을 입력해 주세요'); return; }
     var type = edit.type;
     var amt = amtRaw;
@@ -1251,18 +1287,25 @@
     var b = e.target.closest('[data-type]');
     if (!b) return;
     edit.type = b.getAttribute('data-type');
+    edit.neg = (edit.type !== '충전' && edit.type !== '사용');
     paintTypeChips();
   });
   document.getElementById('editQuick').addEventListener('click', function (e) {
     var b = e.target.closest('[data-q]');
     if (!b) return;
     var inp = document.getElementById('editAmount');
-    var cur = num(inp.value);
+    var cur = amountVal(inp);
     var q = Number(b.getAttribute('data-q'));
-    inp.value = (isFinite(cur) ? cur : 0) + q;
+    setAmountValue(inp, (isFinite(cur) ? cur : 0) + q, !!edit.neg);
     updateCbRow();
   });
-  document.getElementById('editAmount').addEventListener('input', updateCbRow);
+  document.getElementById('editAmount').addEventListener('input', function () {
+    formatAmountLive(this, !!edit.neg);
+    updateCbRow();
+  });
+  document.getElementById('editAmount').addEventListener('blur', function () {
+    formatAmountLive(this, !!edit.neg);
+  });
   document.getElementById('cbCheck').addEventListener('change', updateCbRow);
 
   document.getElementById('amtClose').addEventListener('click', closeAmt);
@@ -1271,7 +1314,8 @@
   document.getElementById('amtSave').addEventListener('click', submitAmt);
   ['amtCharge', 'amtPolicy', 'amtCash'].forEach(function (id, i, arr) {
     var el = document.getElementById(id);
-    el.addEventListener('input', paintAmtPreview);
+    el.addEventListener('input', function () { formatAmountLive(el, false); paintAmtPreview(); });
+    el.addEventListener('blur', function () { formatAmountLive(el, false); });
     el.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter') return;
       e.preventDefault();
@@ -1285,8 +1329,10 @@
       }
     });
   });
-  document.getElementById('amtLimit').addEventListener('input', paintAmtPreview);
-  document.getElementById('amtLimit').addEventListener('keydown', function (e) {
+  var $amtLimit = document.getElementById('amtLimit');
+  $amtLimit.addEventListener('input', function () { formatAmountLive($amtLimit, false); paintAmtPreview(); });
+  $amtLimit.addEventListener('blur', function () { formatAmountLive($amtLimit, false); });
+  $amtLimit.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter') return;
     e.preventDefault();
     submitAmt();
