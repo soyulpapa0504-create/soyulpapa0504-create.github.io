@@ -353,6 +353,10 @@
   .oil-num { font-size: 12px; color: var(--sub); font-weight: 600; margin-top: 3px; line-height: 1.45; }
   .oil-bar { margin-top: 6px; }
   .oil-bar > i { background: var(--orange); }
+  /* v15 · 에어컨 필터 5,000km 교체 시기 — 500km 이내 임박 시 빨강 */
+  .oil-h .oil-num { margin-top: 0; }
+  .oil-item { margin-top: 9px; padding-top: 9px; border-top: 1px dashed var(--line); }
+  .oil-bar.soon > i { background: var(--red); }
   .w-caution { margin-top: 10px; padding: 10px 12px; border-radius: 14px; font-size: 12.3px; font-weight: 700; line-height: 1.5; }
   .w-caution.ok { background: var(--green-bg); color: #007a4d; }
   .w-caution.warn { background: #fff1e0; color: #8a4b00; }
@@ -373,7 +377,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v14 · 2026-12-20</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v15 · 2026-12-20</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -593,7 +597,7 @@
     $btnToday.disabled = isToday && state.idx === state.dates.length - 1;
     $syncInfo.textContent = state.fromCache ? ('저장본 ' + (state.cacheAt || '')) : (state.cacheAt ? state.cacheAt + ' 동기화' : '');
     var latest = state.dates[state.dates.length - 1] || '2026-12-19';
-    $verBadge.textContent = 'v14 · ' + latest;
+    $verBadge.textContent = 'v15 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -674,7 +678,7 @@
     for (var gi = 0; gi < gotos.length; gi++) {
       gotos[gi].addEventListener('click', function () { selectTab(this.getAttribute('data-goto')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v14 · 2026-12-20';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v15 · 2026-12-20';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -1401,22 +1405,37 @@
     return gotoBtn('weather', '☔', '날씨 · 비/눈 주의', '<span>' + esc(vTxt) + '</span>', esc(dTxt), 'blue');
   }
   /* 자동차 체크포인트: 충전 필요·주유 필요·엔진오일 교체 필요만 */
-  function computeOil(d) {
-    var odo = null;
-    if (d && d.ev) {
-      odo = numOrNull(d.ev.sorento && d.ev.sorento.odo);
-      if (odo === null && d.ev.odo) odo = numOrNull(d.ev.odo.sorento);
-      if (odo === null && d.ev.sorento) odo = numOrNull(d.ev.sorento.odometer);
-    }
+  function computeOil(d, ev) {
+    var odo = null, casperOdo = null;
+    [ev || {}, (d && d.ev) || {}].forEach(function (e) {
+      if (odo === null) odo = numOrNull(e.sorento && e.sorento.odo);
+      if (odo === null && e.odo) odo = numOrNull(e.odo.sorento);
+      if (odo === null && e.sorento) odo = numOrNull(e.sorento.odometer);
+      if (casperOdo === null) casperOdo = numOrNull(e.casper && e.casper.odo);
+      if (casperOdo === null && e.odo) casperOdo = numOrNull(e.odo.casper);
+      if (casperOdo === null && e.casper) casperOdo = numOrNull(e.casper.odometer);
+    });
     if (odo === null && d && d.engineOil) odo = numOrNull(d.engineOil.sorentoKm || d.engineOil.odo);
+    if (casperOdo === null && d && d.engineOil) casperOdo = numOrNull(d.engineOil.casperKm || d.engineOil.casperOdo);
     var isBase = false;
     if (odo === null) { odo = 84754; isBase = true; }
+    var casperIsBase = false;
+    if (casperOdo === null) { casperOdo = 13495; casperIsBase = true; }
     var next = Math.ceil((odo + 1) / 10000) * 10000;
+    /* v15 · 에어컨 필터는 5,000km 단위 — next = ceil((odo + 1) / 5000) * 5000 */
+    var filterNext = Math.ceil((odo + 1) / 5000) * 5000;
+    var casperFilterNext = Math.ceil((casperOdo + 1) / 5000) * 5000;
     var mentions = [];
     ((d && d.checklist) || []).forEach(function (c) { if (/엔진오일|오일 교체/.test(String(c.text || ''))) mentions.push(c.text); });
     ((d && d.schedule) || []).forEach(function (s) { if (/엔진오일|오일 교체/.test(String((s.title || '') + ' ' + (s.detail || '')))) mentions.push(s.title + (s.detail ? ' — ' + s.detail : '')); });
     ((d && d.notifications) || []).forEach(function (n) { if (/엔진오일|오일 교체/.test(String((n.title || '') + ' ' + (n.detail || '')))) mentions.push(n.title + (n.detail ? ' — ' + n.detail : '')); });
-    return { odo: odo, next: next, remain: next - odo, isBase: isBase, mentions: mentions };
+    return {
+      odo: odo, next: next, remain: next - odo, isBase: isBase,
+      casperOdo: casperOdo, casperIsBase: casperIsBase,
+      filterNext: filterNext, filterRemain: filterNext - odo,
+      casperFilterNext: casperFilterNext, casperFilterRemain: casperFilterNext - casperOdo,
+      mentions: mentions
+    };
   }
   /* v9 · 쏘렌토 온통대전 7만 원 입금 완료 판정
      - ev.sorentoPaid === true, ev.sorento.ontongReady === true, 또는 ontongAvailable/ontongChargePlusPolicy >= 70000
@@ -1723,19 +1742,41 @@
     h += '</section>';
     return h;
   }
-  function renderEngineOilCard(d) {
-    var oil = computeOil(d);
+  /* v15 · 엔진오일(1만 km) + 에어컨 필터(5천 km) 교체 시기 — 두 차 누적 km로 자동 계산, 필터 500km 이내면 임박 빨강 */
+  function renderEngineOilCard(ctx) {
+    var oil = computeOil(ctx.d, ctx.ev);
     var odoS = oil.odo, next = oil.next, remain = oil.remain, isBase = oil.isBase;
     var pct = ((odoS % 10000) / 10000) * 100;
     if (!isFinite(pct)) pct = 0;
+    var fNext = oil.filterNext, fRemain = oil.filterRemain;
+    var fPct = ((odoS % 5000) / 5000) * 100;
+    if (!isFinite(fPct)) fPct = 0;
+    var fSoon = fRemain <= 500;
+    var odoC = oil.casperOdo, cNext = oil.casperFilterNext, cRemain = oil.casperFilterRemain;
+    var cPct = ((odoC % 5000) / 5000) * 100;
+    if (!isFinite(cPct)) cPct = 0;
+    var cSoon = cRemain <= 500;
+    function filterRow(n, r, p, soon) {
+      return '<div class="oil-item">'
+        + '<div class="oil-h"><b>❄️ 에어컨 필터</b><span class="chip ' + (soon ? 'c-red' : 'c-orange') + ' num">' + (soon ? '교체 임박 · ' : '') + fmtKm(n) + 'km까지 ' + fmtKm(r) + 'km</span></div>'
+        + '<div class="oil-num num">다음 교체 ' + fmtKm(n) + 'km (그다음 ' + fmtKm(n + 5000) + 'km)</div>'
+        + '<div class="bar oil-bar' + (soon ? ' soon' : '') + '"><i style="width:' + Math.max(0, Math.min(100, p)).toFixed(1) + '%"></i></div>'
+        + '</div>';
+    }
     var h = '<section class="card">';
-    h += '<div class="card-h"><h2>🛢️ 엔진오일 교체 시기</h2><span class="card-sub">쏘렌토 1만 km마다</span></div>';
+    h += '<div class="card-h"><h2>🛢️ 엔진오일 · 에어컨 필터 교체</h2><span class="card-sub">1만 · 5천 km</span></div>';
     h += '<div class="oil-block">'
-      + '<div class="oil-h"><b>쏘렌토</b><span class="chip ' + (remain <= 1000 ? 'c-red' : 'c-orange') + ' num">' + fmtKm(next) + 'km까지 ' + fmtKm(remain) + 'km</span></div>'
-      + '<div class="oil-num num">' + (isBase ? '2026-12-19 기준 누적 ' : '누적 ') + fmtKm(odoS) + 'km · 다음 교체 ' + fmtKm(next) + 'km (그다음 ' + fmtKm(next + 10000) + 'km)</div>'
+      + '<div class="oil-h"><b>쏘렌토</b><span class="oil-num num">' + (isBase ? '2026-12-19 기준 누적 ' : '누적 ') + fmtKm(odoS) + 'km</span></div>'
+      + '<div class="oil-h"><b>🛢️ 엔진오일</b><span class="chip ' + (remain <= 1000 ? 'c-red' : 'c-orange') + ' num">' + fmtKm(next) + 'km까지 ' + fmtKm(remain) + 'km</span></div>'
+      + '<div class="oil-num num">다음 교체 ' + fmtKm(next) + 'km (그다음 ' + fmtKm(next + 10000) + 'km)</div>'
       + '<div class="bar oil-bar"><i style="width:' + Math.max(0, Math.min(100, pct)).toFixed(1) + '%"></i></div>'
+      + filterRow(fNext, fRemain, fPct, fSoon)
       + '</div>';
-    h += '<div class="oil-block"><div class="oil-h"><b>캐스퍼</b><span class="chip c-green">전기차 · 엔진오일 없음</span></div><div class="oil-num num">2026-12-19 기준 누적 13,495km</div></div>';
+    h += '<div class="oil-block">'
+      + '<div class="oil-h"><b>캐스퍼</b><span class="chip c-green">전기차 · 엔진오일 없음</span></div>'
+      + '<div class="oil-num num">' + (oil.casperIsBase ? '2026-12-19 기준 누적 ' : '누적 ') + fmtKm(odoC) + 'km</div>'
+      + filterRow(cNext, cRemain, cPct, cSoon)
+      + '</div>';
     if (oil.mentions.length) h += '<div class="tip">🔔 ' + esc(oil.mentions[0]) + '</div>';
     h += '<div class="car-note">· 월 주행거리(캐롯 알림)가 쌓이면 도달 예상 시점을 계산해 아침 브리핑에서 미리 알려줘요.</div>';
     h += '</section>';
@@ -1746,7 +1787,7 @@
     h += renderCarLiveCard(ctx.ev, ctx.d, ctx.fromCache);
     /* v9 · 실시간 차량 상태가 있으면 체크리스트는 위 카드와 중복이라 표시하지 않음 (상태 데이터 없는 과거 날만 대체 표시) */
     if (!(ctx.ev && (ctx.ev.casper || ctx.ev.sorento)) && ctx.checks.car.length) h += renderHero(ctx.d, ctx.date, ctx.checks.car, '자동차 체크리스트');
-    h += renderEngineOilCard(ctx.d);
+    h += renderEngineOilCard(ctx);
     return h;
   }
 
