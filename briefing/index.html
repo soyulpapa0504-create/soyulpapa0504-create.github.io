@@ -342,7 +342,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v9 · 2026-12-20</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v10 · 2026-12-20</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -548,7 +548,7 @@
     $btnToday.disabled = isToday && state.idx === state.dates.length - 1;
     $syncInfo.textContent = state.fromCache ? ('저장본 ' + (state.cacheAt || '')) : (state.cacheAt ? state.cacheAt + ' 동기화' : '');
     var latest = state.dates[state.dates.length - 1] || '2026-12-19';
-    $verBadge.textContent = 'v9 · ' + latest;
+    $verBadge.textContent = 'v10 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -629,7 +629,7 @@
     for (var gi = 0; gi < gotos.length; gi++) {
       gotos[gi].addEventListener('click', function () { selectTab(this.getAttribute('data-goto')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v9 · 2026-12-20';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v10 · 2026-12-20';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -1053,37 +1053,73 @@
     var w = Math.max(0, Math.min(100, Number(pct) || 0));
     return '<div class="bar"><i style="width:' + w + '%"></i></div>';
   }
+  /* v10 · 가계부는 고정비(용돈·부채상환·관리비·기부·계모임·보험료·통신비·학원비·주택대출상환·OTT·저축·권영아생활비·공용 등)를 빼고
+     오직 4개 항목(안창현생활비 · 차량유지비 · 경조사비 · 미지정)만 본다. 상단 합계·배지도 예산이 있는 이 항목들만으로 계산. */
+  var BUDGET_FOCUS = [
+    { key: 'ahn', re: /안창\s*현?\s*생활비/ },
+    { key: 'car', re: /차량\s*유지비/ },
+    { key: 'gosa', re: /경조사/ },
+    { key: 'none', re: /미지정/ }
+  ];
+  function budgetFocus(b) {
+    b = b || {};
+    var pools = [];
+    [b.over || [], b.warn || [], b.others || [], b.outside || []].forEach(function (list) {
+      (list || []).forEach(function (x) { if (x && x.name) pools.push(x); });
+    });
+    var used = [];
+    var rows = [];
+    BUDGET_FOCUS.forEach(function (f) {
+      var x = null;
+      for (var i = 0; i < pools.length; i++) {
+        if (used.indexOf(i) >= 0) continue;
+        if (f.re.test(String(pools[i].name).replace(/\s+/g, ''))) { x = pools[i]; used.push(i); break; }
+      }
+      if (!x) return;
+      var spent = Number(x.spent) || 0;
+      var budget = Number(x.budget) || 0;
+      var hasBudget = budget > 0;
+      if (!hasBudget && spent <= 0) return;          /* 미지정 0원/없음이면 생략 */
+      var pct = hasBudget ? (spent / budget) * 100 : (Number(x.pct) || 0);
+      rows.push({
+        key: f.key, name: x.name, spent: spent, budget: budget, hasBudget: hasBudget, pct: pct,
+        diff: x.diff !== undefined && x.diff !== null ? Number(x.diff) || 0 : (hasBudget ? spent - budget : 0)
+      });
+    });
+    var spentSum = 0, budgetSum = 0;
+    rows.forEach(function (r) { if (r.hasBudget) { spentSum += r.spent; budgetSum += r.budget; } });
+    return { rows: rows, spent: spentSum, budget: budgetSum, pct: budgetSum > 0 ? (spentSum / budgetSum) * 100 : 0 };
+  }
   function renderBudget(b, date) {
     b = b || {};
-    var pct = budgetUsedPct(b);
-    var pace = pacePct(date);
-    var bi = budgetBadgeInfo(pct, date);
+    var fo = budgetFocus(b);
     var h = '<section class="card">';
     h += '<div class="card-h"><h2>💳 이번 달 가계부</h2><span class="card-sub">' + esc(b.month || '') + (b.asOf ? ' · ' + esc(b.asOf) + ' 기준' : '') + '</span></div>';
-    h += '<div class="b-top"><span class="b-spent num">' + won(b.spent) + '원</span><span class="b-of num">/ ' + won(b.budget) + '원</span><span class="b-pct num">' + pct.toFixed(1) + '%</span>'
-      + (bi ? '<span class="chip ' + bi.cls + '">' + bi.label + '</span>' : '') + '</div>';
-    h += '<div class="bar b-bar"><i style="width:' + Math.min(100, Math.max(0, pct)) + '%;background:' + (pct >= 100 ? 'var(--red)' : pct > pace ? 'var(--orange)' : 'var(--green)') + '"></i></div>';
-    h += '<div class="b-note b-pace' + (bi ? ' tone-' + bi.tone : ' ok') + '">' + budgetPaceText(pct, date) + '</div>';
-    if (b.note) h += '<div class="b-note">' + esc(b.note) + '</div>';
+    if (!fo.rows.length) return h + '<div class="b-out">표시할 항목이 없어요</div></section>';
+    var pct = fo.pct;
+    var pace = pacePct(date);
+    var bi = fo.budget > 0 ? budgetBadgeInfo(pct, date) : null;
+    if (fo.budget > 0) {
+      h += '<div class="b-top"><span class="b-spent num">' + won(fo.spent) + '원</span><span class="b-of num">/ ' + won(fo.budget) + '원</span><span class="b-pct num">' + pct.toFixed(1) + '%</span>'
+        + (bi ? '<span class="chip ' + bi.cls + '">' + bi.label + '</span>' : '') + '</div>';
+      h += '<div class="bar b-bar"><i style="width:' + Math.min(100, Math.max(0, pct)) + '%;background:' + (pct >= 110 ? 'var(--red)' : pct > pace ? 'var(--orange)' : 'var(--green)') + '"></i></div>';
+      h += '<div class="b-note b-pace' + (bi ? ' tone-' + bi.tone : ' ok') + '">' + budgetPaceText(pct, date) + '</div>';
+    }
     h += '<div class="b-list">';
-    (b.over || []).forEach(function (x) {
-      h += '<div class="brow over"><div class="brow-h"><span class="brow-n">' + esc(x.name) + '</span><span class="brow-p num">' + Number(x.pct).toFixed(1) + '%</span></div>'
+    fo.rows.forEach(function (x) {
+      if (!x.hasBudget) {
+        h += '<div class="brow ok"><div class="brow-h"><span class="brow-n">' + esc(x.name) + '</span><span class="brow-p num" style="color:#6b7684">' + won(x.spent) + '원</span></div>'
+          + '<div class="brow-a num">예산 미지정</div></div>';
+        return;
+      }
+      var rbi = budgetBadgeInfo(x.pct, date);
+      var cls = rbi ? (rbi.label === '주의' ? 'warn' : 'over') : 'ok';
+      h += '<div class="brow ' + cls + '"><div class="brow-h"><span class="brow-n">' + esc(x.name) + '</span>'
+        + (rbi ? '<span class="chip ' + rbi.cls + '">' + rbi.label + '</span>' : '')
+        + '<span class="brow-p num"' + (cls === 'ok' ? ' style="color:#6b7684"' : '') + '>' + x.pct.toFixed(1) + '%</span></div>'
         + '<div class="brow-a num">' + won(x.spent) + '원 / ' + won(x.budget) + '원' + (x.diff > 0 ? ' · 초과 +' + won(x.diff) + '원' : '') + '</div>'
         + miniBar(x.pct) + '</div>';
     });
-    (b.warn || []).forEach(function (x) {
-      h += '<div class="brow warn"><div class="brow-h"><span class="brow-n">' + esc(x.name) + '</span><span class="brow-p num">' + Number(x.pct).toFixed(1) + '%</span></div>'
-        + '<div class="brow-a num">' + won(x.spent) + '원 / ' + won(x.budget) + '원</div>'
-        + miniBar(x.pct) + '</div>';
-    });
-    (b.others || []).forEach(function (x) {
-      h += '<div class="brow ok"><div class="brow-h"><span class="brow-n">' + esc(x.name) + '</span><span class="brow-p num" style="color:#6b7684">' + Number(x.pct).toFixed(1) + '%</span></div>'
-        + '<div class="brow-a num">' + won(x.spent) + '원 / ' + won(x.budget) + '원</div>'
-        + miniBar(x.pct) + '</div>';
-    });
-    if (b.outside && b.outside.length) {
-      h += '<div class="b-out">예산 밖 · ' + b.outside.map(function (x) { return esc(x.name) + ' ' + won(x.spent) + '원'; }).join(' · ') + '</div>';
-    }
     h += '</div></section>';
     return h;
   }
@@ -1322,18 +1358,21 @@
   function sumLedgerCheckpoint(ctx) {
     var b = ctx.d.budget;
     if (!b) return '';
-    var pct = budgetUsedPct(b);
+    var fo = budgetFocus(b);                    /* v10 · 4개 항목(예산 있는 항목)만으로 합계·배지 계산 */
+    if (!fo.budget) return '';
+    var pct = fo.pct;
     var bi = budgetBadgeInfo(pct, ctx.date);
     if (!bi) return '';
     var vHtml = '<span class="num">' + pct.toFixed(1) + '%</span><span class="chip ' + bi.cls + '">' + bi.label + '</span>'
-      + '<span class="sub num" style="font-size:12px">' + won(b.spent) + '원 / ' + won(b.budget) + '원</span>';
-    var over = b.over || [];
-    var dTxt = '';
-    if (bi.label === '주의') dTxt = budgetPaceText(pct, ctx.date);
-    if (over.length) dTxt += (dTxt ? ' · ' : '') + '초과: ' + over.map(function (x) { return x.name + ' ' + Number(x.pct).toFixed(1) + '%'; }).join(' · ');
-    else if (b.note) dTxt += (dTxt ? ' · ' : '') + b.note;
-    if (bi.label === '주의' && b.note && over.length) dTxt += ' · ' + b.note;
-    return gotoBtn('ledger', '💳', '가계부 · 예산 사용률 ' + (b.month || ''), vHtml, esc(dTxt), bi.tone);
+      + '<span class="sub num" style="font-size:12px">' + won(fo.spent) + '원 / ' + won(fo.budget) + '원</span>';
+    var pace = pacePct(ctx.date);
+    var over = fo.rows.filter(function (x) { return x.hasBudget && x.pct >= 110; });
+    var hot = fo.rows.filter(function (x) { return x.hasBudget && x.pct < 110 && x.pct > pace; });
+    var parts = [];
+    if (bi.label === '주의') parts.push(budgetPaceText(pct, ctx.date));
+    if (over.length) parts.push('초과: ' + over.map(function (x) { return x.name + ' ' + x.pct.toFixed(1) + '%'; }).join(' · '));
+    else if (hot.length) parts.push('주의: ' + hot.map(function (x) { return x.name + ' ' + x.pct.toFixed(1) + '%'; }).join(' · '));
+    return gotoBtn('ledger', '💳', '가계부 · 예산 사용률 ' + (b.month || ''), vHtml, esc(parts.join(' · ')), bi.tone);
   }
   function renderOverview(ctx) {
     var cards = '';
