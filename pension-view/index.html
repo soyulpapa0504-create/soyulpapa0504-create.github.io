@@ -51,7 +51,9 @@
      월별 배당 합계 리스트(#div-list)만 독립 스크롤. 월별 기록 모달도 요약·그래프 고정, 목록만 스크롤.
      v60: 목표 비중 0%(또는 미입력) 종목은 비중 분모·리밸런싱(±N주)·평가액 합산에서 제외 — 매수/매도 추천 없음.
      비중은 목표 비중 1% 이상인 종목끼리만 나눠 100%. 그 합이 100%가 아니면 '보유 종목 N개' 옆에 빨간 '비중오류'
-     배지를 표시하고 ±N주 배지는 보류. 합이 100%면 그 종목들의 평가액 합(rebalTotal) 기준으로 ±N주 계산. */
+     배지를 표시하고 ±N주 배지는 보류. 합이 100%면 그 종목들의 평가액 합(rebalTotal) 기준으로 ±N주 계산.
+     v60-2: 앱 첫 시작은 항상 '안&권연금' 탭으로 고정(localStorage의 이전 탭 무시).
+     배당 관리 팝업을 열 때는 항상 당년(올해)이 먼저 선택되게 고정(연도 버튼이 없으면 가장 가까운 연도로 폴백). */
   html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
@@ -1358,6 +1360,16 @@ window.__bootPensionViewApp = function () {
   if (!state && EMBEDDED) state = filterReadOnlyTabs(sanitize(EMBEDDED));
   if (!state) state = blankState();
 
+  /* v60: 앱을 켜면 localStorage의 이전 선택과 무관하게 항상 '안&권연금' 계정이 먼저 보이게 고정 */
+  function forceHomeTab(st) {
+    if (!st || !st.tabs || !st.tabs.length) return st;
+    var home = st.tabs.filter(function (t) { return t.id === "tab-ankwon" || /안\s*&\s*권/.test(t.name || ""); })[0];
+    if (home) st.activeTabId = home.id;
+    return st;
+  }
+  var bootHomePending = true;
+  forceHomeTab(state);
+
   function save() {
     if (READ_ONLY) return;   // 읽기전용: localStorage에 쓰지 않음
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -2376,6 +2388,7 @@ window.__bootPensionViewApp = function () {
     var opt = e.target.closest("[data-pick-tab]");
     if (!opt) return;
     state.activeTabId = opt.getAttribute("data-pick-tab");
+    bootHomePending = false;
     navResetDetail();
     heroGroup = "ALL";
     modalCloseUI("tab-modal");
@@ -2392,6 +2405,7 @@ window.__bootPensionViewApp = function () {
     var nt = blankTab(nm);
     state.tabs.push(nt);
     state.activeTabId = nt.id;
+    bootHomePending = false;
     navResetDetail();
     heroGroup = "ALL";
     modalCloseUI("new-tab-modal");
@@ -3586,7 +3600,14 @@ window.__bootPensionViewApp = function () {
     if (!pastYrs.length) pastYrs = [String(curYear - 1)];
 
     var isPastSelected = (divBarYear !== nextYearStr && divBarYear !== curYearStr);
-    if (isPastSelected && pastYrs.indexOf(divBarYear) === -1) divBarYear = pastYrs[0];
+    var availYears = [nextYearStr, curYearStr].concat(pastYrs);
+    if (availYears.indexOf(divBarYear) === -1) {
+      /* v60: 선택된 연도 버튼이 없으면 당년에 가장 가까운 연도로 폴백 */
+      var _wantYr = parseInt(divBarYear, 10);
+      if (!isFinite(_wantYr)) _wantYr = curYear;
+      availYears.sort(function (a, b) { return Math.abs(parseInt(a, 10) - _wantYr) - Math.abs(parseInt(b, 10) - _wantYr); });
+      divBarYear = availYears[0];
+    }
 
     // v49: <select>가 미리 선택돼 있어 같은 연도를 다시 눌러도 change가 안 오던 버그 수정 → 연도별 칩 버튼
     document.getElementById("div-bar-years").innerHTML =
@@ -3825,6 +3846,8 @@ window.__bootPensionViewApp = function () {
   }
 
   document.getElementById("btn-open-div").addEventListener("click", function () {
+    /* v60: 배당 관리 팝업을 열 때마다 이전 선택과 무관하게 당년(현재 연도)이 먼저 선택되게 고정 */
+    divBarYear = String(new Date().getFullYear());
     renderDivModal();
     modalOpenUI("div-modal");
   });
@@ -4295,6 +4318,7 @@ window.__bootPensionViewApp = function () {
       if (resp && resp.ok && resp.state) {
         var parsed = filterReadOnlyTabs(sanitize(resp.state));
         if (parsed) {
+          if (bootHomePending) { forceHomeTab(parsed); bootHomePending = false; }
           state = parsed; save(); render();
           if (!silent) toast("시트에서 최신 데이터를 불러왔어요.");
         }
