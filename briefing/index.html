@@ -342,7 +342,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v10 · 2026-12-20</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v11 · 2026-12-20</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -548,7 +548,7 @@
     $btnToday.disabled = isToday && state.idx === state.dates.length - 1;
     $syncInfo.textContent = state.fromCache ? ('저장본 ' + (state.cacheAt || '')) : (state.cacheAt ? state.cacheAt + ' 동기화' : '');
     var latest = state.dates[state.dates.length - 1] || '2026-12-19';
-    $verBadge.textContent = 'v10 · ' + latest;
+    $verBadge.textContent = 'v11 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -629,7 +629,7 @@
     for (var gi = 0; gi < gotos.length; gi++) {
       gotos[gi].addEventListener('click', function () { selectTab(this.getAttribute('data-goto')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v10 · 2026-12-20';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v11 · 2026-12-20';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -1054,7 +1054,9 @@
     return '<div class="bar"><i style="width:' + w + '%"></i></div>';
   }
   /* v10 · 가계부는 고정비(용돈·부채상환·관리비·기부·계모임·보험료·통신비·학원비·주택대출상환·OTT·저축·권영아생활비·공용 등)를 빼고
-     오직 4개 항목(안창현생활비 · 차량유지비 · 경조사비 · 미지정)만 본다. 상단 합계·배지도 예산이 있는 이 항목들만으로 계산. */
+     오직 4개 항목(안창현생활비 · 차량유지비 · 경조사비 · 미지정)만 본다. 상단 합계·배지도 예산이 있는 이 항목들만으로 계산.
+     v11 · 경조사비는 안 쓴 달(0원)에도 통합관리시트 가계부_예산의 예산(150,000원)으로 항상 표시. */
+  var GOSA_DEFAULT = { name: '경조사비', spent: 0, budget: 150000, pct: 0 };
   var BUDGET_FOCUS = [
     { key: 'ahn', re: /안창\s*현?\s*생활비/ },
     { key: 'car', re: /차량\s*유지비/ },
@@ -1075,11 +1077,17 @@
         if (used.indexOf(i) >= 0) continue;
         if (f.re.test(String(pools[i].name).replace(/\s+/g, ''))) { x = pools[i]; used.push(i); break; }
       }
-      if (!x) return;
+      if (!x) {
+        if (f.key !== 'gosa') return;                 /* v11 · 경조사비 외 항목은 없으면 생략(미지정은 있을 때만) */
+        x = GOSA_DEFAULT;
+      }
       var spent = Number(x.spent) || 0;
       var budget = Number(x.budget) || 0;
       var hasBudget = budget > 0;
-      if (!hasBudget && spent <= 0) return;          /* 미지정 0원/없음이면 생략 */
+      if (!hasBudget && spent <= 0) {
+        if (f.key !== 'gosa') return;                 /* 미지정 0원/없음이면 생략 */
+        budget = GOSA_DEFAULT.budget; hasBudget = true;  /* v11 · 경조사비 예산이 비어 있으면 기본 150,000원 */
+      }
       var pct = hasBudget ? (spent / budget) * 100 : (Number(x.pct) || 0);
       rows.push({
         key: f.key, name: x.name, spent: spent, budget: budget, hasBudget: hasBudget, pct: pct,
