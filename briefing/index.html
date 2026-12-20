@@ -453,7 +453,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v17 · 2026-12-20</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v18 · 2026-12-20</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -689,7 +689,7 @@
     $btnToday.disabled = isToday && state.idx === state.dates.length - 1;
     $syncInfo.textContent = state.fromCache ? ('저장본 ' + (state.cacheAt || '')) : (state.cacheAt ? state.cacheAt + ' 동기화' : '');
     var latest = state.dates[state.dates.length - 1] || '2026-12-19';
-    $verBadge.textContent = 'v17 · ' + latest;
+    $verBadge.textContent = 'v18 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -770,7 +770,7 @@
     for (var gi = 0; gi < gotos.length; gi++) {
       gotos[gi].addEventListener('click', function () { selectTab(this.getAttribute('data-goto')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v17 · 2026-12-20';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v18 · 2026-12-20';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -1894,27 +1894,17 @@
       name: (sLive && sLive.name) || '쏘렌토', rangeKm: sk.val,
       widgetTime: sLive && sLive.widgetTime, updatedAt: sLive && sLive.updatedAt
     };
-    var evM = { casper: cObj, sorento: sObj };
     var kmS = sk.val, pctS = kmS !== null ? sorentoFuelPct(kmS) : null;
     var paidOntong = sorentoOntongPaid(ctx.ev || {}, d);
     var b = cb.val, kmC = ck.val;
-    var charging = evIsCharging(cObj), chargeDone = evIsChargeDone(cObj);
-    var v = casperVerdict(evM, d);
 
     /* --- 주요 이슈: 두 차량 이벤트를 합쳐 가로 전체 배너 1개로 (있을 때만) --- */
     var issues = [];
     function addIssue(cls, car, txt) { issues.push({ cls: cls, car: car, txt: txt }); }
     /* 캐스퍼 */
     if (oil.casperFilterRemain <= 500) addIssue('c-red', '캐스퍼', carIco('filter') + '에어컨 필터 교체 임박 (' + fmtKm(oil.casperFilterNext) + 'km까지 ' + fmtKm(oil.casperFilterRemain) + 'km)');
-    if (chargeDone) {
-      var dnR = evDoneRange(cObj), dnD = evChargeDelta(cObj);
-      addIssue('c-blue', '캐스퍼', carIco('battery') + '충전완료' + (dnR ? ' · ' + dnR + (dnD !== null ? ' (+' + Math.round(dnD) + '%p)' : '') : ''));
-    } else if (charging) {
-      var chR = evChargeRange(cObj), chD = evChargeDelta(cObj);
-      addIssue('c-green', '캐스퍼', carIco('battery') + '충전중' + (chR ? ' · ' + chR + (chD !== null ? ' (+' + Math.round(chD) + '%p)' : '') : ''));
-    } else if (v && (v.tone === 'need' || v.tone === 'warn')) {
-      addIssue('c-orange', '캐스퍼', carIco('battery') + '충전 필요' + (b !== null ? ' (' + Math.round(b) + '%)' : ''));
-    }
+    /* v18 · 캐스퍼 충전 이슈는 배터리 30% 미만(충전 필요)일 때만 — 충전중·충전완료·80% 초과(오버 충전)는 주요 이슈로 띄우지 않는다 */
+    if (b !== null && b < 30) addIssue('c-orange', '캐스퍼', carIco('battery') + '충전 필요 (' + Math.round(b) + '%)');
     /* 쏘렌토 */
     if (oil.filterRemain <= 500) addIssue('c-red', '쏘렌토', carIco('filter') + '에어컨 필터 교체 임박 (' + fmtKm(oil.filterNext) + 'km까지 ' + fmtKm(oil.filterRemain) + 'km)');
     if (oil.remain <= 500) addIssue('c-red', '쏘렌토', carIco('oil') + '엔진오일 교체 임박 (' + fmtKm(oil.next) + 'km까지 ' + fmtKm(oil.remain) + 'km)');
