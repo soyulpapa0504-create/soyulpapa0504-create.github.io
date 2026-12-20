@@ -301,32 +301,34 @@
   .ndetail { font-size: 12px; color: var(--sub); line-height: 1.45; margin-top: 2px; }
 
   /* ---------- 6. 연금 ---------- */
-  .p-total { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
-  .p-total b { font-size: 25px; font-weight: 800; letter-spacing: -0.03em; }
-  .p-chg { font-size: 12px; font-weight: 700; color: var(--sub); padding-bottom: 3px; }
-  .p-chg.up { color: #d92d3a; }
-  .p-chg.down { color: #1b64da; }
-  .p-acc { padding: 9px 0; border-top: 1px solid var(--line); }
+  /* v20 · 맨 위 합계·전일 대비 줄 제거 — 계좌 3줄(안&권·엄마·처가집)로 바로 시작, 계좌 배지는 DAY·MTD·YTD 한 줄 정렬 */
+  .card.p-card { padding: 12px 14px 10px; }
+  .p-acc { padding: 7px 0; border-top: 1px solid var(--line); }
+  .card-aside + .p-acc { border-top: none; padding-top: 2px; }
   .p-acc-h { display: flex; align-items: baseline; gap: 8px; }
   .p-name { font-size: 13.5px; font-weight: 800; flex: 0 0 52px; }
   .p-val { font-size: 14.5px; font-weight: 800; margin-left: auto; }
-  .p-days { display: flex; gap: 4px; margin-top: 3px; padding-left: 60px; flex-wrap: wrap; }
+  .p-days { display: flex; gap: 2px; margin-top: 2px; padding-left: 60px; flex-wrap: wrap; }
+  .p-days .chip { font-size: 10.5px; padding: 2px 5px; letter-spacing: -0.04em; }
 
   /* ---------- 7. 증시 ---------- */
-  /* v16 · 주요증시 5종(나스닥·금·달러·엔·인도) 2열 그리드 + 1년 라인 그래프(실제 고점·저점 점 + 원화 라벨) */
-  .mkt-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .mkt { background: #f7f8fa; border-radius: 13px; padding: 8px 9px 7px; min-width: 0; }
-  .mkt-h { display: flex; align-items: baseline; gap: 5px; }
-  .mkt-n { font-size: 12.5px; font-weight: 800; color: #333d4b; letter-spacing: -0.01em; }
-  .mkt-c { margin-left: auto; font-size: 11px; font-weight: 800; }
+  /* v16 · 주요증시 2열 그리드 + 1년 라인 그래프(실제 고점·저점 점 + 원화 라벨)
+     v20 · 코스피 추가 6종(나스닥·코스피·금·인도·달러·엔) 2×3 대칭 · 컴팩트 카드(이름+현재값 한 줄, 그래프 높이 절반) */
+  .mkt-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .card.mkt-card { padding: 12px 13px 10px; }
+  .mkt { background: #f7f8fa; border-radius: 13px; padding: 7px 9px 6px; min-width: 0; }
+  .mkt-h { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; min-width: 0; }
+  .mkt-n { flex: 0 0 auto; font-size: 12px; font-weight: 800; color: #333d4b; letter-spacing: -0.01em; }
+  .mkt-v { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 13px; font-weight: 800; letter-spacing: -0.03em; color: var(--text); }
+  .mkt-v.unit { font-size: 11.5px; letter-spacing: -0.04em; }
+  .mkt-c { flex: 0 0 auto; margin-left: auto; padding-left: 2px; font-size: 10.5px; font-weight: 800; }
   .mkt-c.up { color: #d92d3a; }
   .mkt-c.down { color: #1b64da; }
-  .mkt-v { font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); margin-top: 1px; white-space: nowrap; }
-  .mkt-spark { display: block; width: 100%; height: auto; margin-top: 2px; }
-  .mkt-spark text { font-family: inherit; font-weight: 800; letter-spacing: -0.02em; paint-order: stroke; stroke: #f7f8fa; stroke-width: 2.4px; stroke-linejoin: round; }
+  .mkt-spark { display: block; width: 100%; height: auto; margin-top: 1px; }
+  .mkt-spark text { font-family: inherit; font-weight: 800; letter-spacing: -0.02em; paint-order: stroke; stroke: #f7f8fa; stroke-width: 2px; stroke-linejoin: round; }
   .mkt-spark .mkt-lbl-hi { fill: #d92d3a; }
   .mkt-spark .mkt-lbl-lo { fill: #1b64da; }
-  .mkt-f { display: flex; align-items: center; gap: 6px; margin-top: 1px; font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .mkt-f { display: flex; align-items: center; gap: 6px; margin-top: 0; font-size: 10.5px; font-weight: 700; line-height: 1.3; color: var(--muted); white-space: nowrap; }
   .mkt-f .mkt-y { font-weight: 800; }
   .mkt-y.up { color: #d92d3a; }
   .mkt-y.down { color: #1b64da; }
@@ -452,7 +454,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v19 · 2026-12-20</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v20 · 2026-12-20</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -614,7 +616,7 @@
     render();
   }
 
-  /* v14 · 주요증시 5종 1년 시세(./market-1y.json) — 날짜별 브리핑과 별개로 최신 1년 그래프를 불러옴 */
+  /* v14 · 주요증시 1년 시세(./market-1y.json, v20 코스피 포함 6종) — 날짜별 브리핑과 별개로 최신 1년 그래프를 불러옴 */
   function loadMarket1y() {
     if (!window.fetch) return;
     fetch('./market-1y.json', { cache: 'no-store' }).then(function (r) {
@@ -688,7 +690,7 @@
     $btnToday.disabled = isToday && state.idx === state.dates.length - 1;
     $syncInfo.textContent = state.fromCache ? ('저장본 ' + (state.cacheAt || '')) : (state.cacheAt ? state.cacheAt + ' 동기화' : '');
     var latest = state.dates[state.dates.length - 1] || '2026-12-19';
-    $verBadge.textContent = 'v19 · ' + latest;
+    $verBadge.textContent = 'v20 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -770,7 +772,7 @@
     for (var gi = 0; gi < gotos.length; gi++) {
       gotos[gi].addEventListener('click', function () { selectTab(this.getAttribute('data-goto')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v19 · 2026-12-20';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v20 · 2026-12-20';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -1119,16 +1121,12 @@
     var asOfTxt = hasLive
       ? ((fromCache ? '저장본 ' : '⚡ 실시간 ') + (live.asOf ? live.asOf + ' ' : '') + '기준')
       : ((p.asOf ? p.asOf + ' ' : '') + '기준');
-    var chgLbl = pv.carried ? '직전 거래일 대비 ' : '전일 대비 ';
-    var accLbl = pv.carried ? '직전 거래일 ' : '전일 대비 ';
-    var h = '<section class="card">';
+    /* v20 · 계좌 배지 라벨 ‘전일 대비’ → ‘DAY’ (짧아서 DAY·MTD·YTD 세 배지가 한 줄에 들어감) */
+    var accLbl = pv.carried ? '직전 거래일 ' : 'DAY ';
+    var h = '<section class="card p-card">';
     /* v16 · ‘📈 연금·주식 기준 현황’ 제목줄 삭제 — ‘⚡ 실시간 21:50 기준’만 작게 우측 상단에 */
     h += '<div class="card-aside num">' + esc(asOfTxt) + '</div>';
-    var dchg = pv.dayChange;
-    var dPct = Number(pv.dayPct);
-    var dPctTxt = isFinite(dPct) ? ' (' + (dPct > 0 ? '+' : '') + dPct.toFixed(2) + '%)' : '';
-    h += '<div class="p-total"><b class="num">' + won(pv.total) + '원</b>'
-      + '<span class="p-chg num ' + (dchg > 0 ? 'up' : dchg < 0 ? 'down' : '') + '">' + chgLbl + (dchg > 0 ? '+' : '') + won(dchg) + '원' + dPctTxt + '</span></div>';
+    /* v20 · 맨 위 합계 줄(368,405,260원 · 전일 대비 +3,080,985원) 삭제 */
     pv.accounts.forEach(function (a) {
       var dc = Number(a.dayChange) || 0;
       var dp = Number(a.dayPct);
@@ -1148,21 +1146,24 @@
   }
 
   /* 7. 증시 */
-  /* v14 · 주요증시는 나스닥·금·달러·엔·인도 5종만, 각각 1년 라인 그래프와 함께. (v16: 2열 그리드 · 고점·저점 점과 원화 라벨)
+  /* v14 · 주요증시 1년 라인 그래프(나스닥·금·달러·엔·인도) → v20 · 코스피 추가 6종, 각각 1년 라인 그래프와 함께
+     배치(2×3 대칭): 나스닥·코스피 / 금·인도 / 달러·엔  (v16: 2열 그리드 · 고점·저점 점과 원화 라벨)
      데이터: state.market1y(./market-1y.json), 시트 d.market.indices[]에 points가 있으면 그것을 우선. */
-  var MARKET_FIVE = [
+  var MARKET_SIX = [
     { key: 'nasdaq', name: '나스닥', unit: '' },
+    { key: 'kospi', name: '코스피', unit: '' },
     { key: 'gold', name: '금', unit: '원' },
+    { key: 'india', name: '인도', unit: '' },
     { key: 'usdkrw', name: '달러', unit: '원' },
-    { key: 'jpykrw100', name: '엔', unit: '원' },
-    { key: 'india', name: '인도', unit: '' }
+    { key: 'jpykrw100', name: '엔', unit: '원' }
   ];
   function marketKeyOf(ix) {
     if (!ix) return null;
     var k = String(ix.key || '');
-    for (var i = 0; i < MARKET_FIVE.length; i++) if (MARKET_FIVE[i].key === k) return k;
+    for (var i = 0; i < MARKET_SIX.length; i++) if (MARKET_SIX[i].key === k) return k;
     var n = String(ix.name || '').trim();
     if (/나스닥|NASDAQ|IXIC/i.test(n)) return 'nasdaq';
+    if (/코스피|KOSPI|KS11/i.test(n)) return 'kospi';
     if (/인도|니프티|NIFTY|NSEI/i.test(n)) return 'india';
     if (/100\s*엔|엔\s*\/\s*100|엔화/i.test(n)) return 'jpykrw100';
     if (/달러|USD\s*\/?\s*KRW|KRW=X/i.test(n)) return 'usdkrw';
@@ -1178,7 +1179,7 @@
       if (k && x && x.points && x.points.length) byKey[k] = x;   /* 시트의 points 우선 */
     });
     var rows = [];
-    MARKET_FIVE.forEach(function (f) {
+    MARKET_SIX.forEach(function (f) {
       var x = byKey[f.key];
       if (x) rows.push({ key: f.key, name: f.name, unit: f.unit, raw: x });
     });
@@ -1208,7 +1209,8 @@
   function marketSparkSvg(f, x, up) {
     var pts = x && x.points;
     if (!pts || pts.length < 2) return '';
-    var w = 150, h = 86, padX = 5, padTop = 16, padBot = 16;
+    /* v20 · 컴팩트 — 높이 86 → 46(약 절반), 고/저 점·라벨은 유지하되 위·아래 여백 확보(잘림 0) */
+    var w = 150, h = 46, padX = 5, padTop = 12, padBot = 13;
     var n = pts.length, min = Infinity, max = -Infinity, maxIdx = 0, minIdx = 0;
     for (var i = 0; i < n; i++) {
       var v = Number(pts[i]);
@@ -1238,21 +1240,32 @@
       + '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>';
     /* v16 · points 배열의 실제 최고점·최저점에 점 + 라벨(위/아래 띄우고, SVG 경계에서는 좌/우 자동 정렬) */
     if (maxIdx !== minIdx) {
-      var fs = 9.5;
+      var fs = 8.2;
       function placeLbl(txt, cx, cy, cls) {
         var tw = estSvgTextW(txt, fs), half = tw / 2;
         var anchor = 'middle', tx = cx;
-        if (cx - half < 1) { anchor = 'start'; tx = 1; }
-        else if (cx + half > w - 1) { anchor = 'end'; tx = w - 1; }
+        if (cx - half < 1.5) { anchor = 'start'; tx = 1.5; }
+        else if (cx + half > w - 1.5) { anchor = 'end'; tx = w - 1.5; }
         return '<text class="' + cls + '" x="' + tx.toFixed(1) + '" y="' + cy.toFixed(1) + '" text-anchor="' + anchor + '" font-size="' + fs + '">' + esc(txt) + '</text>';
       }
-      svg += '<circle cx="' + xs[maxIdx].toFixed(1) + '" cy="' + ys[maxIdx].toFixed(1) + '" r="2.8" fill="#f04452" stroke="#f7f8fa" stroke-width="1.4"/>';
-      svg += placeLbl('고 ' + marketExtLabel(f, max), xs[maxIdx], ys[maxIdx] - 4.6, 'mkt-lbl-hi');
-      svg += '<circle cx="' + xs[minIdx].toFixed(1) + '" cy="' + ys[minIdx].toFixed(1) + '" r="2.8" fill="#3182f6" stroke="#f7f8fa" stroke-width="1.4"/>';
-      svg += placeLbl('저 ' + marketExtLabel(f, min), xs[minIdx], ys[minIdx] + 11.2, 'mkt-lbl-lo');
+      svg += '<circle cx="' + xs[maxIdx].toFixed(1) + '" cy="' + ys[maxIdx].toFixed(1) + '" r="2.2" fill="#f04452" stroke="#f7f8fa" stroke-width="1"/>';
+      svg += placeLbl('고 ' + marketExtLabel(f, max), xs[maxIdx], ys[maxIdx] - 3.6, 'mkt-lbl-hi');
+      svg += '<circle cx="' + xs[minIdx].toFixed(1) + '" cy="' + ys[minIdx].toFixed(1) + '" r="2.2" fill="#3182f6" stroke="#f7f8fa" stroke-width="1"/>';
+      svg += placeLbl('저 ' + marketExtLabel(f, min), xs[minIdx], ys[minIdx] + 9.7, 'mkt-lbl-lo');
     }
     svg += '</svg>';
     return svg;
+  }
+  /* v20 · 컴팩트 카드용 현재값 텍스트 — 지수(나스닥·코스피·인도)는 정수 반올림으로 좁은 폭에 맞추고,
+     금·달러·엔은 단위·소수점이 의미 있으므로 value 문자열 그대로(글자 크기는 CSS .mkt-v.unit로 조절) */
+  function marketValText(f, x) {
+    x = x || {};
+    if (!f.unit) {
+      var n = Number(x.valueNum);
+      if (!isFinite(n) && x.value !== undefined && x.value !== null) n = Number(String(x.value).replace(/,/g, ''));
+      if (isFinite(n)) return Math.round(n).toLocaleString('ko-KR');
+    }
+    return x.value !== undefined && x.value !== null ? String(x.value) : '-';
   }
   function renderMarketRow(f, x) {
     x = x || {};
@@ -1261,12 +1274,12 @@
     var hasYr = x.yearChangePct !== undefined && x.yearChangePct !== null && isFinite(yr);
     var dayCls = hasChg ? (chg > 0 ? 'up' : chg < 0 ? 'down' : '') : '';
     var yrCls = hasYr ? (yr > 0 ? 'up' : yr < 0 ? 'down' : '') : '';
-    var valTxt = x.value !== undefined && x.value !== null ? String(x.value) : '-';
+    var valTxt = marketValText(f, x);
     var h = '<div class="mkt" data-key="' + esc(f.key) + '">';
     h += '<div class="mkt-h"><span class="mkt-n">' + esc(f.name) + '</span>'
+      + '<span class="mkt-v num' + (f.unit ? ' unit' : '') + '">' + esc(valTxt) + '</span>'
       + (hasChg ? '<span class="mkt-c num ' + dayCls + '">' + (chg > 0 ? '+' : '') + chg.toFixed(2) + '%</span>' : '')
       + '</div>';
-    h += '<div class="mkt-v num">' + esc(valTxt) + '</div>';
     if (x.points && x.points.length >= 2) h += marketSparkSvg(f, x, !hasYr || yr >= 0);
     h += '<div class="mkt-f num">'
       + (hasYr ? '<span class="mkt-y ' + yrCls + '">1년 ' + (yr > 0 ? '+' : '') + yr.toFixed(2) + '%</span>' : '')
@@ -1276,9 +1289,8 @@
   }
   function renderMarket(m) {
     m = m || {};
-    var h = '<section class="card">';
-    h += '<div class="card-h"><h2>📰 증시 &amp; 보유 종목 기사</h2></div>';
-    if (m.summary) h += '<div class="small" style="font-weight:800;color:#4e5968;margin-bottom:8px">' + esc(m.summary) + '</div>';
+    /* v20 · ‘📰 증시 & 보유 종목 기사’ 제목줄과 1줄 요약 제거 — 증시 그리드만 바로 표시(개별 뉴스 링크 카드는 유지) */
+    var h = '<section class="card mkt-card">';
     var ml = marketList(m);
     if (ml.rows.length) {
       h += '<div class="mkt-list">';
@@ -2087,7 +2099,7 @@
     if (p || live) h += renderPension(p, live, ctx.fromCache);
     else h += '<section class="card">' + emptyMsg() + '</section>';
     if (m) h += renderMarket(m);
-    else h += '<section class="card"><div class="card-h"><h2>📰 증시 &amp; 보유 종목 기사</h2></div>' + emptyMsg() + '</section>';
+    else h += '<section class="card">' + emptyMsg() + '</section>';
     return h;
   }
 
