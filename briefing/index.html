@@ -1230,6 +1230,22 @@
     ((d && d.notifications) || []).forEach(function (n) { if (/엔진오일|오일 교체/.test(String((n.title || '') + ' ' + (n.detail || '')))) mentions.push(n.title + (n.detail ? ' — ' + n.detail : '')); });
     return { odo: odo, next: next, remain: next - odo, isBase: isBase, mentions: mentions };
   }
+  /* v9 · 쏘렌토 온통대전 7만 원 입금 완료 판정
+     - ev.sorentoPaid === true, ev.sorento.ontongReady === true, 또는 ontongAvailable/ontongChargePlusPolicy >= 70000
+     - 실시간 위젯(ev)에는 플래그가 없고 아침_브리핑 행(d.ev)·루트(d)에 있을 수 있어 모두 확인. 없으면 false. */
+  function sorentoOntongPaid(ev, d) {
+    var cands = [ev || {}, (d && d.ev) || {}, d || {}];
+    for (var i = 0; i < cands.length; i++) {
+      var x = cands[i];
+      if (x.sorentoPaid === true || x.paidOntong === true || x.ontongPaid === true) return true;
+      if (x.sorento && x.sorento.ontongReady === true) return true;
+      var amt = numOrNull(x.ontongAvailable);
+      if (amt === null) amt = numOrNull(x.ontongChargePlusPolicy);
+      if (amt === null) amt = numOrNull(x.ontongTotal);
+      if (amt !== null && amt >= 70000) return true;
+    }
+    return false;
+  }
   function sumCarCheckpoint(ctx) {
     var ev = ctx.ev || {};
     var c = ev.casper || null, s = ev.sorento || null;
@@ -1240,7 +1256,7 @@
     var chargeDone = evIsChargeDone(c);
     var chargeActive = charging || chargeDone;
     var casperNeed = !chargeActive && !!(vd && (vd.tone === 'need' || vd.tone === 'warn') && b !== null);
-    var sorentoNeed = kmS !== null && kmS < 200;
+    var sorentoNeed = kmS !== null && kmS < 200 && !sorentoOntongPaid(ctx.ev, ctx.d);
     var oil = computeOil(ctx.d);
     var oilDue = oil.remain <= 1000 || oil.mentions.length > 0;
     if (!chargeActive && !casperNeed && !sorentoNeed && !oilDue) return '';
@@ -1254,13 +1270,13 @@
       parts.push('⚡ 캐스퍼 충전중' + (cr ? ' · ' + cr + (cd !== null ? ' (+' + Math.round(cd) + '%p)' : '') : ''));
     }
     if (casperNeed) parts.push('🔋 캐스퍼 ' + Math.round(b) + '% → ' + (vd.tone === 'need' ? '오늘 회사 충전 필요 (80%까지)' : '충전 필요'));
-    if (sorentoNeed) parts.push('⛽ 쏘렌토 ' + fmtKm(kmS) + 'km → 온통대전 7만 원 충전');
+    if (sorentoNeed) parts.push('쏘렌토 ' + fmtKm(kmS) + 'km · 온통대전 7만 원 입금');
     if (oilDue) parts.push('🛢️ 쏘렌토 엔진오일 교체 필요' + (oil.remain <= 1000 ? ' (' + fmtKm(oil.next) + 'km · 약 ' + fmtKm(Math.max(0, oil.remain)) + 'km 남음)' : ''));
     var dParts = [];
     if (charging) dParts.push(evChargeLine(c).replace(/^⚡ /, '') ? '위젯 배터리 증가 감지 · ' + evChargeLine(c).replace(/^⚡ /, '') : '배터리가 직전 저장값보다 늘어 충전 중');
     if (chargeDone) dParts.push(evDoneLine(c).replace(/^✅ /, '') ? '충전 완료 감지 · ' + evDoneLine(c).replace(/^✅ /, '') : '배터리 100% 도달 또는 증가 멈춤 · 충전 완료');
     if (vd && casperNeed) dParts.push(vd.detail);
-    if (sorentoNeed) dParts.push('200km 미만 기준');
+    if (sorentoNeed) dParts.push('아내분 주유용 · 월요일(출근날)');
     if (oilDue && oil.mentions.length) dParts.push(oil.mentions[0]);
     return gotoBtn('car', '🚗', chargeDone ? '자동차 · 충전완료' : charging ? '자동차 · 충전중' : '자동차 · 충전/주유 필요', parts.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(''), esc(dParts.join(' · ')), chargeActive ? 'green' : 'orange');
   }
@@ -1414,7 +1430,7 @@
   }
   function renderCarLiveCard(ev, d, fromCache) {
     var c = ev && ev.casper, s = ev && ev.sorento;
-    var tip = (d && d.weather && d.weather.evTip) ? d.weather.evTip : '';
+    var paidOntong = sorentoOntongPaid(ev, d);
     var h = '<section class="card">';
     h += '<div class="card-h"><h2>🚗 내 차 실시간 상태</h2><span class="card-sub">' + (fromCache ? '저장본' : '홈 위젯') + '</span></div>';
     if (!c && !s) {
@@ -1450,29 +1466,24 @@
           var chgSub = '배터리가 직전 저장값보다 늘어 충전 중이에요';
           if (evChargeRange(c)) chgSub = evChargeRange(c) + (chgD !== null ? ' (+' + Math.round(chgD) + '%p)' : '') + ' · 충전이 진행 중이에요';
           h += '<div class="verdict charge"><b>⚡ 충전중' + (b !== null ? ' · ' + Math.round(b) + '%' : '') + '</b><span>' + esc(chgSub) + '</span></div>';
-        } else if (v) h += '<div class="verdict ' + v.tone + '"><b>⚡ ' + esc(v.title) + '</b><span>' + esc(v.detail) + '</span></div>';
+        } else if (v && v.tone !== 'ok') h += '<div class="verdict ' + v.tone + '"><b>⚡ ' + esc(v.title) + '</b><span>' + esc(v.detail) + '</span></div>';
         h += '</div>';
       }
       if (s) {
         var kmS = numOrNull(s.rangeKm);
         var metaS = evMeta(s);
+        var sorentoNeed = kmS !== null && kmS < 200 && !paidOntong;
         h += '<div class="ev-row">'
           + '<div class="ev-top"><span class="ev-name">' + esc(s.name || '쏘렌토') + '</span>'
-          + (kmS !== null && kmS < 200 ? '<span class="chip c-red">200km 미만</span>' : '') + '</div>'
+          + (sorentoNeed ? '<span class="chip c-red">200km 미만</span>' : '') + '</div>'
           + '<div class="ev-main"><span class="ev-range">⛽ 주행가능 <b class="num">' + (kmS !== null ? esc(s.rangeKm) + 'km' : '-') + '</b></span></div>'
           + (metaS ? '<div class="ev-meta num">' + esc(metaS) + '</div>' : '');
-        if (kmS !== null) {
-          if (kmS < 200) {
-            h += '<div class="verdict alert"><b>⛽ 쏘렌토 ' + esc(s.rangeKm) + 'km → 온통대전 7만 원 충전 권장</b><span>200km 미만 기준 · 온통대전 충전 후 주유소에서 사용</span></div>';
-          } else {
-            h += '<div class="verdict ok"><b>⛽ 주유 여유 있음</b><span>' + esc(s.rangeKm) + 'km · 200km 이상</span></div>';
-          }
+        if (sorentoNeed) {
+          h += '<div class="verdict alert"><b>💸 온통대전 7만 원 입금</b><span>아내분 주유용 · 월요일(출근날)</span></div>';
         }
         h += '</div>';
       }
-      h += '<div class="car-note">· 쏘렌토는 200km 미만이면 온통대전 7만 원 충전을 안내해요 (150km 이하 시 아내분께 자동 주유 알림).<br>· 캐스퍼는 회사에서만 충전 · 배터리 30~80% 유지 기준.</div>';
     }
-    if (tip) h += '<div class="tip">⚡ 아침 브리핑 판단 · ' + esc(tip) + '</div>';
     h += '</section>';
     return h;
   }
@@ -1497,7 +1508,8 @@
   function renderCarTab(ctx) {
     var h = '';
     h += renderCarLiveCard(ctx.ev, ctx.d, ctx.fromCache);
-    if (ctx.checks.car.length) h += renderHero(ctx.d, ctx.date, ctx.checks.car, '자동차 체크리스트');
+    /* v9 · 실시간 차량 상태가 있으면 체크리스트는 위 카드와 중복이라 표시하지 않음 (상태 데이터 없는 과거 날만 대체 표시) */
+    if (!(ctx.ev && (ctx.ev.casper || ctx.ev.sorento)) && ctx.checks.car.length) h += renderHero(ctx.d, ctx.date, ctx.checks.car, '자동차 체크리스트');
     h += renderEngineOilCard(ctx.d);
     return h;
   }
