@@ -51,7 +51,9 @@
      비중은 목표 비중 1% 이상인 종목끼리만 나눠 100%. 그 합이 100%가 아니면 '보유 종목 N개' 옆에 빨간 '비중오류'
      배지를 표시하고 ±N주 배지는 보류. 합이 100%면 그 종목들의 평가액 합(rebalTotal) 기준으로 ±N주 계산.
      v60-2: 앱 첫 시작은 항상 '안&권연금' 탭으로 고정(localStorage의 이전 탭 무시).
-     배당 관리 팝업을 열 때는 항상 당년(올해)이 먼저 선택되게 고정(연도 버튼이 없으면 가장 가까운 연도로 폴백). */
+     배당 관리 팝업을 열 때는 항상 당년(올해)이 먼저 선택되게 고정(연도 버튼이 없으면 가장 가까운 연도로 폴백).
+     v61: 종목 추가/수정 팝업의 '목표비중 %' 옆에 '비중제외' 체크 토글 추가 — 체크하면 목표비중을 0으로 비활성화(회색)하고
+     target '0'으로 저장(기존 0% 필드와 100% 호환, 스키마 변경 0). 종목 행에서는 '목표 0%' 대신 회색 '비중제외' 배지로 표시. */
   html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
@@ -340,6 +342,7 @@
   .badge.warn { background: #fff3e0; color: #c76a00; }
   .badge.blue { background: var(--blue-bg); color: var(--blue); }
   .badge.red { background: var(--red-bg); color: var(--red); }
+  .badge.excl { background: #eceff3; color: #6b7684; }
 
   /* ---------- 계좌 상세 화면 ---------- */
   .detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
@@ -357,6 +360,7 @@
   }
   input:focus { outline: none; border-color: var(--blue); background: #fff; }
   input[readonly] { background: #eceff3; color: var(--sub); border-color: transparent; }
+  input:disabled { background: #eceff3; color: var(--sub); border-color: transparent; -webkit-text-fill-color: var(--sub); opacity: 1; }
   input[data-lock]:not([readonly]) { background: #fff; border-color: var(--blue); }
 
   /* ---------- 종목 행 ---------- */
@@ -426,6 +430,17 @@
   .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .modal-grid .full { grid-column: 1 / -1; }
   .modal-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 600; color: var(--sub); }
+  /* v61: 목표비중 + 비중제외 토글 */
+  .modal-grid .field { display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 600; color: var(--sub); min-width: 0; }
+  .field-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 17px; }
+  .modal-grid .excl-chk {
+    display: inline-flex; flex-direction: row; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 700; color: var(--sub); cursor: pointer;
+    padding: 2px 0 2px 4px; white-space: nowrap; user-select: none; -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .modal-grid .excl-chk input { width: 15px; height: 15px; accent-color: var(--blue); margin: 0; flex-shrink: 0; }
+  .modal-grid .excl-chk.on { color: var(--blue); }
   .retire-check {
     display: flex; flex-direction: row !important; align-items: center; gap: 8px !important;
     background: #f9fafb; border: 1px solid var(--line-strong); border-radius: 10px;
@@ -674,7 +689,7 @@
     <header class="topbar">
       <div class="brand" id="topbar-left">
         <h1>연금 · 주식</h1>
-        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v60 · 2026-12-21</span></span>
+        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v61 · 2026-12-21</span></span>
       </div>
       <div class="top-actions">
         <button type="button" class="pill-btn yellow" id="btn-open-div">
@@ -839,9 +854,13 @@
         </label>
         <div class="ac-menu" id="m-hold-ac"></div>
       </div>
-      <label>목표비중 %
+      <div class="field">
+        <div class="field-head">
+          <label for="m-hold-target">목표비중 %</label>
+          <label class="excl-chk" id="m-hold-excl-wrap" for="m-hold-excl"><input type="checkbox" id="m-hold-excl"><span>비중제외</span></label>
+        </div>
         <input type="text" inputmode="decimal" id="m-hold-target" placeholder="0" autocomplete="off">
-      </label>
+      </div>
       <label id="m-hold-cur-label">현재가 (자동)
         <input type="text" id="m-hold-cur" placeholder="0" readonly tabindex="-1" autocomplete="off">
       </label>
@@ -1126,7 +1145,7 @@ window.__bootPensionApp = function () {
 
   var heroGroup = "ALL";
   var selectedAccId = null;
-  var VERSION = "v60 · 2026-12-21";
+  var VERSION = "v61 · 2026-12-21";
   var syncText = "시세 자동연동 · 5분 주기 · " + VERSION;
 
   /* ---------- v54 · 폰 시스템 뒤로가기: 팝업 → 계좌 상세 → 메인 ----------
@@ -1643,14 +1662,19 @@ window.__bootPensionApp = function () {
     var qtyBtn = '<button type="button" class="qty-chip" data-action="open-trade">' + (isFinite(c.qty) ? fmt(c.qty) + "주" : "수량 입력") + '</button>';
     var metaParts = [];
     if (isFinite(c.weight)) metaParts.push("비중 " + c.weight.toFixed(1) + "%");
-    if (isFinite(c.target)) metaParts.push("목표 " + c.target + "%");
+    var exclBadge = "";
+    if (isFinite(c.target)) {
+      /* v61: 목표 0(비중제외) 종목은 '목표 0%' 대신 회색 '비중제외' 배지 */
+      if (c.target === 0) exclBadge = '<span class="badge excl">비중제외</span>';
+      else metaParts.push("목표 " + c.target + "%");
+    }
 
     return '' +
     '<div class="hold-item" data-holding="' + esc(h.id) + '">' +
       '<div class="hold-row" data-action="open-hold-modal">' +
         '<div class="hold-left">' +
           '<div class="hold-name">' + (h.name ? esc(h.name) : '<span style="color:var(--muted)">종목명 입력</span>') + '</div>' +
-          '<div class="hold-meta num">' + qtyBtn + (metaParts.length ? '<span>' + metaParts.join(" · ") + '</span>' : '') + adjHtml + '</div>' +
+          '<div class="hold-meta num">' + qtyBtn + (metaParts.length ? '<span>' + metaParts.join(" · ") + '</span>' : '') + exclBadge + adjHtml + '</div>' +
         '</div>' +
         '<div class="hold-right num">' +
           '<div class="hold-eval">' + (isFinite(c.evalAmt) ? fmt(c.evalAmt) + "원" : "—") + '</div>' +
@@ -1907,6 +1931,8 @@ window.__bootPensionApp = function () {
   var holdCtx = null;
   var mHoldName = document.getElementById("m-hold-name");
   var mHoldTarget = document.getElementById("m-hold-target");
+  var mHoldExcl = document.getElementById("m-hold-excl");
+  var mHoldExclWrap = document.getElementById("m-hold-excl-wrap");
   var mHoldCur = document.getElementById("m-hold-cur");
   var mHoldCurLabel = document.getElementById("m-hold-cur-label");
   var mHoldBuy = document.getElementById("m-hold-buy");
@@ -1951,6 +1977,26 @@ window.__bootPensionApp = function () {
       mHoldUnlockBtn.textContent = "🔒 매입가·수량 직접수정";
     }
   }
+  /* v61: 비중제외 체크 — 켜면 목표비중 0으로 비활성화(회색), 끄면 다시 입력 가능 */
+  function setHoldExcluded(checked, clearValue) {
+    var on = !!checked;
+    mHoldExcl.checked = on;
+    if (mHoldExclWrap) mHoldExclWrap.classList.toggle("on", on);
+    if (on) {
+      mHoldTarget.value = "0";
+      mHoldTarget.disabled = true;
+      mHoldTarget.tabIndex = -1;
+    } else {
+      mHoldTarget.disabled = false;
+      mHoldTarget.removeAttribute("disabled");
+      mHoldTarget.tabIndex = 0;
+      if (clearValue) mHoldTarget.value = "";
+    }
+  }
+  mHoldExcl.addEventListener("change", function () {
+    setHoldExcluded(mHoldExcl.checked, true);
+    refreshHoldApply();
+  });
   function openHoldModal(acc, h, isNew) {
     holdCtx = { acc: acc, holding: h, isNew: isNew };
     document.getElementById("hold-modal-title").textContent = isNew ? "종목 추가" : "종목 수정";
@@ -1961,6 +2007,8 @@ window.__bootPensionApp = function () {
     document.getElementById("hold-confirm").textContent = isNew ? "추가하기" : "적용하기";
     mHoldName.value = h.name || "";
     mHoldTarget.value = h.target || "";
+    var tgtNum0 = num(h.target);
+    setHoldExcluded(isFinite(tgtNum0) && tgtNum0 === 0, false);
     mHoldCur.value = h.current || "";
     mHoldBuy.value = h.buy || "";
     mHoldQty.value = h.qty || "";
@@ -2011,7 +2059,7 @@ window.__bootPensionApp = function () {
   var holdInitialSnap = null;
 
   function holdFieldSnapshot() {
-    return [mHoldName.value, mHoldTarget.value, mHoldCur.value, mHoldBuy.value, mHoldQty.value].join("\u0001");
+    return [mHoldName.value, mHoldTarget.value, mHoldExcl.checked ? "1" : "0", mHoldCur.value, mHoldBuy.value, mHoldQty.value].join("\u0001");
   }
   function refreshHoldApply(force) {
     if (!holdApplyRowEl) return;
@@ -2031,7 +2079,7 @@ window.__bootPensionApp = function () {
     var isNew = !!holdCtx.isNew;
     var h = holdCtx.holding;
     h.name = mHoldName.value.trim();
-    h.target = mHoldTarget.value;
+    h.target = mHoldExcl.checked ? "0" : mHoldTarget.value.trim();
     h.current = mHoldCur.value;
     h.buy = mHoldBuy.value;
     h.qty = mHoldQty.value;
