@@ -172,6 +172,16 @@
   .ev-row.done .ev-bar > i { background: linear-gradient(90deg, #0ea5e9 0%, #14b8a6 100%); }
   .ev-done-line { margin-top: 6px; font-size: 12px; font-weight: 800; color: #0b5f8a; letter-spacing: -0.01em; }
   .verdict.done { background: linear-gradient(135deg, #e0f2fe 0%, #e4f7f5 100%); color: #0b5f8a; }
+  /* ---------- v13 · 쏘렌토 주유량 막대바 (1,000km 기준) ---------- */
+  .ev-fuel { color: #00925a; }
+  .ev-row.fuel-low .ev-fuel, .ev-row.fuel-low .ev-main { color: #d92d3a; }
+  .ev-row.fuel-low .ev-bar { background: #fde8ea; }
+  .ev-row.fuel-low .ev-bar > i { background: var(--red); }
+  .ev-row.fuel-mid .ev-fuel, .ev-row.fuel-mid .ev-main { color: var(--orange-d); }
+  .ev-row.fuel-mid .ev-bar { background: #fff1dc; }
+  .ev-row.fuel-mid .ev-bar > i { background: var(--orange); }
+  .ev-row.fuel-ok .ev-fuel { color: #00925a; }
+  .ev-row.fuel-ok .ev-bar > i { background: var(--green); }
 
   /* ---------- 3. 근무 ---------- */
   .work-now { display: flex; align-items: center; gap: 9px; background: #f7f8fa; border-radius: 14px; padding: 12px; }
@@ -354,7 +364,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v12 · 2026-12-20</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v13 · 2026-12-20</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -368,7 +378,7 @@
     </div>
     <div class="tabs-wrap" id="tabBar" role="tablist" aria-label="브리핑 탭">
       <div class="tabs">
-        <button class="tab on" role="tab" aria-selected="true" data-tab="overview" id="tab-overview">⭐ 중요체크포인트 <span class="tab-badge">총괄</span></button>
+        <button class="tab on" role="tab" aria-selected="true" data-tab="overview" id="tab-overview">⭐ 중요체크포인트</button>
         <button class="tab" role="tab" aria-selected="false" data-tab="work">🏢 업무</button>
         <button class="tab" role="tab" aria-selected="false" data-tab="weather">☀️ 날씨</button>
         <button class="tab" role="tab" aria-selected="false" data-tab="car">🚗 자동차</button>
@@ -408,7 +418,7 @@
   var lastLoadAt = 0;
 
   var TABS = [
-    { id: 'overview', icon: '⭐', title: '중요체크포인트', badge: '총괄', desc: '오늘 핵심만 한눈에' },
+    { id: 'overview', icon: '⭐', title: '중요체크포인트', desc: '오늘 핵심만 한눈에' },
     { id: 'work', icon: '🏢', title: '업무', desc: '근무·같은 조·업무 알림' },
     { id: 'weather', icon: '☀️', title: '날씨', desc: '오늘·내일·모레' },
     { id: 'car', icon: '🚗', title: '자동차', desc: '캐스퍼·쏘렌토' },
@@ -560,7 +570,7 @@
     $btnToday.disabled = isToday && state.idx === state.dates.length - 1;
     $syncInfo.textContent = state.fromCache ? ('저장본 ' + (state.cacheAt || '')) : (state.cacheAt ? state.cacheAt + ' 동기화' : '');
     var latest = state.dates[state.dates.length - 1] || '2026-12-19';
-    $verBadge.textContent = 'v12 · ' + latest;
+    $verBadge.textContent = 'v13 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -641,7 +651,7 @@
     for (var gi = 0; gi < gotos.length; gi++) {
       gotos[gi].addEventListener('click', function () { selectTab(this.getAttribute('data-goto')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v12 · 2026-12-20';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v13 · 2026-12-20';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -758,6 +768,13 @@
     if (evIsChargeDone(c)) return '<span class="chip c-done">✅ 충전완료</span>';
     return evIsCharging(c) ? '<span class="chip c-charge">⚡ 충전중</span>' : '';
   }
+  /* ---------- v13 · 쏘렌토 주유량 막대바 (1,000km 기준) ---------- */
+  function sorentoFuelPct(km) {
+    return Math.max(0, Math.min(100, Math.round((km / 1000) * 100)));
+  }
+  function sorentoFuelCls(km) {
+    return km < 200 ? 'fuel-low' : (km < 400 ? 'fuel-mid' : 'fuel-ok');
+  }
   function renderEvBlock(ev, fromCache) {
     if (!ev || (!ev.casper && !ev.sorento)) return '';
     var c = ev.casper, s = ev.sorento;
@@ -787,11 +804,15 @@
         + '</div>';
     }
     if (s) {
-      var hasKmS = s.rangeKm !== null && s.rangeKm !== undefined && s.rangeKm !== '';
+      var kmS = numOrNull(s.rangeKm);
+      var pctS = kmS !== null ? sorentoFuelPct(kmS) : null;
       var metaS = evMeta(s);
-      h += '<div class="ev-row">'
+      h += '<div class="ev-row' + (kmS !== null ? ' ' + sorentoFuelCls(kmS) : '') + '">'
         + '<div class="ev-top"><span class="ev-name">' + esc(s.name || '쏘렌토') + '</span></div>'
-        + '<div class="ev-main"><span class="ev-range">⛽ 주행가능 <b class="num">' + (hasKmS ? esc(s.rangeKm) + 'km' : '-') + '</b></span></div>'
+        + '<div class="ev-main">'
+        + (pctS !== null ? '<span class="ev-fuel">⛽ ' + pctS + '%</span><span class="ev-sep">·</span>' : '')
+        + '<span class="ev-range">' + (pctS !== null ? '' : '⛽ ') + '주행가능 <b class="num">' + (kmS !== null ? esc(s.rangeKm) + 'km' : '-') + '</b></span></div>'
+        + (pctS !== null ? '<div class="bar ev-bar"><i style="width:' + pctS + '%"></i></div>' : '')
         + (metaS ? '<div class="ev-meta num">' + esc(metaS) + '</div>' : '')
         + '</div>';
     }
@@ -1568,12 +1589,16 @@
       }
       if (s) {
         var kmS = numOrNull(s.rangeKm);
+        var pctS = kmS !== null ? sorentoFuelPct(kmS) : null;
         var metaS = evMeta(s);
         var sorentoNeed = kmS !== null && kmS < 200 && !paidOntong;
-        h += '<div class="ev-row">'
+        h += '<div class="ev-row' + (kmS !== null ? ' ' + sorentoFuelCls(kmS) : '') + '">'
           + '<div class="ev-top"><span class="ev-name">' + esc(s.name || '쏘렌토') + '</span>'
           + (sorentoNeed ? '<span class="chip c-red">200km 미만</span>' : '') + '</div>'
-          + '<div class="ev-main"><span class="ev-range">⛽ 주행가능 <b class="num">' + (kmS !== null ? esc(s.rangeKm) + 'km' : '-') + '</b></span></div>'
+          + '<div class="ev-main">'
+          + (pctS !== null ? '<span class="ev-fuel">⛽ ' + pctS + '%</span><span class="ev-sep">·</span>' : '')
+          + '<span class="ev-range">' + (pctS !== null ? '' : '⛽ ') + '주행가능 <b class="num">' + (kmS !== null ? esc(s.rangeKm) + 'km' : '-') + '</b></span></div>'
+          + (pctS !== null ? '<div class="bar ev-bar"><i style="width:' + pctS + '%"></i></div>' : '')
           + (metaS ? '<div class="ev-meta num">' + esc(metaS) + '</div>' : '');
         if (sorentoNeed) {
           h += '<div class="verdict alert"><b>💸 온통대전 7만 원 입금</b><span>아내분 주유용 · 월요일(출근날)</span></div>';
