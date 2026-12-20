@@ -228,7 +228,6 @@
   .p-name { font-size: 13.5px; font-weight: 800; flex: 0 0 52px; }
   .p-val { font-size: 14.5px; font-weight: 800; margin-left: auto; }
   .p-days { display: flex; gap: 4px; margin-top: 3px; padding-left: 60px; flex-wrap: wrap; }
-  .p-hold { margin-top: 9px; font-size: 11px; color: var(--muted); line-height: 1.5; border-top: 1px solid var(--line); padding-top: 8px; }
 
   /* ---------- 7. 증시 ---------- */
   .idx-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
@@ -1001,10 +1000,7 @@
         + (a.ytdPct !== undefined && a.ytdPct !== null ? '<span class="chip ' + (a.ytdPct > 0 ? 'c-red' : a.ytdPct < 0 ? 'c-blue' : 'c-gray') + ' num">YTD ' + pctText(a.ytdPct) + '</span>' : '')
         + '</div></div>';
     });
-    var hold = pv.holdings;
-    if (hold && hold.length) {
-      h += '<div class="p-hold">보유 ' + hold.length + '종목 · ' + esc(hold.join(' · ')) + '</div>';
-    }
+    /* v12 · 처가집 내역과 증시·보유 종목 기사 사이의 보유 종목 설명줄 제거 */
     h += '</section>';
     return h;
   }
