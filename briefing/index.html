@@ -89,6 +89,8 @@
   .card-h { display: flex; align-items: center; gap: 7px; margin-bottom: 10px; }
   .card-h h2 { margin: 0; font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em; }
   .card-h .card-sub { margin-left: auto; font-size: 11.5px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  /* v16 · 첫 카드 제목줄 대신 꼭 필요한 작은 시각·월·지역 정보만 카드 상단 우측에 */
+  .card-aside { display: flex; justify-content: flex-end; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); font-weight: 600; line-height: 1.3; margin: 0 0 4px; white-space: nowrap; }
   .chip { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 8px; font-size: 11px; font-weight: 800; background: #f2f4f6; color: #4e5968; white-space: nowrap; line-height: 1.3; }
   .c-orange { background: var(--orange-bg); color: var(--orange-d); }
   .c-red { background: var(--red-bg); color: #d92d3a; }
@@ -183,6 +185,66 @@
   .ev-row.fuel-ok .ev-fuel { color: #00925a; }
   .ev-row.fuel-ok .ev-bar > i { background: var(--green); }
 
+  /* ---------- v16 · 자동차 탭 2열 카드(캐스퍼 Electric | 쏘렌토) + 통합 주요 이슈 배너 ---------- */
+  .car-issues { margin: 1px 0 10px; padding: 8px 10px 9px; border-radius: 12px; background: #fff6f6; border: 1px solid #ffd9dc; }
+  .car-issues-t { font-size: 10.5px; font-weight: 800; color: #b42318; letter-spacing: -0.01em; margin-bottom: 3px; }
+  .car-issue { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; font-size: 12.2px; font-weight: 800; line-height: 1.4; letter-spacing: -0.015em; color: #c02431; }
+  .car-issue + .car-issue { margin-top: 2px; }
+  .car-issue .ci-car { font-weight: 800; color: #8a1c25; }
+  .car-issue .ci-sep { font-weight: 700; opacity: 0.65; }
+  .car-issue .ci-txt { flex: 1 1 auto; min-width: 0; }
+  .car-issue.c-orange { color: #9a5600; }
+  .car-issue.c-orange .ci-car { color: #7a4300; }
+  .car-issue.c-green { color: #007a4d; }
+  .car-issue.c-green .ci-car { color: #00633f; }
+  .car-issue.c-blue { color: #1b54b8; }
+  .car-issue.c-blue .ci-car { color: #164694; }
+  .car-issues.mixed { background: #fbfbfc; border-color: #e5e8eb; }
+  .car-issues.mixed .car-issues-t { color: #4e5968; }
+  .car-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .car-col { min-width: 0; display: flex; flex-direction: column; }
+  .car-col.casper { padding-right: 10px; }
+  .car-col.sorento { padding-left: 10px; border-left: 1px solid var(--line); }
+  .car-n { font-size: 13px; font-weight: 800; letter-spacing: -0.01em; color: #333d4b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .car-photo { height: 84px; margin: 3px 0 5px; display: flex; align-items: center; justify-content: center; background: transparent; border: none; box-shadow: none; padding: 0; overflow: visible; }
+  .car-photo img { display: block; width: 100%; height: 100%; object-fit: contain; background: transparent; border: none; box-shadow: none; padding: 0; }
+  .car-photo img.c-casper { transform: scale(0.8); transform-origin: center center; }
+  .car-photo img.c-sorento { transform: none; }
+  .car-now { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+  .car-now .c-batt, .car-now .c-fuel { color: #00925a; }
+  .car-now .c-sep { color: var(--muted); font-weight: 700; }
+  .car-now .c-none { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+  .car-col.low .car-now .c-batt, .car-col.low .car-now .c-km { color: var(--orange-d); }
+  .car-col.low .ev-bar { background: #fff1dc; }
+  .car-col.low .ev-bar > i { background: var(--orange); }
+  .car-col.fuel-low .car-now .c-fuel, .car-col.fuel-low .car-now .c-km { color: #d92d3a; }
+  .car-col.fuel-low .ev-bar { background: #fde8ea; }
+  .car-col.fuel-low .ev-bar > i { background: var(--red); }
+  .car-col.fuel-mid .car-now .c-fuel, .car-col.fuel-mid .car-now .c-km { color: var(--orange-d); }
+  .car-col.fuel-mid .ev-bar { background: #fff1dc; }
+  .car-col.fuel-mid .ev-bar > i { background: var(--orange); }
+  .car-col .ev-bar { margin-top: 5px; height: 7px; }
+  .car-meta { font-size: 9.8px; color: var(--muted); font-weight: 600; margin-top: 4px; line-height: 1.4; word-break: keep-all; }
+  .car-sec { margin-top: 8px; padding-top: 7px; border-top: 1px solid #eceff2; }
+  .car-k { display: flex; align-items: baseline; gap: 4px; font-size: 10.5px; font-weight: 800; color: #4e5968; letter-spacing: -0.01em; }
+  .car-k-sub { font-size: 9px; font-weight: 700; color: var(--muted); }
+  .car-km { font-size: 14px; font-weight: 800; letter-spacing: -0.02em; margin-top: 1px; }
+  .car-sec .bar { height: 6px; margin-top: 4px; background: #e9ecf0; }
+  .car-sec .bar > i { background: var(--orange); }
+  .car-sec .bar.soon > i { background: var(--red); }
+  .car-sec .bar.orange > i { background: var(--orange); }
+  .car-oil-chip { display: inline-block; max-width: 100%; font-size: 10.3px; font-weight: 800; line-height: 1.35; padding: 2px 6px; border-radius: 7px; margin-top: 3px; letter-spacing: -0.015em; }
+  .car-oil-chip.c-red { background: var(--red-bg); color: #c02431; }
+  .car-oil-chip.c-orange { background: #fff1dc; color: #9a5600; }
+  .car-oil-chip.c-green { background: var(--green-bg); color: #007a4d; }
+  .car-oil-num { font-size: 10.3px; font-weight: 700; color: var(--sub); margin-top: 3px; line-height: 1.4; }
+  .car-ico { width: 14px; height: 14px; flex: 0 0 auto; display: inline-block; vertical-align: -2.5px; color: currentColor; }
+  .car-k .car-ico { color: #6b7684; align-self: center; }
+  .car-now .car-ico { width: 15px; height: 15px; vertical-align: -2px; }
+  .car-issues-t { display: flex; align-items: center; gap: 4px; }
+  .car-issues-t .car-ico { color: #b42318; }
+  .car-issues.mixed .car-issues-t .car-ico { color: #4e5968; }
+
   /* ---------- 3. 근무 ---------- */
   .work-now { display: flex; align-items: center; gap: 9px; background: #f7f8fa; border-radius: 14px; padding: 12px; }
   .work-now .wn-ico { font-size: 20px; }
@@ -240,21 +302,23 @@
   .p-days { display: flex; gap: 4px; margin-top: 3px; padding-left: 60px; flex-wrap: wrap; }
 
   /* ---------- 7. 증시 ---------- */
-  /* v14 · 주요증시 5종(나스닥·금·원/1달러·원/100엔·인도) + 1년 라인 그래프 */
-  .mkt-list { display: flex; flex-direction: column; gap: 7px; }
-  .mkt { background: #f7f8fa; border-radius: 13px; padding: 9px 11px 7px; }
-  .mkt-h { display: flex; align-items: baseline; gap: 6px; }
+  /* v16 · 주요증시 5종(나스닥·금·달러·엔·인도) 2열 그리드 + 1년 라인 그래프(실제 고점·저점 점 + 원화 라벨) */
+  .mkt-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .mkt { background: #f7f8fa; border-radius: 13px; padding: 8px 9px 7px; min-width: 0; }
+  .mkt-h { display: flex; align-items: baseline; gap: 5px; }
   .mkt-n { font-size: 12.5px; font-weight: 800; color: #333d4b; letter-spacing: -0.01em; }
-  .mkt-v { margin-left: auto; font-size: 14px; font-weight: 800; letter-spacing: -0.01em; color: var(--text); }
-  .mkt-c { font-size: 11.5px; font-weight: 800; }
+  .mkt-c { margin-left: auto; font-size: 11px; font-weight: 800; }
   .mkt-c.up { color: #d92d3a; }
   .mkt-c.down { color: #1b64da; }
-  .mkt-spark { display: block; width: 100%; height: 44px; margin-top: 4px; }
-  .mkt-f { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .mkt-v { font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); margin-top: 1px; white-space: nowrap; }
+  .mkt-spark { display: block; width: 100%; height: auto; margin-top: 2px; }
+  .mkt-spark text { font-family: inherit; font-weight: 800; letter-spacing: -0.02em; paint-order: stroke; stroke: #f7f8fa; stroke-width: 2.4px; stroke-linejoin: round; }
+  .mkt-spark .mkt-lbl-hi { fill: #d92d3a; }
+  .mkt-spark .mkt-lbl-lo { fill: #1b64da; }
+  .mkt-f { display: flex; align-items: center; gap: 6px; margin-top: 1px; font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
   .mkt-f .mkt-y { font-weight: 800; }
   .mkt-y.up { color: #d92d3a; }
   .mkt-y.down { color: #1b64da; }
-  .mkt-lh { margin-left: auto; }
   .news { margin-top: 10px; }
   .nw { padding: 9px 0; border-top: 1px solid var(--line); }
   .nw-t { font-size: 13.2px; font-weight: 800; line-height: 1.4; letter-spacing: -0.01em; }
@@ -377,7 +441,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v15 · 2026-12-20</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v16 · 2026-12-20</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -530,6 +594,7 @@
     var latestItem = state.items.length ? state.items[state.items.length - 1] : null;
     state.liveEv = (r && r.liveEv) ? r.liveEv : ((latestItem && latestItem.liveEv) ? latestItem.liveEv : null);
     state.livePension = (r && r.livePension) ? r.livePension : ((latestItem && latestItem.livePension) ? latestItem.livePension : null);
+    saveLastEv(state.liveEv);   /* v16 · 위젯 0km 오류 순간에 대비해 마지막 정상 차량 값을 저장 */
     if (!state.selected || state.dates.indexOf(state.selected) < 0) {
       state.selected = state.dates.indexOf(state.serverToday) >= 0 ? state.serverToday : (state.dates.length ? state.dates[state.dates.length - 1] : '');
     }
@@ -597,7 +662,7 @@
     $btnToday.disabled = isToday && state.idx === state.dates.length - 1;
     $syncInfo.textContent = state.fromCache ? ('저장본 ' + (state.cacheAt || '')) : (state.cacheAt ? state.cacheAt + ' 동기화' : '');
     var latest = state.dates[state.dates.length - 1] || '2026-12-19';
-    $verBadge.textContent = 'v15 · ' + latest;
+    $verBadge.textContent = 'v16 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -670,7 +735,7 @@
     var t = TAB_BY_ID[state.tab] || TAB_BY_ID.overview;
     var html = '';
     if (state.fromCache) html += '<div class="cache-banner">오프라인 저장본을 보여드려요 · 연결되면 ↻ 새로고침</div>';
-    html += '<div class="tab-head"><h1>' + esc(t.icon) + ' ' + esc(t.title) + (t.badge ? ' <span class="chip c-orange">' + esc(t.badge) + '</span>' : '') + '</h1><span class="tab-desc">' + esc(t.desc || '') + '</span></div>';
+    /* v16 · 탭 버튼 바로 아래 중복 섹션 제목줄(.tab-head: ‘☀️ 날씨 · 오늘·내일·모레’ 등)은 7개 탭 모두 삭제 */
     html += '<div class="tab-view" data-tab-view="' + esc(t.id) + '">' + renderTab(ctx) + '</div>';
     $app.innerHTML = html;
     bindHero(item.date);
@@ -678,7 +743,7 @@
     for (var gi = 0; gi < gotos.length; gi++) {
       gotos[gi].addEventListener('click', function () { selectTab(this.getAttribute('data-goto')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v15 · 2026-12-20';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v16 · 2026-12-20';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -861,7 +926,8 @@
     w = w || {};
     var now = w.now || {};
     var h = '<section class="card">';
-    h += '<div class="card-h"><h2>☀️ 날씨</h2><span class="card-sub">' + esc(w.place || '') + '</span></div>';
+    /* v16 · ‘☀️ 날씨’ 제목줄 삭제 — 지역명만 작게 우측 상단에 */
+    if (w.place) h += '<div class="card-aside">' + esc(w.place) + '</div>';
     h += '<div class="w-top">'
       + '<div class="w-temp num">' + esc(now.temp !== undefined ? now.temp + '°' : '') + '</div>'
       + '<div><div class="w-cond">' + esc(now.cond || '') + (now.feels !== undefined ? ' · 체감 ' + esc(now.feels) + '°' : '') + '</div>'
@@ -901,7 +967,7 @@
     w = w || {};
     var t = w.today || {}, n = w.next || {};
     var h = '<section class="card">';
-    h += '<div class="card-h"><h2>🏢 근무 &amp; 같은 조</h2><span class="card-sub">' + esc(w.today && w.today.date ? fmtDate(w.today.date) : '') + '</span></div>';
+    /* v16 · ‘🏢 근무 & 같은 조’ 제목줄 삭제 — 탭 이름·상단 날짜와 중복 */
     var isMaknae = /근무막내/.test(String(t.label || '') + ' ' + String(t.detail || ''));
     h += '<div class="work-now"><span class="wn-ico">' + (t.working ? '🛠️' : '🏠') + '</span><div>'
       + '<div class="wn-label">' + esc(t.label || '') + (isMaknae ? ' <span class="chip c-orange" style="vertical-align:middle">근무막내</span>' : '') + '</div>'
@@ -1029,7 +1095,8 @@
     var chgLbl = pv.carried ? '직전 거래일 대비 ' : '전일 대비 ';
     var accLbl = pv.carried ? '직전 거래일 ' : '전일 대비 ';
     var h = '<section class="card">';
-    h += '<div class="card-h"><h2>📈 연금·주식 기준 현황</h2><span class="card-sub">' + esc(asOfTxt) + '</span></div>';
+    /* v16 · ‘📈 연금·주식 기준 현황’ 제목줄 삭제 — ‘⚡ 실시간 21:50 기준’만 작게 우측 상단에 */
+    h += '<div class="card-aside num">' + esc(asOfTxt) + '</div>';
     var dchg = pv.dayChange;
     var dPct = Number(pv.dayPct);
     var dPctTxt = isFinite(dPct) ? ' (' + (dPct > 0 ? '+' : '') + dPct.toFixed(2) + '%)' : '';
@@ -1054,14 +1121,14 @@
   }
 
   /* 7. 증시 */
-  /* v14 · 주요증시는 나스닥·금·원/1달러·원/100엔·인도 5종만, 각각 1년 라인 그래프와 함께.
+  /* v14 · 주요증시는 나스닥·금·달러·엔·인도 5종만, 각각 1년 라인 그래프와 함께. (v16: 2열 그리드 · 고점·저점 점과 원화 라벨)
      데이터: state.market1y(./market-1y.json), 시트 d.market.indices[]에 points가 있으면 그것을 우선. */
   var MARKET_FIVE = [
-    { key: 'nasdaq', name: '나스닥' },
-    { key: 'gold', name: '금' },
-    { key: 'usdkrw', name: '원/1달러' },
-    { key: 'jpykrw100', name: '원/100엔' },
-    { key: 'india', name: '인도' }
+    { key: 'nasdaq', name: '나스닥', unit: '' },
+    { key: 'gold', name: '금', unit: '원' },
+    { key: 'usdkrw', name: '달러', unit: '원' },
+    { key: 'jpykrw100', name: '엔', unit: '원' },
+    { key: 'india', name: '인도', unit: '' }
   ];
   function marketKeyOf(ix) {
     if (!ix) return null;
@@ -1086,7 +1153,7 @@
     var rows = [];
     MARKET_FIVE.forEach(function (f) {
       var x = byKey[f.key];
-      if (x) rows.push({ key: f.key, name: f.name, raw: x });
+      if (x) rows.push({ key: f.key, name: f.name, unit: f.unit, raw: x });
     });
     return { rows: rows, asOf: (state.market1y && state.market1y.asOf) || '' };
   }
@@ -1095,34 +1162,70 @@
     if (!isFinite(n)) return '';
     return n.toLocaleString('ko-KR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
   }
-  function marketPointLabel(it) {
-    var pfx = it.key === 'gold' ? '$' : '';
-    var dec = it.key === 'jpykrw100' ? 1 : 0;
-    return '저 ' + pfx + fmtDec(it.low1y, dec) + ' · 고 ' + pfx + fmtDec(it.high1y, dec);
+  /* v16 · 고점·저점 라벨: 원화 단위(금·달러·엔)는 '원', 지수(나스닥·인도)는 숫자만 */
+  function marketExtLabel(f, v) {
+    var n = Number(v);
+    if (!isFinite(n)) return '';
+    return Math.round(n).toLocaleString('ko-KR') + (f.unit || '');
   }
-  function marketSparkSvg(pts, up, id) {
+  function estSvgTextW(txt, fs) {
+    var w = 0;
+    for (var i = 0; i < txt.length; i++) {
+      var c = txt.charCodeAt(i);
+      if (c >= 0x2e80) w += fs * 1.02;                   /* 한글·원 등 전각 */
+      else if (c === 44 || c === 46 || c === 32) w += fs * 0.34;
+      else w += fs * 0.62;                                /* 숫자·영문 */
+    }
+    return w;
+  }
+  function marketSparkSvg(f, x, up) {
+    var pts = x && x.points;
     if (!pts || pts.length < 2) return '';
-    var w = 320, h = 44, pad = 3;
-    var min = Infinity, max = -Infinity;
-    pts.forEach(function (v) { v = Number(v); if (v < min) min = v; if (v > max) max = v; });
-    if (!isFinite(min) || !isFinite(max)) return '';
-    var span = (max - min) || 1, n = pts.length, step = (w - pad * 2) / (n - 1);
-    var d = '';
+    var w = 150, h = 86, padX = 5, padTop = 16, padBot = 16;
+    var n = pts.length, min = Infinity, max = -Infinity, maxIdx = 0, minIdx = 0;
     for (var i = 0; i < n; i++) {
-      var x = (pad + i * step).toFixed(1);
-      var y = (pad + (h - pad * 2) * (1 - (Number(pts[i]) - min) / span)).toFixed(1);
-      d += (i ? 'L' : 'M') + x + ' ' + y;
+      var v = Number(pts[i]);
+      if (!isFinite(v)) continue;
+      if (v < min) { min = v; minIdx = i; }
+      if (v > max) { max = v; maxIdx = i; }
+    }
+    if (!isFinite(min) || !isFinite(max)) return '';
+    var span = (max - min) || 1;
+    var plotH = h - padTop - padBot;
+    var step = (w - padX * 2) / (n - 1);
+    var xs = [], ys = [], d = '';
+    for (var j = 0; j < n; j++) {
+      var px = padX + j * step;
+      var py = padTop + plotH * (1 - (Number(pts[j]) - min) / span);
+      xs.push(px); ys.push(py);
+      d += (j ? 'L' : 'M') + px.toFixed(1) + ' ' + py.toFixed(1);
     }
     var col = up ? '#f04452' : '#3182f6';
-    var gid = 'mktg-' + id;
-    return '<svg class="mkt-spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true">'
+    var gid = 'mktg-' + f.key;
+    var svg = '<svg class="mkt-spark" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + esc(f.name + ' 1년 그래프') + '">'
       + '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">'
-      + '<stop offset="0%" stop-color="' + col + '" stop-opacity="0.24"/>'
+      + '<stop offset="0%" stop-color="' + col + '" stop-opacity="0.22"/>'
       + '<stop offset="100%" stop-color="' + col + '" stop-opacity="0"/>'
       + '</linearGradient></defs>'
-      + '<path d="' + d + ' L' + (pad + (n - 1) * step).toFixed(1) + ' ' + h + ' L' + pad + ' ' + h + ' Z" fill="url(#' + gid + ')"/>'
-      + '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'
-      + '</svg>';
+      + '<path d="' + d + ' L' + xs[n - 1].toFixed(1) + ' ' + h + ' L' + xs[0].toFixed(1) + ' ' + h + ' Z" fill="url(#' + gid + ')"/>'
+      + '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>';
+    /* v16 · points 배열의 실제 최고점·최저점에 점 + 라벨(위/아래 띄우고, SVG 경계에서는 좌/우 자동 정렬) */
+    if (maxIdx !== minIdx) {
+      var fs = 9.5;
+      function placeLbl(txt, cx, cy, cls) {
+        var tw = estSvgTextW(txt, fs), half = tw / 2;
+        var anchor = 'middle', tx = cx;
+        if (cx - half < 1) { anchor = 'start'; tx = 1; }
+        else if (cx + half > w - 1) { anchor = 'end'; tx = w - 1; }
+        return '<text class="' + cls + '" x="' + tx.toFixed(1) + '" y="' + cy.toFixed(1) + '" text-anchor="' + anchor + '" font-size="' + fs + '">' + esc(txt) + '</text>';
+      }
+      svg += '<circle cx="' + xs[maxIdx].toFixed(1) + '" cy="' + ys[maxIdx].toFixed(1) + '" r="2.8" fill="#f04452" stroke="#f7f8fa" stroke-width="1.4"/>';
+      svg += placeLbl('고 ' + marketExtLabel(f, max), xs[maxIdx], ys[maxIdx] - 4.6, 'mkt-lbl-hi');
+      svg += '<circle cx="' + xs[minIdx].toFixed(1) + '" cy="' + ys[minIdx].toFixed(1) + '" r="2.8" fill="#3182f6" stroke="#f7f8fa" stroke-width="1.4"/>';
+      svg += placeLbl('저 ' + marketExtLabel(f, min), xs[minIdx], ys[minIdx] + 11.2, 'mkt-lbl-lo');
+    }
+    svg += '</svg>';
+    return svg;
   }
   function renderMarketRow(f, x) {
     x = x || {};
@@ -1131,16 +1234,15 @@
     var hasYr = x.yearChangePct !== undefined && x.yearChangePct !== null && isFinite(yr);
     var dayCls = hasChg ? (chg > 0 ? 'up' : chg < 0 ? 'down' : '') : '';
     var yrCls = hasYr ? (yr > 0 ? 'up' : yr < 0 ? 'down' : '') : '';
+    var valTxt = x.value !== undefined && x.value !== null ? String(x.value) : '-';
     var h = '<div class="mkt" data-key="' + esc(f.key) + '">';
     h += '<div class="mkt-h"><span class="mkt-n">' + esc(f.name) + '</span>'
-      + '<span class="mkt-v num">' + esc(x.value !== undefined && x.value !== null ? x.value : '-') + '</span>'
       + (hasChg ? '<span class="mkt-c num ' + dayCls + '">' + (chg > 0 ? '+' : '') + chg.toFixed(2) + '%</span>' : '')
       + '</div>';
-    if (x.points && x.points.length >= 2) h += marketSparkSvg(x.points, !hasYr || yr >= 0, f.key);
+    h += '<div class="mkt-v num">' + esc(valTxt) + '</div>';
+    if (x.points && x.points.length >= 2) h += marketSparkSvg(f, x, !hasYr || yr >= 0);
     h += '<div class="mkt-f num">'
       + (hasYr ? '<span class="mkt-y ' + yrCls + '">1년 ' + (yr > 0 ? '+' : '') + yr.toFixed(2) + '%</span>' : '')
-      + (x.low1y !== undefined && x.low1y !== null && x.high1y !== undefined && x.high1y !== null && isFinite(Number(x.low1y)) && isFinite(Number(x.high1y))
-        ? '<span class="mkt-lh">' + esc(marketPointLabel({ key: f.key, low1y: x.low1y, high1y: x.high1y })) + '</span>' : '')
       + '</div>';
     h += '</div>';
     return h;
@@ -1250,7 +1352,8 @@
     b = b || {};
     var fo = budgetFocus(b);
     var h = '<section class="card">';
-    h += '<div class="card-h"><h2>💳 이번 달 가계부</h2><span class="card-sub">' + esc(b.month || '') + (b.asOf ? ' · ' + esc(b.asOf) + ' 기준' : '') + '</span></div>';
+    /* v16 · ‘💳 이번 달 가계부’ 제목줄 삭제 — 월·기준 시각만 작게 우측 상단에 */
+    if (b.month || b.asOf) h += '<div class="card-aside num">' + esc(b.month || '') + (b.asOf ? ' · ' + esc(b.asOf) + ' 기준' : '') + '</div>';
     if (!fo.rows.length) return h + '<div class="b-out">표시할 항목이 없어요</div></section>';
     var pct = fo.pct;
     var pace = pacePct(date);
@@ -1679,115 +1782,185 @@
     if (b < 30) return { tone: 'warn', title: '배터리 ' + Math.round(b) + '% · 충전 필요', detail: '다음 출근 전 30% 이상 확보 권장' };
     return { tone: 'ok', title: '오늘은 출근일 아님', detail: '실시간 ' + Math.round(b) + '% · 다음 출근 전 30~80% 유지' };
   }
-  function renderCarLiveCard(ev, d, fromCache) {
-    var c = ev && ev.casper, s = ev && ev.sorento;
-    var paidOntong = sorentoOntongPaid(ev, d);
-    var h = '<section class="card">';
-    h += '<div class="card-h"><h2>🚗 내 차 실시간 상태</h2><span class="card-sub">' + (fromCache ? '저장본' : '홈 위젯') + '</span></div>';
-    if (!c && !s) {
-      h += emptyMsg('오늘은 실시간 차량 상태가 없어요');
-    } else {
-      if (c) {
-        var b = numOrNull(c.battery), km = numOrNull(c.rangeKm);
-        var low = b !== null && b <= 30;
-        var charging = evIsCharging(c);
-        var chargeDone = evIsChargeDone(c);
-        var metaC = evMeta(c);
-        h += '<div class="ev-row' + (low ? ' low' : '') + (charging ? ' charging' : '') + (chargeDone ? ' done' : '') + '">'
-          + '<div class="ev-top"><span class="ev-name">' + esc(c.name || '캐스퍼 Electric') + '</span>'
-          + evChargeChip(c)
-          + (low ? '<span class="chip c-orange">배터리 부족</span>' : '') + '</div>'
-          + '<div class="ev-main">'
-          + (b !== null ? '<span class="ev-batt">🔋 ' + Math.round(b) + '%</span>' : '')
-          + (b !== null && km !== null ? '<span class="ev-sep">·</span>' : '')
-          + (km !== null ? '<span class="ev-range">주행가능 <b class="num">' + esc(c.rangeKm) + 'km</b></span>' : '')
-          + '</div>'
-          + (b !== null ? '<div class="bar ev-bar"><i style="width:' + Math.max(0, Math.min(100, b)) + '%"></i></div>' : '')
-          + (charging ? '<div class="ev-chg-line num">' + esc(evChargeLine(c)) + '</div>' : '')
-          + (chargeDone ? '<div class="ev-done-line num">' + esc(evDoneLine(c)) + '</div>' : '')
-          + (metaC ? '<div class="ev-meta num">' + esc(metaC) + '</div>' : '');
-        var v = casperVerdict(ev, d);
-        if (chargeDone) {
-          var dnD = evChargeDelta(c);
-          var dnSub = '충전이 완료됐어요';
-          if (evDoneRange(c)) dnSub = evDoneRange(c) + (dnD !== null ? ' (+' + Math.round(dnD) + '%p)' : '') + ' · 충전이 완료됐어요';
-          h += '<div class="verdict done"><b>✅ 충전완료' + (b !== null ? ' · ' + Math.round(b) + '%' : '') + '</b><span>' + esc(dnSub) + '</span></div>';
-        } else if (charging) {
-          var chgD = evChargeDelta(c);
-          var chgSub = '배터리가 직전 저장값보다 늘어 충전 중이에요';
-          if (evChargeRange(c)) chgSub = evChargeRange(c) + (chgD !== null ? ' (+' + Math.round(chgD) + '%p)' : '') + ' · 충전이 진행 중이에요';
-          h += '<div class="verdict charge"><b>⚡ 충전중' + (b !== null ? ' · ' + Math.round(b) + '%' : '') + '</b><span>' + esc(chgSub) + '</span></div>';
-        } else if (v && v.tone !== 'ok') h += '<div class="verdict ' + v.tone + '"><b>⚡ ' + esc(v.title) + '</b><span>' + esc(v.detail) + '</span></div>';
-        h += '</div>';
+  /* ---------- v16 · 자동차 탭 2열(캐스퍼 Electric | 쏘렌토) + 통합 주요 이슈 배너 ---------- */
+  /* 미니 단색 SVG 아이콘 — 자동차 계기판(인스트루먼트 클러스터) 스타일 라인 아이콘 */
+  function carIco(kind) {
+    var o = '<svg class="car-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">';
+    if (kind === 'oil') return o + '<path d="M10 12.6h8.4a1.6 1.6 0 0 1 1.6 1.6v3.2a1.6 1.6 0 0 1-1.6 1.6H11.6A1.6 1.6 0 0 1 10 17.4z"/><path d="M13.2 12.6v-1.2a1.8 1.8 0 0 1 3.6 0v1.2"/><path d="M10 14 4.6 11"/><path d="M4.2 13.2c1.1 1.6 2 2.5 2 3.9a2 2 0 0 1-4 0c0-1.4.9-2.3 2-3.9z" fill="currentColor" stroke="none"/></svg>';
+    if (kind === 'filter') return o + '<rect x="6" y="4.5" width="12" height="15" rx="2"/><path d="M9 6.3 15 9.3 9 12.3 15 15.3 9 18.2"/><path d="M1.8 9.3h2.4M1.8 14.7h2.4M19.8 9.3h2.4M19.8 14.7h2.4"/></svg>';
+    if (kind === 'battery') return o + '<rect x="2.5" y="8" width="16.5" height="8.4" rx="2"/><path d="M21.5 10.8v2.8"/><path d="M11.8 9.4 9.3 12.6h2.5l-1 2.6 3.1-3.5h-2.4z" fill="currentColor" stroke="none"/></svg>';
+    if (kind === 'fuel') return o + '<path d="M4 20.5V6.5A1.5 1.5 0 0 1 5.5 5h5A1.5 1.5 0 0 1 12 6.5v14"/><path d="M2.8 20.5h10.4"/><path d="M6.4 8.6h3.2"/><path d="M12 9.5h2.1a1.4 1.4 0 0 1 1.4 1.4v4a1.8 1.8 0 0 0 3.6 0V9.4l-2.3-2.3"/></svg>';
+    if (kind === 'warn') return o + '<path d="M10.3 4.3 2.6 17.6A2 2 0 0 0 4.3 20.6h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.2"/><path d="M12 16.8h.01"/></svg>';
+    return '';
+  }
+  var LAST_EV_KEY = 'briefing_lastev_v1';
+  function loadLastEv() {
+    try { return JSON.parse(localStorage.getItem(LAST_EV_KEY) || 'null') || {}; } catch (e) { return {}; }
+  }
+  function saveLastEv(ev) {
+    if (!ev) return;
+    try {
+      var cur = loadLastEv(), ch = false;
+      ['casper', 'sorento'].forEach(function (k) {
+        var v = ev[k]; if (!v) return;
+        var km = numOrNull(v.rangeKm), bt = numOrNull(v.battery);
+        var rec = cur[k] || {};
+        if (km !== null && km > 0) { rec.rangeKm = km; ch = true; }
+        if (bt !== null && bt > 0) { rec.battery = bt; ch = true; }
+        if (rec.rangeKm || rec.battery) cur[k] = rec;
+      });
+      if (ch) localStorage.setItem(LAST_EV_KEY, JSON.stringify(cur));
+    } catch (e) {}
+  }
+  /* v16 · 위젯 읽기 오류(rangeKm <= 0 등) 방어 — 오늘 브리핑 JSON(d.ev) → 이전 날짜 브리핑 → 마지막 정상 저장값 순으로 대체 */
+  function carField(ev, d, carKey, field, isLatest) {
+    var live = (ev && ev[carKey]) || null;
+    var liveRaw = live ? live[field] : null;
+    var liveN = numOrNull(liveRaw);
+    if (liveN !== null && liveN > 0) return { val: liveN, badZero: false };
+    if (!live) return { val: null, badZero: false };
+    var cands = [];
+    if (d && d.ev && d.ev[carKey]) cands.push(d.ev[carKey][field]);
+    if (isLatest) {
+      for (var i = state.items.length - 1; i >= 0; i--) {
+        var it = state.items[i];
+        if (it && it.date !== state.selected && it.data && it.data.ev && it.data.ev[carKey]) cands.push(it.data.ev[carKey][field]);
       }
-      if (s) {
-        var kmS = numOrNull(s.rangeKm);
-        var pctS = kmS !== null ? sorentoFuelPct(kmS) : null;
-        var metaS = evMeta(s);
-        var sorentoNeed = kmS !== null && kmS < 200 && !paidOntong;
-        h += '<div class="ev-row' + (kmS !== null ? ' ' + sorentoFuelCls(kmS) : '') + '">'
-          + '<div class="ev-top"><span class="ev-name">' + esc(s.name || '쏘렌토') + '</span>'
-          + (sorentoNeed ? '<span class="chip c-red">200km 미만</span>' : '') + '</div>'
-          + '<div class="ev-main">'
-          + (pctS !== null ? '<span class="ev-fuel">⛽ ' + pctS + '%</span><span class="ev-sep">·</span>' : '')
-          + '<span class="ev-range">' + (pctS !== null ? '' : '⛽ ') + '주행가능 <b class="num">' + (kmS !== null ? esc(s.rangeKm) + 'km' : '-') + '</b></span></div>'
-          + (pctS !== null ? '<div class="bar ev-bar"><i style="width:' + pctS + '%"></i></div>' : '')
-          + (metaS ? '<div class="ev-meta num">' + esc(metaS) + '</div>' : '');
-        if (sorentoNeed) {
-          h += '<div class="verdict alert"><b>💸 온통대전 7만 원 입금</b><span>아내분 주유용 · 월요일(출근날)</span></div>';
-        }
-        h += '</div>';
-      }
+      var le = loadLastEv(); if (le[carKey]) cands.push(le[carKey][field]);
     }
+    for (var j = 0; j < cands.length; j++) {
+      var n = numOrNull(cands[j]);
+      if (n !== null && n > 0) return { val: n, badZero: liveN !== null && liveN <= 0 };
+    }
+    return { val: liveN, badZero: false };
+  }
+  function renderCarCard(ctx) {
+    var ev = ctx.ev || {};
+    var d = ctx.d || {};
+    var oil = computeOil(d, ctx.ev);
+    var cLive = ev.casper || null, sLive = ev.sorento || null;
+    var cb = carField(ev, d, 'casper', 'battery', ctx.isLatest);
+    var ck = carField(ev, d, 'casper', 'rangeKm', ctx.isLatest);
+    var sk = carField(ev, d, 'sorento', 'rangeKm', ctx.isLatest);
+    var cObj = {
+      name: (cLive && cLive.name) || '캐스퍼 Electric', battery: cb.val, rangeKm: ck.val,
+      widgetTime: cLive && cLive.widgetTime, updatedAt: cLive && cLive.updatedAt,
+      charging: cLive && cLive.charging, chargeState: cLive && cLive.chargeState,
+      chargeDone: cLive && cLive.chargeDone, prevBattery: cLive && cLive.prevBattery, chargeDelta: cLive && cLive.chargeDelta
+    };
+    var sObj = {
+      name: (sLive && sLive.name) || '쏘렌토', rangeKm: sk.val,
+      widgetTime: sLive && sLive.widgetTime, updatedAt: sLive && sLive.updatedAt
+    };
+    var evM = { casper: cObj, sorento: sObj };
+    var kmS = sk.val, pctS = kmS !== null ? sorentoFuelPct(kmS) : null;
+    var paidOntong = sorentoOntongPaid(ctx.ev || {}, d);
+    var b = cb.val, kmC = ck.val;
+    var charging = evIsCharging(cObj), chargeDone = evIsChargeDone(cObj);
+    var v = casperVerdict(evM, d);
+
+    /* --- 주요 이슈: 두 차량 이벤트를 합쳐 가로 전체 배너 1개로 (있을 때만) --- */
+    var issues = [];
+    function addIssue(cls, car, txt) { issues.push({ cls: cls, car: car, txt: txt }); }
+    /* 캐스퍼 */
+    if (oil.casperFilterRemain <= 500) addIssue('c-red', '캐스퍼', carIco('filter') + '에어컨 필터 교체 임박 (' + fmtKm(oil.casperFilterNext) + 'km까지 ' + fmtKm(oil.casperFilterRemain) + 'km)');
+    if (chargeDone) {
+      var dnR = evDoneRange(cObj), dnD = evChargeDelta(cObj);
+      addIssue('c-blue', '캐스퍼', carIco('battery') + '충전완료' + (dnR ? ' · ' + dnR + (dnD !== null ? ' (+' + Math.round(dnD) + '%p)' : '') : ''));
+    } else if (charging) {
+      var chR = evChargeRange(cObj), chD = evChargeDelta(cObj);
+      addIssue('c-green', '캐스퍼', carIco('battery') + '충전중' + (chR ? ' · ' + chR + (chD !== null ? ' (+' + Math.round(chD) + '%p)' : '') : ''));
+    } else if (v && (v.tone === 'need' || v.tone === 'warn')) {
+      addIssue('c-orange', '캐스퍼', carIco('battery') + '충전 필요' + (b !== null ? ' (' + Math.round(b) + '%)' : ''));
+    }
+    /* 쏘렌토 */
+    if (oil.filterRemain <= 500) addIssue('c-red', '쏘렌토', carIco('filter') + '에어컨 필터 교체 임박 (' + fmtKm(oil.filterNext) + 'km까지 ' + fmtKm(oil.filterRemain) + 'km)');
+    if (oil.remain <= 500) addIssue('c-red', '쏘렌토', carIco('oil') + '엔진오일 교체 임박 (' + fmtKm(oil.next) + 'km까지 ' + fmtKm(oil.remain) + 'km)');
+    if (kmS !== null && kmS < 200 && !paidOntong) addIssue('c-orange', '쏘렌토', carIco('fuel') + '온통대전 7만 원 입금');
+
+    var h = '<section class="card">';
+    if (issues.length) {
+      var allRed = issues.every(function (it) { return it.cls === 'c-red'; });
+      h += '<div class="car-issues' + (allRed ? '' : ' mixed') + '" role="status">';
+      h += '<div class="car-issues-t">' + carIco('warn') + '주요 이슈</div>';
+      issues.forEach(function (it) {
+        h += '<div class="car-issue ' + it.cls + '"><span class="ci-car">' + esc(it.car) + '</span><span class="ci-sep">·</span><span class="ci-txt">' + it.txt + '</span></div>';
+      });
+      h += '</div>';
+    }
+    h += '<div class="car-grid">';
+    h += renderCarCol('casper', cObj, oil, { battery: cb.val, rangeKm: ck.val, badZero: cb.badZero || ck.badZero, fromCache: ctx.fromCache });
+    h += renderCarCol('sorento', sObj, oil, { battery: null, rangeKm: sk.val, badZero: sk.badZero, fromCache: ctx.fromCache });
+    h += '</div>';
+    if (oil.mentions.length) h += '<div class="tip" style="margin-top:10px">🔔 ' + esc(oil.mentions[0]) + '</div>';
     h += '</section>';
     return h;
   }
-  /* v15 · 엔진오일(1만 km) + 에어컨 필터(5천 km) 교체 시기 — 두 차 누적 km로 자동 계산, 필터 500km 이내면 임박 빨강 */
-  function renderEngineOilCard(ctx) {
-    var oil = computeOil(ctx.d, ctx.ev);
-    var odoS = oil.odo, next = oil.next, remain = oil.remain, isBase = oil.isBase;
-    var pct = ((odoS % 10000) / 10000) * 100;
-    if (!isFinite(pct)) pct = 0;
-    var fNext = oil.filterNext, fRemain = oil.filterRemain;
-    var fPct = ((odoS % 5000) / 5000) * 100;
-    if (!isFinite(fPct)) fPct = 0;
-    var fSoon = fRemain <= 500;
-    var odoC = oil.casperOdo, cNext = oil.casperFilterNext, cRemain = oil.casperFilterRemain;
-    var cPct = ((odoC % 5000) / 5000) * 100;
-    if (!isFinite(cPct)) cPct = 0;
-    var cSoon = cRemain <= 500;
-    function filterRow(n, r, p, soon) {
-      return '<div class="oil-item">'
-        + '<div class="oil-h"><b>❄️ 에어컨 필터</b><span class="chip ' + (soon ? 'c-red' : 'c-orange') + ' num">' + (soon ? '교체 임박 · ' : '') + fmtKm(n) + 'km까지 ' + fmtKm(r) + 'km</span></div>'
-        + '<div class="oil-num num">다음 교체 ' + fmtKm(n) + 'km (그다음 ' + fmtKm(n + 5000) + 'km)</div>'
-        + '<div class="bar oil-bar' + (soon ? ' soon' : '') + '"><i style="width:' + Math.max(0, Math.min(100, p)).toFixed(1) + '%"></i></div>'
-        + '</div>';
+  function renderCarCol(key, obj, oil, st) {
+    var isC = key === 'casper';
+    var name = isC ? '캐스퍼 Electric' : '쏘렌토';
+    var img = isC ? '../gagebu/casper.png?v=47' : '../gagebu/sorento.png?v=48';
+    var cls = 'car-col ' + (isC ? 'casper' : 'sorento');
+    var km = st.rangeKm, b = st.battery;
+    var now = '', bar = '';
+    if (isC) {
+      if (b !== null && b <= 30) cls += ' low';
+      var bt = b !== null ? Math.round(b) : null;
+      now = (bt !== null ? '<span class="c-batt">' + carIco('battery') + bt + '%</span>' : '')
+        + (bt !== null && km !== null ? '<span class="c-sep">·</span>' : '')
+        + (km !== null ? '<span class="c-km num">' + fmtKm(km) + 'km</span>' : '');
+      if (!now) now = '<span class="c-none">실시간 정보 없음</span>';
+      bar = bt !== null ? '<div class="bar ev-bar"><i style="width:' + Math.max(0, Math.min(100, bt)) + '%"></i></div>' : '';
+    } else {
+      var pct = km !== null ? sorentoFuelPct(km) : null;
+      if (km !== null) cls += ' ' + sorentoFuelCls(km);
+      now = (pct !== null ? '<span class="c-fuel">' + carIco('fuel') + pct + '%</span><span class="c-sep">·</span>' : '')
+        + (km !== null ? '<span class="c-km num">' + fmtKm(km) + 'km</span>' : '<span class="c-km num">-</span>');
+      bar = pct !== null ? '<div class="bar ev-bar"><i style="width:' + pct + '%"></i></div>' : '';
     }
-    var h = '<section class="card">';
-    h += '<div class="card-h"><h2>🛢️ 엔진오일 · 에어컨 필터 교체</h2><span class="card-sub">1만 · 5천 km</span></div>';
-    h += '<div class="oil-block">'
-      + '<div class="oil-h"><b>쏘렌토</b><span class="oil-num num">' + (isBase ? '2026-12-19 기준 누적 ' : '누적 ') + fmtKm(odoS) + 'km</span></div>'
-      + '<div class="oil-h"><b>🛢️ 엔진오일</b><span class="chip ' + (remain <= 1000 ? 'c-red' : 'c-orange') + ' num">' + fmtKm(next) + 'km까지 ' + fmtKm(remain) + 'km</span></div>'
-      + '<div class="oil-num num">다음 교체 ' + fmtKm(next) + 'km (그다음 ' + fmtKm(next + 10000) + 'km)</div>'
-      + '<div class="bar oil-bar"><i style="width:' + Math.max(0, Math.min(100, pct)).toFixed(1) + '%"></i></div>'
-      + filterRow(fNext, fRemain, fPct, fSoon)
-      + '</div>';
-    h += '<div class="oil-block">'
-      + '<div class="oil-h"><b>캐스퍼</b><span class="chip c-green">전기차 · 엔진오일 없음</span></div>'
-      + '<div class="oil-num num">' + (oil.casperIsBase ? '2026-12-19 기준 누적 ' : '누적 ') + fmtKm(odoC) + 'km</div>'
-      + filterRow(cNext, cRemain, cPct, cSoon)
-      + '</div>';
-    if (oil.mentions.length) h += '<div class="tip">🔔 ' + esc(oil.mentions[0]) + '</div>';
-    h += '<div class="car-note">· 월 주행거리(캐롯 알림)가 쌓이면 도달 예상 시점을 계산해 아침 브리핑에서 미리 알려줘요.</div>';
-    h += '</section>';
-    return h;
+    var meta = evMeta(obj);
+    if (st.badZero) meta = meta ? meta + ' · 직전 정상값' : '직전 정상값';
+    if (st.fromCache) meta = meta ? meta + ' · 저장본' : '저장본';
+
+    var odo = isC ? oil.casperOdo : oil.odo;
+    var isBase = isC ? oil.casperIsBase : oil.isBase;
+    var hs = '<div class="' + cls + '" data-car="' + key + '">';
+    hs += '<div class="car-n">' + esc(name) + '</div>';
+    hs += '<div class="car-photo"><img class="' + (isC ? 'c-casper' : 'c-sorento') + '" src="' + img + '" alt="" aria-hidden="true" decoding="async"></div>';
+    hs += '<div class="car-now">' + now + '</div>' + bar;
+    if (meta) hs += '<div class="car-meta num">' + esc(meta) + '</div>';
+    /* 누적 주행거리 */
+    hs += '<div class="car-sec"><div class="car-k">누적 주행거리' + (isBase ? ' <span class="car-k-sub">12/19 기준</span>' : '') + '</div>'
+      + '<div class="car-km num">' + fmtKm(odo) + 'km</div></div>';
+    /* 엔진오일 (1만 km) */
+    if (isC) {
+      hs += '<div class="car-sec"><div class="car-k">' + carIco('oil') + '엔진오일 <span class="car-k-sub">1만 km</span></div>'
+        + '<div class="car-oil-chip c-green">전기차 · 없음</div></div>';
+    } else {
+      var opct = ((oil.odo % 10000) / 10000) * 100; if (!isFinite(opct)) opct = 0;
+      var oSoon = oil.remain <= 500;
+      hs += '<div class="car-sec"><div class="car-k">' + carIco('oil') + '엔진오일 <span class="car-k-sub">1만 km</span></div>'
+        + '<div class="car-oil-chip ' + (oil.remain <= 1000 ? 'c-red' : 'c-orange') + ' num">' + fmtKm(oil.next) + 'km까지 ' + fmtKm(oil.remain) + 'km</div>'
+        + '<div class="bar' + (oSoon ? ' soon' : '') + '"><i style="width:' + Math.max(0, Math.min(100, opct)).toFixed(1) + '%"></i></div></div>';
+    }
+    /* 에어컨 필터 (5천 km) */
+    var fNext = isC ? oil.casperFilterNext : oil.filterNext;
+    var fRem = isC ? oil.casperFilterRemain : oil.filterRemain;
+    var fOdo = isC ? oil.casperOdo : oil.odo;
+    var fpct = ((fOdo % 5000) / 5000) * 100; if (!isFinite(fpct)) fpct = 0;
+    var fSoon = fRem <= 500;
+    hs += '<div class="car-sec"><div class="car-k">' + carIco('filter') + '에어컨 필터 <span class="car-k-sub">5천 km</span></div>'
+      + '<div class="car-oil-chip ' + (fSoon ? 'c-red' : 'c-orange') + ' num">' + (fSoon ? '교체 임박 · ' : '') + fmtKm(fNext) + 'km까지 ' + fmtKm(fRem) + 'km</div>'
+      + '<div class="bar' + (fSoon ? ' soon' : '') + '"><i style="width:' + Math.max(0, Math.min(100, fpct)).toFixed(1) + '%"></i></div></div>';
+    hs += '</div>';
+    return hs;
   }
   function renderCarTab(ctx) {
     var h = '';
-    h += renderCarLiveCard(ctx.ev, ctx.d, ctx.fromCache);
-    /* v9 · 실시간 차량 상태가 있으면 체크리스트는 위 카드와 중복이라 표시하지 않음 (상태 데이터 없는 과거 날만 대체 표시) */
-    if (!(ctx.ev && (ctx.ev.casper || ctx.ev.sorento)) && ctx.checks.car.length) h += renderHero(ctx.d, ctx.date, ctx.checks.car, '자동차 체크리스트');
-    h += renderEngineOilCard(ctx);
+    var hasLive = !!(ctx.ev && (ctx.ev.casper || ctx.ev.sorento));
+    /* v9 · 실시간 차량 상태가 있으면 체크리스트는 중복이라 표시하지 않음 (상태 데이터 없는 과거 날만 대체 표시) */
+    if (!hasLive && ctx.checks.car.length) h += renderHero(ctx.d, ctx.date, ctx.checks.car, '자동차 체크리스트');
+    h += renderCarCard(ctx);
     return h;
   }
 
@@ -1797,7 +1970,7 @@
     if (!p && !live && !m) return tabEmpty('📈');
     var h = '';
     if (p || live) h += renderPension(p, live, ctx.fromCache);
-    else h += '<section class="card"><div class="card-h"><h2>📈 연금·주식 기준 현황</h2></div>' + emptyMsg() + '</section>';
+    else h += '<section class="card">' + emptyMsg() + '</section>';
     if (m) h += renderMarket(m);
     else h += '<section class="card"><div class="card-h"><h2>📰 증시 &amp; 보유 종목 기사</h2></div>' + emptyMsg() + '</section>';
     return h;
