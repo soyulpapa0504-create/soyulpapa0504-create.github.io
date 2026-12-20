@@ -55,7 +55,10 @@
      v60-2: 앱 첫 시작은 항상 이 페이지의 단일 계정 탭으로 고정(localStorage의 이전 탭 무시).
      배당 관리 팝업을 열 때는 항상 당년(올해)이 먼저 선택되게 고정(연도 버튼이 없으면 가장 가까운 연도로 폴백).
      v61: 종목 추가/수정 팝업의 '목표비중 %' 옆에 '비중제외' 체크 토글 추가 — 체크하면 목표비중을 0으로 비활성화(회색)하고
-     target '0'으로 저장(기존 0% 필드와 100% 호환, 스키마 변경 0). 종목 행에서는 '목표 0%' 대신 회색 '비중제외' 배지로 표시. */
+     target '0'으로 저장(기존 0% 필드와 100% 호환, 스키마 변경 0). 종목 행에서는 '목표 0%' 대신 회색 '비중제외' 배지로 표시.
+     v62: 계좌가 1개뿐인 페이지(엄마 개인계좌)는 '계좌 1개' 목록 카드를 없애고 첫 화면(총액·YTD/MTD/Today 카드)
+     바로 아래에 '보유 종목 N개' 카드를 즉시 표시. 종목 행 보조줄의 수량 배지·비중·목표·리밸런싱(±N주) 배지를 모두 지우고
+     'M월배당 금액원'(현재 월, divMeta/DIV_FACTS·보유 수량 기준 세전)으로 교체. 평가액·손익은 그대로. */
   html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
@@ -375,6 +378,11 @@
   .hold-left { min-width: 0; flex: 1; }
   .hold-name { font-size: 15px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .hold-meta { font-size: 12px; color: var(--sub); margin-top: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  /* v62: 종목 행 보조줄 — 당월 배당 표시 (수량·비중·목표·리밸런싱 배지 제거) */
+  .hold-div { gap: 4px; font-size: 13px; font-weight: 700; margin-top: 5px; }
+  .hold-div-label { color: var(--sub); }
+  .hold-div-amt { color: var(--muted); }
+  .hold-div-amt.on { color: #e67700; font-weight: 800; }
   .qty-chip {
     display: inline-flex; align-items: center; gap: 3px;
     background: var(--blue-bg); color: var(--blue); font-weight: 700;
@@ -636,7 +644,7 @@
     <header class="topbar">
       <div class="brand" id="topbar-left">
         <h1>엄마 개인계좌</h1>
-        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v61 · 2026-12-21</span></span>
+        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v62 · 2026-12-21</span></span>
       </div>
       <div class="top-actions">
         <button type="button" class="pill-btn yellow" id="btn-open-div">
@@ -1083,7 +1091,7 @@ window.__bootPensionViewApp = function () {
 
   var heroGroup = "ALL";
   var selectedAccId = null;
-  var VERSION = "v61 · 2026-12-21";
+  var VERSION = "v62 · 2026-12-21";
   var syncText = "시세 자동연동 · 5분 주기 · " + VERSION;
 
   /* ---------- v54 · 폰 시스템 뒤로가기: 팝업 → 계좌 상세 → 메인 ----------
@@ -1590,27 +1598,39 @@ window.__bootPensionViewApp = function () {
     }).join("");
   }
 
+  /* v62: 보유 종목의 당월 배당금 — divMeta/DIV_FACTS·보유 수량 기준(배당 관리 기본값과 같은 세전 계산).
+     그 달에 배당이 없으면 0. */
+  function holdMonthDividend(tab, h, month) {
+    var q = num(h.qty);
+    if (!(isFinite(q) && q > 0) || !h.name) return 0;
+    var meta = getDivMeta(tab, h.name);
+    var dps = num(meta.dps) || 0;
+    var months = Array.isArray(meta.months) ? meta.months : [];
+    if (months.indexOf(month) === -1) return 0;
+    var hist = (meta.hist && typeof meta.hist === "object") ? meta.hist : null;
+    var baseDps = num(meta.baseDps);
+    var hasHist = !!(hist && Object.keys(hist).length);
+    var userEdited = hasHist && isFinite(baseDps) && baseDps > 0 && Math.abs(dps - baseDps) > 0.5;
+    var perShare = 0;
+    if (hasHist && !userEdited) {
+      var hv = num(hist[String(month)]);
+      if (isFinite(hv) && hv > 0) perShare = hv;
+    } else {
+      perShare = dps;
+    }
+    return Math.round(q * perShare);
+  }
+
   function renderHoldingRow(h, c) {
-    var adjHtml = "";
-    if (isFinite(c.adjust) && c.adjust !== 0) {
-      adjHtml = ' <span class="badge ' + (c.adjust > 0 ? "red" : "blue") + '">' + fmtSigned(c.adjust) + '주</span>';
-    }
-    var qtyBtn = '<span class="qty-chip">' + (isFinite(c.qty) ? fmt(c.qty) + "주" : "수량 입력") + '</span>';
-    var metaParts = [];
-    if (isFinite(c.weight)) metaParts.push("비중 " + c.weight.toFixed(1) + "%");
-    var exclBadge = "";
-    if (isFinite(c.target)) {
-      /* v61: 목표 0(비중제외) 종목은 '목표 0%' 대신 회색 '비중제외' 배지 */
-      if (c.target === 0) exclBadge = '<span class="badge excl">비중제외</span>';
-      else metaParts.push("목표 " + c.target + "%");
-    }
+    var curMonth = new Date().getMonth() + 1;
+    var monthDiv = holdMonthDividend(getActiveTab(), h, curMonth);
 
     return '' +
     '<div class="hold-item" data-holding="' + esc(h.id) + '">' +
       '<div class="hold-row">' +
         '<div class="hold-left">' +
           '<div class="hold-name">' + (h.name ? esc(h.name) : '<span style="color:var(--muted)">종목명 입력</span>') + '</div>' +
-          '<div class="hold-meta num">' + qtyBtn + (metaParts.length ? '<span>' + metaParts.join(" · ") + '</span>' : '') + exclBadge + adjHtml + '</div>' +
+          '<div class="hold-meta hold-div num"><span class="hold-div-label">' + curMonth + '월배당</span> <span class="hold-div-amt' + (monthDiv > 0 ? ' on' : '') + '">' + fmt(monthDiv) + '원</span></div>' +
         '</div>' +
         '<div class="hold-right num">' +
           '<div class="hold-eval">' + (isFinite(c.evalAmt) ? fmt(c.evalAmt) + "원" : "—") + '</div>' +
@@ -1620,6 +1640,17 @@ window.__bootPensionViewApp = function () {
         '</div>' +
       '</div>' +
     '</div>';
+  }
+
+  function holdingsCardHtml(acc, c) {
+    var holdsHtml = acc.holdings.length
+      ? acc.holdings.map(function (h, i) { return renderHoldingRow(h, c.rows[i]); }).join("")
+      : '<div style="text-align:center;color:var(--sub);padding:20px 0">종목이 없어요. 아래에서 추가해 보세요.</div>';
+    return '' +
+    '<section class="card" data-account="' + esc(acc.id) + '">' +
+      '<div class="section-title"><span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0">보유 종목 ' + acc.holdings.length + '개' + (c.weightErr ? ' <span class="badge red" style="white-space:nowrap">비중오류</span>' : '') + '</span><span style="font-size:11px;font-weight:500;color:var(--muted);text-align:right">조회 전용</span></div>' +
+      '<div>' + holdsHtml + '</div>' +
+    '</section>';
   }
 
   function renderDetail(acc) {
@@ -1633,10 +1664,6 @@ window.__bootPensionViewApp = function () {
     if (isFinite(extra) && extra !== 0) {
       badges += '<span class="badge blue">추가입금 ' + fmtSigned(extra) + '</span>';
     }
-
-    var holdsHtml = acc.holdings.length
-      ? acc.holdings.map(function (h, i) { return renderHoldingRow(h, c.rows[i]); }).join("")
-      : '<div style="text-align:center;color:var(--sub);padding:20px 0">종목이 없어요. 아래에서 추가해 보세요.</div>';
 
     document.getElementById("detail-sticky").innerHTML = '' +
     '<section class="card" data-account="' + esc(acc.id) + '" style="margin-bottom:8px">' +
@@ -1654,21 +1681,18 @@ window.__bootPensionViewApp = function () {
       (isFinite(extra) && extra !== 0 ? '<div class="detail-memo num" style="margin-top:4px">추가입금 포함 기준: <b>' + fmt(c.base) + '원</b></div>' : '') +
     '</section>';
 
-    document.getElementById("view-detail").innerHTML = '' +
-    '<section class="card" data-account="' + esc(acc.id) + '">' +
-      '<div class="section-title"><span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0">보유 종목 ' + acc.holdings.length + '개' + (c.weightErr ? ' <span class="badge red" style="white-space:nowrap">비중오류</span>' : '') + '</span><span style="font-size:11px;font-weight:500;color:var(--muted);text-align:right">조회 전용</span></div>' +
-      '<div>' + holdsHtml + '</div>' +
-      '' +
-    '</section>';
+    document.getElementById("view-detail").innerHTML = holdingsCardHtml(acc, c);
   }
 
   function render() {
     renderTopbar();
     var acc = getSelectedAcc();
+    var tab = getActiveTab();
     var homeEl = document.getElementById("view-home");
     var detailEl = document.getElementById("view-detail");
     var heroCardEl = document.getElementById("hero-card");
     var detailStickyEl = document.getElementById("detail-sticky");
+    var singleAcc = (!acc && tab.accounts.length === 1) ? tab.accounts[0] : null;
     if (acc) {
       heroCardEl.style.display = "none";
       homeEl.style.display = "none";
@@ -1678,12 +1702,19 @@ window.__bootPensionViewApp = function () {
     } else {
       navResetDetail();
       heroCardEl.style.display = "block";
-      homeEl.style.display = "block";
       detailStickyEl.style.display = "none";
       detailStickyEl.innerHTML = "";
-      detailEl.style.display = "none";
       renderHero();
       renderAccountList();
+      if (singleAcc) {
+        /* v62: 계좌가 1개뿐이면 '계좌 1개' 목록을 거치지 않고 첫 화면에 바로 '보유 종목' 카드를 표시 */
+        homeEl.style.display = "none";
+        detailEl.style.display = "block";
+        detailEl.innerHTML = holdingsCardHtml(singleAcc, calcAccount(singleAcc));
+      } else {
+        homeEl.style.display = "block";
+        detailEl.style.display = "none";
+      }
     }
   }
 
