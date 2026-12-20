@@ -677,8 +677,9 @@
   .modal.txi .pay-row { margin-bottom: 3px; border-radius: 9px; }
   .modal.txi .pay-row-head { padding: 6px 8px; }
   .modal.txi .pay-m { font-size: 11px; }
-  /* v52: 실수령·과세·보험·기납부 4항목이 390px 폭에서 한 줄에 들어가게 */
+  /* v52: 실수령·과세·보험·기납부 4항목이 390px 폭에서 한 줄에 들어가게(마지막 상여·연차·기타 줄은 라벨이 길어 한 단계 작게) */
   .modal.txi .pay-brief { font-size: 9px; letter-spacing: -0.02em; }
+  .modal.txi .pay-row:last-child .pay-brief { font-size: 8px; letter-spacing: -0.03em; }
   .modal-bg {
     /* v23: inset:0(레이아웃 뷰포트) 대신 보이는 영역(visualViewport)에 맞춘다 —
        소프트 키보드가 올라와 화면이 줄어도 팝업이 키보드 아래로 파고들지 않는다. */
@@ -2638,6 +2639,9 @@ function taxFromState(o) {
    · 새 연도는 2026년의 고정 가족 설정(인적공제 인원·자녀 수)만 이어받고,
      급여·기납부·공제액은 0원에서 시작하며 카드 사용액은 그 해 가계부 실적으로 채워 둡니다. */
 var TAX_YEAR_MIN = 2022;   /* v52: 2022~2025년 과거 연말정산·급여 자료 */
+/* v52: 2022~2025년은 시트에 이미 라벨이 들어 있어 저장할 때 라벨을 다시 보내지 않는다
+   (라벨까지 보내면 2024년 저장 URL이 1만 2천 자를 넘어 웹앱 GET 한도에 걸림) */
+var TAX_YEAR_LABELED = { '2022': 1, '2023': 1, '2024': 1, '2025': 1 };
 var TAX_YEAR_MAX = 2035;
 var TAX_ZERO_KEYS = ['gross', 'pensionIns', 'mortgage', 'cardCredit', 'cardCash', 'cardTransit', 'cardMarket', 'pensionSav', 'irp', 'insDed', 'medical', 'edu1', 'edu2', 'donate', 'hometown', 'rent', 'prepaid'];
 function taxYear() { var y = Math.round(num(state.taxYear)); return (y >= TAX_YEAR_MIN && y <= TAX_YEAR_MAX) ? y : TAX_BASE_YEAR; }
@@ -4195,11 +4199,11 @@ function taxSaveRows(y) {
     var t = taxRows[p] || taxNorm(TAX_DEFAULT[p]);
     TAX_META.forEach(function (m) {
       var row = { p: p, k: taxYearKey(yy, m.k), v: num(t[m.k]) };
-      if (!taxYearIsBase(yy)) row.l = m.l;   /* 새 연도 행은 라벨도 함께 넣어 시트에서 읽기 쉽게 */
+      if (!taxYearIsBase(yy) && !TAX_YEAR_LABELED[String(yy)]) row.l = m.l;   /* 새 연도 행은 라벨도 함께 넣어 시트에서 읽기 쉽게 */
       rows.push(row);
     });
     var ca = { p: p, k: taxYearKey(yy, 'cardApply'), v: num(t.cardApply) ? 1 : 0 };
-    if (!taxYearIsBase(yy)) ca.l = '카드공제 과세표준 반영(1/0)';
+    if (!taxYearIsBase(yy) && !TAX_YEAR_LABELED[String(yy)]) ca.l = '카드공제 과세표준 반영(1/0)';
     rows.push(ca);
     /* 급여 상세 13행 — 값 열은 숫자로 변환되므로 D열(라벨)에 JSON 문자열로 넣습니다 */
     rows.push({ p: p, k: taxYearKey(yy, 'payDetail'), v: PAY_LABELS.length, l: payDetailJSON(payRows[p] || payNorm(PAY_DEFAULT[p])) });
