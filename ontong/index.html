@@ -300,7 +300,7 @@
   <div class="tb-inner">
     <div class="tb-row1">
       <div class="brand">💳 지역화폐 잔액</div>
-      <span class="ver" id="verBadge">v13 · 2026-12-21</span>
+      <span class="ver" id="verBadge">v14 · 2026-12-21</span>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -431,7 +431,8 @@
     '권영 계룡': '특별 12/14~12/31 13% (월 40만) · 평시 10% (월 40만)'
   };
   var NOTE_FIX = {};
-  var CHARGE_TYPES = { '충전': 1, '사용': 1, '기초': 1, '충전조정': 1 };
+  /* 충전 바구니에 들어가는 구분 — '사용'은 bucketsOf에서 정책지원금→충전금 순서로 차감한다 */
+  var CHARGE_TYPES = { '충전': 1, '기초': 1, '충전조정': 1 };
   /* 월 한도(2026-12 기준) — 구분 '한도' 행은 월 한도 사용액 보정 전용으로 잔액 합산에 넣지 않는다 */
   var LIMIT_TYPE = '한도';
   var LIMITS = { '온통대전': 700000, '온누리': 1000000, '안창 계룡': 400000, '권영 계룡': 400000 };
@@ -708,22 +709,43 @@
 
   /* ---------- 계산 (3바구니 + 캐시백) ---------- */
   function accountOf(acc) { return ACCOUNTS.indexOf(acc); }
-  function chargeOf(acc) {
-    var s = 0;
-    state.items.forEach(function (x) { if (x.account === acc && CHARGE_TYPES[x.type]) s += Number(x.amount) || 0; });
-    return s;
+  /* v14 · 2026-12-21: 계정별 바구니 계산을 bucketsOf 하나로 통합.
+     날짜 → updatedAt → id 오름차순(시간순)으로 누적하면서 '사용' 금액을 ① 정책지원금 → ② 충전금 순서로 차감한다.
+     충전·정책을 다 써도 모자라면 충전금만 음수로 남기고 캐시백은 건드리지 않는다(합계 = 충전 + 정책).
+     '한도' 행은 잔액 계산에서 제외. */
+  function bucketsOf(acc) {
+    var list = [];
+    state.items.forEach(function (x) {
+      if (x.account === acc && x.type !== LIMIT_TYPE) list.push(x);
+    });
+    list.sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      if (a.updatedAt !== b.updatedAt) return a.updatedAt < b.updatedAt ? -1 : 1;
+      return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+    });
+    var charge = 0, policy = 0, cash = 0;
+    list.forEach(function (x) {
+      var amt = Number(x.amount) || 0;
+      if (CHARGE_TYPES[x.type]) {
+        charge += amt;
+      } else if (x.type === '정책') {
+        policy += amt;
+        if (policy < 0) { charge += policy; policy = 0; }
+      } else if (x.type === '캐시백') {
+        cash += amt;
+      } else if (x.type === '사용') {
+        var use = Math.abs(amt);
+        var fromPolicy = Math.min(Math.max(policy, 0), use);
+        policy -= fromPolicy;
+        charge -= (use - fromPolicy);
+      }
+    });
+    return { charge: charge, policy: policy, cash: cash };
   }
-  function policyOf(acc) {
-    var s = 0;
-    state.items.forEach(function (x) { if (x.account === acc && x.type === '정책') s += Number(x.amount) || 0; });
-    return s;
-  }
-  function totalOf(acc) { return chargeOf(acc) + policyOf(acc); }
-  function cashOf(acc) {
-    var s = 0;
-    state.items.forEach(function (x) { if (x.account === acc && x.type === '캐시백') s += Number(x.amount) || 0; });
-    return s;
-  }
+  function chargeOf(acc) { return bucketsOf(acc).charge; }
+  function policyOf(acc) { return bucketsOf(acc).policy; }
+  function totalOf(acc) { var b = bucketsOf(acc); return b.charge + b.policy; }
+  function cashOf(acc) { return bucketsOf(acc).cash; }
   function rateOf(acc) {
     var r = state.rates[acc];
     return (r === undefined || r === null || !isFinite(Number(r))) ? (DEFAULT_RATES[acc] || 0) : Number(r);
