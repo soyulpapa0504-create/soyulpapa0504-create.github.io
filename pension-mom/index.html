@@ -96,7 +96,15 @@
        Today = (현재가 − 전일종가)×수량, MTD = (현재가 − 전월 마지막 거래일 종가)×수량,
        YTD = 투자기간 1년 미만이면 원금 대비(2줄 손익과 일치), 1년 이상이면 전년 말 종가 기준
        종목별 전일종가(prevClose)·전월말종가(mtdBase)·전년말종가(ytdBase)는 EMBEDDED에 실측값을 심고
-       라이브 Yahoo chart(공개 CORS 리더 경유) 조회가 성공하면 갱신 */
+       라이브 Yahoo chart(공개 CORS 리더 경유) 조회가 성공하면 갱신
+     v69: '배당 관리' 리스트 단순화 + 앱 전체 큰 글씨(기준: '배당내역' 버튼 글씨 크기)
+     · '배당 관리' 리스트 각 행에서 '개인'(계좌명) 텍스트와 '월배당 합계' 줄 삭제
+       → 좌측 '2026-12'(큼직·굵게) | 우측 '+24,320원' + '(연 1.2%)' 만 남긴 간결한 1행
+     · 어르신이 편하게 보시도록 홈·배당 관리 모달·보유 종목 모달의 본문·항목·설명·수치 글씨를
+       '배당내역' 버튼 글씨 크기(16.5~17px) 이상으로 확대. 360px 좁은 막대(금액·월 라벨)와
+       3등분 기간 수치는 겹침·줄바꿈 없이 들어가는 최대 크기까지 키우고,
+       보유 종목 Today|MTD|YTD 는 2줄(금액 / (수익률%))로 바꿔 더 크게 표시
+     · 홈은 360×800·390×844 세로·가로 스크롤 0, 겹침 0 유지(막대 높이 clamp·패딩 재조정) */
   html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
@@ -104,7 +112,7 @@
     background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
-    font-size: 15px;
+    font-size: 17px;
     line-height: 1.45;
     padding-bottom: max(28px, env(safe-area-inset-bottom, 0px));
     overscroll-behavior-y: contain;
@@ -127,14 +135,14 @@
   .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .sync-line { display: flex; align-items: center; gap: 6px; padding-left: 2px; }
   .brand { display: flex; align-items: center; gap: 5px; min-width: 0; }
-  .brand h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; }
+  .brand h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; }
   .tab-picker-btn {
     display: inline-flex; align-items: center; gap: 5px;
-    font-size: 20px; font-weight: 800; letter-spacing: -0.03em; color: var(--text);
+    font-size: 24px; font-weight: 800; letter-spacing: -0.03em; color: var(--text);
     padding: 2px 6px 2px 0; border-radius: 10px; text-align: left;
   }
   .tab-picker-btn:active { opacity: 0.65; }
-  .tab-caret { font-size: 13px; color: var(--sub); font-weight: 700; margin-top: 1px; }
+  .tab-caret { font-size: 16px; color: var(--sub); font-weight: 700; margin-top: 1px; }
   .tab-opt-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
   .tab-opt {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -144,11 +152,11 @@
   }
   .tab-opt:active { transform: scale(0.99); }
   .tab-opt.active { background: var(--blue-bg); border-color: var(--blue); }
-  .tab-opt-name { font-size: 16px; font-weight: 800; color: var(--text); }
+  .tab-opt-name { font-size: 18px; font-weight: 800; color: var(--text); }
   .tab-opt.active .tab-opt-name { color: var(--blue); }
-  .tab-opt-sub { font-size: 12px; color: var(--sub); font-weight: 600; margin-top: 2px; }
+  .tab-opt-sub { font-size: 14px; color: var(--sub); font-weight: 600; margin-top: 2px; }
   .tab-opt-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-  .tab-opt-total { font-size: 14px; font-weight: 800; color: var(--text); }
+  .tab-opt-total { font-size: 16px; font-weight: 800; color: var(--text); }
   .tab-opt-add {
     display: flex; align-items: center; justify-content: center; gap: 6px;
     width: 100%; padding: 13px 14px; border-radius: 14px; margin-top: 4px;
@@ -176,14 +184,24 @@
   .pill-btn.yellow { background: #fff3bf; color: #b85d00; border: 1px solid #ffe066; }
   .pill-btn.yellow:active { background: #ffec99; }
   .top-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-  .top-actions .pill-btn { padding: 5px 7px; font-size: 11.5px; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
-  .top-actions .pill-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
-  .div-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 2px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  /* v69: 새로고침 버튼 글씨 확대(11.5 → 15px) */
+  .top-actions .pill-btn { height: 40px; padding: 6px 10px; font-size: 15px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .top-actions .pill-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .div-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 2px; border-bottom: 1px solid var(--line); cursor: pointer; }
   .div-row:last-child { border-bottom: none; }
   .div-row:active { background: #f9fafb; }
   /* v56: 과거 배당 기록 연환산 배당률 — 총 배당 옆·월별 행 배당금 아래 (연 X.X%) */
   .div-rate { color: #e67700; font-weight: 800; }
-  .div-row-rate { font-size: 11px; font-weight: 700; color: #e67700; margin-top: 1px; white-space: nowrap; }
+  /* v69: 배당 리스트 단순화 — 좌측 '2026-12'(큼직·굵게) | 우측 '+24,320원' + '(연 1.2%)' */
+  .div-row-ym { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; color: var(--text); }
+  .div-row-amt { font-size: 21px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.25; color: #e67700; }
+  .div-row-rate { font-size: 14.5px; font-weight: 800; color: #e67700; margin-top: 3px; white-space: nowrap; letter-spacing: -0.02em; }
+  @media (max-width: 380px) {
+    .div-row { padding: 11px 2px; }
+    .div-row-ym { font-size: 20px; }
+    .div-row-amt { font-size: 20px; }
+    .div-row-rate { font-size: 14px; }
+  }
 
   .div-bars-wrap { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 12px 12px; margin-bottom: 10px; }
   .div-bars-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 6px; flex-wrap: wrap; }
@@ -196,7 +214,30 @@
   .div-bar-rect.zero { background: #e5e8eb; }
   .div-bar-lbl { font-size: 10px; color: var(--sub); margin-top: 5px; font-weight: 600; white-space: nowrap; }
   .div-stack-bar { display: flex; height: 9px; border-radius: 999px; overflow: hidden; background: #f2f4f6; margin: 12px 0 8px; }
-  .div-stack-legend { display: flex; flex-wrap: wrap; gap: 8px 12px; font-size: 11px; color: var(--sub); font-weight: 600; }
+  .div-stack-legend { display: flex; flex-wrap: wrap; gap: 7px 11px; font-size: 13px; color: var(--sub); font-weight: 600; }
+  @media (max-width: 380px) { .div-stack-legend { font-size: 12px; gap: 6px 10px; } }
+  /* v69: 배당 관리 모달 — 여백을 줄여 막대·글씨 자리를 넓히고, 좁은 12개 막대 라벨을 최대로 키움 */
+  #div-modal > .modal { padding: 16px 14px 10px; max-height: 94vh; max-height: calc(var(--vvh, 100dvh) - 20px); }
+  #div-modal .modal-head h3 { font-size: 20px; }
+  #div-modal #div-forecast-total { font-size: 23px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.3; }
+  #div-modal .div-bars-wrap { padding: 12px 8px 10px; margin-bottom: 8px; }
+  #div-modal .div-bars { height: 164px; padding-top: 0; gap: 2px; }
+  #div-modal .div-bar-val { font-size: 11px; letter-spacing: -0.05em; margin-bottom: 4px; }
+  #div-modal .div-bar-lbl { font-size: 12px; margin-top: 5px; letter-spacing: -0.03em; }
+  #div-modal .div-bar-rect { max-width: 26px; }
+  #div-modal .div-stack-bar { margin: 10px 0 8px; }
+  #div-modal #div-bar-years .mon-chip { font-size: 15px; padding: 8px 12px; border-radius: 10px; }
+  @media (max-width: 380px) {
+    #div-modal > .modal { padding: 14px 12px 8px; }
+    #div-modal .modal-head h3 { font-size: 19px; }
+    #div-modal #div-forecast-total { font-size: 21px; }
+    #div-modal .div-bars { height: 158px; }
+    #div-modal .div-bar-val { font-size: 10.5px; margin-bottom: 3px; }
+    #div-modal .div-bar-lbl { font-size: 10.5px; margin-top: 5px; }
+    #div-modal .div-bar-rect { max-width: 22px; }
+    #div-modal .div-stack-bar { margin: 9px 0 7px; }
+    #div-modal #div-bar-years .mon-chip { font-size: 14px; padding: 7px 11px; border-radius: 9px; }
+  }
   .div-stack-legend span { display: inline-flex; align-items: center; gap: 4px; }
   .div-stack-legend i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
   /* v59: 배당 관리 모달 — 헤더·연도 칩·막대 그래프 요약 카드는 상단 고정, 월별 배당 합계 리스트만 스크롤 */
@@ -308,8 +349,8 @@
   .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: #20c997; display: inline-block; }
   .top-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
   .pill-btn {
-    height: 36px; padding: 0 13px; border-radius: 10px;
-    font-size: 13px; font-weight: 700;
+    height: 38px; padding: 0 13px; border-radius: 10px;
+    font-size: 15px; font-weight: 700;
     display: inline-flex; align-items: center; justify-content: center; gap: 4px;
     transition: transform .08s ease;
   }
@@ -343,65 +384,68 @@
   .hero-edit-btn:active { background: var(--bg); }
 
   /* ---------- v65 → v67 · 주식계좌 타이틀 아래 홈 배당 그래프 카드(큰 막대 + 요약 문구) ---------- */
-  #home-div-card { padding: 16px 14px 14px; margin-bottom: 10px; }
-  #home-div-card .div-bars { height: clamp(232px, calc(100dvh - 528px), 300px); padding-top: 0; gap: 4px; }
-  #home-div-card .div-bar-val { font-size: 10px; line-height: 1.1; margin-bottom: 4px; letter-spacing: -0.04em; }
-  #home-div-card .div-bar-rect { max-width: 24px; border-radius: 6px 6px 3px 3px; }
-  #home-div-card .div-bar-lbl { font-size: 10.5px; line-height: 1.1; margin-top: 6px; }
+  /* v69: 글씨 확대에 맞춰 막대 높이·패딩 재조정 — 360×800·390×844 한 화면(스크롤 0) 유지 */
+  #home-div-card { padding: 14px 12px 12px; margin-bottom: 10px; }
+  #home-div-card .div-bars { height: clamp(240px, calc(100dvh - 548px), 300px); padding-top: 0; gap: 2px; }
+  #home-div-card .div-bar-val { font-size: 11.5px; line-height: 1.1; margin-bottom: 4px; letter-spacing: -0.05em; }
+  #home-div-card .div-bar-rect { max-width: 26px; border-radius: 6px 6px 3px 3px; }
+  #home-div-card .div-bar-lbl { font-size: 12px; line-height: 1.1; margin-top: 5px; letter-spacing: -0.03em; }
   .home-div-summary {
-    margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line);
-    text-align: center; font-size: 13px; font-weight: 600; line-height: 1.5;
+    margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line);
+    text-align: center; font-size: 15.5px; font-weight: 600; line-height: 1.42;
     color: #4e5968; letter-spacing: -0.03em; word-break: keep-all;
   }
-  .home-div-summary b { font-size: 15px; font-weight: 800; color: var(--text); letter-spacing: -0.04em; white-space: nowrap; }
+  .home-div-summary b { font-size: 18.5px; font-weight: 800; color: var(--text); letter-spacing: -0.04em; white-space: nowrap; }
   @media (max-width: 380px) {
-    #home-div-card { padding: 14px 12px 12px; margin-bottom: 9px; }
-    #home-div-card .div-bars { height: clamp(224px, calc(100dvh - 528px), 290px); gap: 2px; }
-    #home-div-card .div-bar-val { font-size: 9.5px; margin-bottom: 3px; }
-    #home-div-card .div-bar-rect { max-width: 22px; }
-    #home-div-card .div-bar-lbl { font-size: 9.5px; margin-top: 5px; }
-    .home-div-summary { margin-top: 12px; padding-top: 10px; font-size: 12.5px; }
-    .home-div-summary b { font-size: 14.5px; }
+    #home-div-card { padding: 12px 10px 11px; margin-bottom: 8px; }
+    #home-div-card .div-bars { height: clamp(232px, calc(100dvh - 532px), 290px); gap: 2px; }
+    #home-div-card .div-bar-val { font-size: 10.5px; margin-bottom: 3px; }
+    #home-div-card .div-bar-rect { max-width: 24px; }
+    #home-div-card .div-bar-lbl { font-size: 11px; margin-top: 4px; letter-spacing: -0.04em; }
+    .home-div-summary { margin-top: 10px; padding-top: 9px; font-size: 14.5px; line-height: 1.38; }
+    .home-div-summary b { font-size: 17.5px; }
   }
 
   /* ---------- v63 · 히어로 카드: 왼쪽 이번달 배당 / 오른쪽 총액 + 기간 카드 3개 ---------- */
-  #hero-card { padding: 14px 14px 12px; }
+  /* v69: 라벨·금액·증감 문구·기간 카드 글씨 확대 */
+  #hero-card { padding: 13px 14px 12px; }
   .hero-cols { display: flex; align-items: flex-start; }
   .hero-col { flex: 1 1 0; min-width: 0; }
-  .hero-col + .hero-col { border-left: 1px solid var(--line-strong); padding-left: 11px; margin-left: 11px; }
+  .hero-col + .hero-col { border-left: 1px solid var(--line-strong); padding-left: 10px; margin-left: 10px; }
   .hero-main { margin-top: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.24; color: var(--text); word-break: keep-all; }
-  /* v65: 좌우 라벨 줄·금액 줄 높이를 똑같이 고정 → 왼쪽 배당 금액과 오른쪽 총액 금액의 baseline 정렬 */
-  .hero-label { display: block; height: 17px; line-height: 17px; font-size: 13px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); white-space: nowrap; }
-  .hero-amt-row { display: block; height: 26px; line-height: 26px; margin-top: 1px; white-space: nowrap; overflow: hidden; }
-  .hero-amt { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; line-height: 26px; }
-  .hero-div-suf { margin-left: 0; font-size: 12px; font-weight: 500; letter-spacing: -0.01em; color: var(--text); line-height: 26px; }
-  .hero-diff { margin-top: 4px; font-size: 12px; font-weight: 700; line-height: 1.35; word-break: keep-all; }
-  .hero-diff .hero-pct { font-size: 11px; font-weight: 700; white-space: nowrap; }
-  .period-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--line); }
-  .period-card { background: #f7f8fa; border-radius: 13px; padding: 9px 8px 10px; min-width: 0; }
-  .pc-k { font-size: 11px; font-weight: 700; color: var(--sub); white-space: nowrap; }
-  /* v67: 오른쪽 일수익 카드 라벨 '어제보다 오늘하루' — 좁은 카드에서도 한 줄 유지 */
-  .pc-k.today { font-size: 10px; letter-spacing: -0.05em; }
-  .pc-v { margin-top: 4px; font-size: 11.5px; font-weight: 700; line-height: 1.32; word-break: keep-all; }
+  /* 좌우 라벨 줄·금액 줄 높이를 똑같이 고정 → 왼쪽 배당 금액과 오른쪽 총액 금액의 baseline 정렬 */
+  .hero-label { display: block; height: 20px; line-height: 20px; font-size: 15px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); white-space: nowrap; }
+  .hero-amt-row { display: block; height: 32px; line-height: 32px; margin-top: 2px; white-space: nowrap; overflow: hidden; }
+  .hero-amt { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; line-height: 32px; }
+  .hero-div-suf { margin-left: 0; font-size: 14.5px; font-weight: 500; letter-spacing: -0.01em; color: var(--text); line-height: 32px; }
+  .hero-diff { margin-top: 4px; font-size: 14px; font-weight: 700; line-height: 1.35; word-break: keep-all; }
+  .hero-diff .hero-pct { font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .period-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); }
+  .period-card { background: #f7f8fa; border-radius: 13px; padding: 8px 4px 9px; min-width: 0; }
+  .pc-k { font-size: 12px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+  /* 오른쪽 일수익 카드 라벨 '어제보다 오늘하루' — 좁은 카드에서도 한 줄 유지(최대 크기) */
+  .pc-k.today { font-size: 12px; letter-spacing: -0.06em; }
+  .pc-v { margin-top: 3px; font-size: 15px; font-weight: 700; line-height: 1.3; word-break: keep-all; }
   @media (max-width: 380px) {
-    .brand h1, .tab-picker-btn { font-size: 18.5px; }
+    .brand h1, .tab-picker-btn { font-size: 22px; }
     .top-actions { gap: 3px; }
-    .top-actions .pill-btn { padding: 5px 6px; font-size: 11px; }
-    .top-actions .pill-btn svg { width: 12px; height: 12px; }
-    .sync-line .sync-pill { font-size: 11px; }
-    #hero-card { padding: 12px 12px 11px; }
+    .top-actions .pill-btn { height: 38px; padding: 6px 9px; font-size: 14.5px; }
+    .top-actions .pill-btn svg { width: 15px; height: 15px; }
+    .sync-line .sync-pill { font-size: 13px; }
+    #hero-card { padding: 11px 12px 11px; }
     .hero-col + .hero-col { padding-left: 10px; margin-left: 10px; }
-    .hero-label { height: 16px; line-height: 16px; font-size: 12.5px; }
-    .hero-amt-row { height: 24px; line-height: 24px; }
-    .hero-amt { font-size: 18.5px; line-height: 24px; }
-    .hero-div-suf { font-size: 11.5px; line-height: 24px; }
+    .hero-label { height: 19px; line-height: 19px; font-size: 14px; }
+    .hero-amt-row { height: 29px; line-height: 29px; }
+    .hero-amt { font-size: 22px; line-height: 29px; }
+    .hero-div-suf { font-size: 13.5px; line-height: 29px; }
     .hero-main { font-size: 16px; }
-    .hero-diff { font-size: 11.5px; margin-top: 3px; }
-    .period-grid { gap: 5px; margin-top: 10px; padding-top: 9px; }
-    .period-card { padding: 8px 7px 9px; }
-    .pc-k { font-size: 10.5px; }
-    .pc-k.today { font-size: 9.5px; }
-    .pc-v { font-size: 11px; }
+    .hero-diff { font-size: 13px; margin-top: 3px; }
+    .hero-diff .hero-pct { font-size: 12px; }
+    .period-grid { gap: 4px; margin-top: 9px; padding-top: 8px; }
+    .period-card { padding: 7px 3px 8px; }
+    .pc-k { font-size: 11.5px; }
+    .pc-k.today { font-size: 11.5px; letter-spacing: -0.06em; }
+    .pc-v { margin-top: 3px; font-size: 14px; line-height: 1.3; }
   }
 
   /* ---------- 계좌 목록 카드 ---------- */
@@ -445,9 +489,9 @@
 
   /* ---------- 입력 필드 ---------- */
   input[type="text"], input[type="number"] {
-    width: 100%; height: 40px; padding: 0 11px;
+    width: 100%; height: 42px; padding: 0 11px;
     background: #f9fafb; border: 1px solid var(--line-strong); border-radius: 10px;
-    color: var(--text); font-size: 14px; font-weight: 600;
+    color: var(--text); font-size: 16px; font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
   input:focus { outline: none; border-color: var(--blue); background: #fff; }
@@ -460,11 +504,11 @@
   .hold-big-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
   .hold-big-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-    height: 58px; border-radius: 16px; font-size: 17px; font-weight: 800; letter-spacing: -0.03em;
+    height: 58px; border-radius: 16px; font-size: 18px; font-weight: 800; letter-spacing: -0.03em;
     transition: transform .08s ease; white-space: nowrap;
   }
   .hold-big-btn:active { transform: scale(0.97); }
-  .hold-big-btn svg { width: 21px; height: 21px; flex-shrink: 0; }
+  .hold-big-btn svg { width: 22px; height: 22px; flex-shrink: 0; }
   .hold-big-btn.div { background: #fff3bf; color: #b85d00; border: 1px solid #ffe066; }
   .hold-big-btn.div:active { background: #ffec99; }
   .hold-big-btn.mon { background: var(--blue-bg); color: var(--blue); border: 1px solid #cfe3ff; }
@@ -472,26 +516,42 @@
   @media (max-width: 380px) {
     .hold-actions-card { padding: 11px 12px; }
     .hold-big-btns { gap: 8px; }
-    .hold-big-btn { height: 56px; font-size: 16.5px; border-radius: 15px; }
-    .hold-big-btn svg { width: 20px; height: 20px; }
+    .hold-big-btn { height: 56px; font-size: 17.5px; border-radius: 15px; }
+    .hold-big-btn svg { width: 21px; height: 21px; }
   }
 
-  /* ---------- v68 · 주식계좌 · 보유 종목 팝업 (3줄: 종목명·평가액 / 수량·원금손익 / Today|MTD|YTD) ---------- */
-  #holdings-modal > .modal { padding: 18px 12px 8px; }
-  #holdings-modal .modal-head { margin-bottom: 2px; padding: 0 6px; }
-  #holdings-modal .hold-item { padding: 12px 6px 11px; }
-  #holdings-modal .hold-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; cursor: default; }
+  /* ---------- v68 → v69 · 주식계좌 · 보유 종목 팝업 (3줄: 종목명·평가액 / 수량·원금손익 / Today|MTD|YTD 2줄) ---------- */
+  /* v69: 글씨 확대 — 종목명 16~17px · 평가액 17px · 수량 14px · 손익 15px · 기간 라벨 12.5px
+     Today|MTD|YTD 값은 2줄(금액 16.5px / (수익률%) 12.5px)로 키워 좁은 3등분 칸에서도 안 겹침 */
+  #holdings-modal > .modal { padding: 16px 12px 8px; max-height: 94vh; max-height: calc(var(--vvh, 100dvh) - 20px); }
+  #holdings-modal .modal-head { margin-bottom: 4px; padding: 0 4px; }
+  #holdings-modal .modal-head h3 { font-size: 20px; }
+  #holdings-modal .hold-item { padding: 12px 4px 11px; }
+  #holdings-modal .hold-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; cursor: default; }
   #holdings-modal .hold-row:active { opacity: 1; }
-  #holdings-modal .hold-name { font-size: 15px; font-weight: 700; flex: 1; min-width: 0; }
-  #holdings-modal .hold-eval { font-size: 15px; font-weight: 700; flex-shrink: 0; color: var(--text); }
-  #holdings-modal .hold-row2 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 2px; }
-  #holdings-modal .hold-qty { font-size: 11.5px; font-weight: 600; color: var(--muted); flex-shrink: 0; }
-  #holdings-modal .hold-profit { font-size: 12px; font-weight: 700; margin-top: 0; flex-shrink: 0; }
-  #holdings-modal .hold-periods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 9px; background: #f7f8fa; border-radius: 10px; padding: 6px 0 7px; }
+  #holdings-modal .hold-name { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; flex: 1; min-width: 0; }
+  #holdings-modal .hold-eval { font-size: 17.5px; font-weight: 800; letter-spacing: -0.03em; flex-shrink: 0; color: var(--text); }
+  #holdings-modal .hold-row2 { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-top: 2px; }
+  #holdings-modal .hold-qty { font-size: 14px; font-weight: 600; color: var(--muted); flex-shrink: 0; }
+  #holdings-modal .hold-profit { font-size: 15px; font-weight: 700; margin-top: 0; flex-shrink: 0; }
+  #holdings-modal .hold-periods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 9px; background: #f7f8fa; border-radius: 12px; padding: 7px 0 8px; }
   #holdings-modal .hp-col { min-width: 0; text-align: center; padding: 0 1px; }
   #holdings-modal .hp-col + .hp-col { border-left: 1px solid var(--line-strong); }
-  #holdings-modal .hp-k { font-size: 10px; font-weight: 700; color: var(--muted); line-height: 1.3; }
-  #holdings-modal .hp-v { font-size: 10.5px; font-weight: 700; margin-top: 1px; line-height: 1.3; white-space: nowrap; letter-spacing: -0.04em; }
+  #holdings-modal .hp-k { font-size: 12.5px; font-weight: 700; color: var(--muted); line-height: 1.3; }
+  #holdings-modal .hp-v { display: flex; flex-direction: column; align-items: center; font-size: 16.5px; font-weight: 800; margin-top: 1px; line-height: 1.25; white-space: nowrap; letter-spacing: -0.04em; }
+  #holdings-modal .hp-rate { font-size: 12.5px; font-weight: 700; letter-spacing: -0.02em; margin-top: 1px; }
+  @media (max-width: 380px) {
+    #holdings-modal > .modal { padding: 14px 12px 8px; }
+    #holdings-modal .modal-head h3 { font-size: 19px; }
+    #holdings-modal .hold-name { font-size: 16px; letter-spacing: -0.03em; }
+    #holdings-modal .hold-eval { font-size: 17px; }
+    #holdings-modal .hold-qty { font-size: 14px; }
+    #holdings-modal .hold-profit { font-size: 14.5px; }
+    #holdings-modal .hold-periods { padding: 6px 0 7px; }
+    #holdings-modal .hp-k { font-size: 12px; }
+    #holdings-modal .hp-v { font-size: 16px; }
+    #holdings-modal .hp-rate { font-size: 12px; }
+  }
 
   /* ---------- 종목 행 ---------- */
   .hold-item { padding: 13px 0; border-bottom: 1px solid var(--line); }
@@ -516,7 +576,7 @@
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line);
   }
-  .text-btn { font-size: 13px; font-weight: 700; color: var(--blue); padding: 6px 8px; border-radius: 8px; }
+  .text-btn { font-size: 15px; font-weight: 700; color: var(--blue); padding: 6px 8px; border-radius: 8px; }
   .text-btn.muted { color: var(--sub); font-weight: 600; }
   .text-btn.danger { color: var(--red); font-weight: 600; }
   .text-btn:active { background: var(--bg); }
@@ -556,13 +616,13 @@
   #div-modal > .modal, #div-meta-modal > .modal { overflow: hidden; }
   #holdings-modal > .modal { overflow: hidden; display: flex; flex-direction: column; }
   .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
-  .modal-head h3 { margin: 0; font-size: 17px; font-weight: 800; }
-  .modal p { margin: 0 0 14px; color: var(--sub); font-size: 13px; }
+  .modal-head h3 { margin: 0; font-size: 19px; font-weight: 800; }
+  .modal p { margin: 0 0 14px; color: var(--sub); font-size: 15px; }
   .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .modal-grid .full { grid-column: 1 / -1; }
-  .modal-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 600; color: var(--sub); }
+  .modal-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--sub); }
   /* v61: 목표비중 + 비중제외 토글 */
-  .modal-grid .field { display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 600; color: var(--sub); min-width: 0; }
+  .modal-grid .field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--sub); min-width: 0; }
   .field-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 17px; }
   .modal-grid .excl-chk {
     display: inline-flex; flex-direction: row; align-items: center; gap: 4px;
@@ -579,7 +639,7 @@
   }
   .retire-check input { width: 18px; height: 18px; accent-color: var(--blue); margin: 0; }
   .modal .row { display: flex; gap: 8px; margin-top: 16px; }
-  .modal .row button { flex: 1; height: 44px; border-radius: 12px; font-weight: 700; font-size: 14px; }
+  .modal .row button { flex: 1; height: 46px; border-radius: 12px; font-weight: 700; font-size: 16px; }
   .trade-preview {
     background: #f9fafb; border-radius: 12px; padding: 11px 12px; margin-top: 10px;
     font-size: 13px; color: var(--sub);
@@ -669,7 +729,7 @@
     position: fixed; left: 50%; transform: translateX(-50%);
     bottom: max(22px, env(safe-area-inset-bottom, 0px));
     background: rgba(25, 31, 40, .92); color: #fff; padding: 11px 18px; border-radius: 12px;
-    font-size: 13px; font-weight: 600; display: none; z-index: 40; max-width: 90vw; text-align: center;
+    font-size: 15px; font-weight: 600; display: none; z-index: 40; max-width: 90vw; text-align: center;
     box-shadow: 0 6px 20px rgba(0,0,0,.18);
   }
   .toast.show { display: block; }
@@ -1091,18 +1151,18 @@
 <div class="toast" id="toast" role="status"></div>
 
 <div class="modal-bg" id="div-modal" role="dialog" aria-modal="true" aria-labelledby="div-title">
-  <div class="modal" style="max-height:88vh;display:flex;flex-direction:column;">
+  <div class="modal" style="display:flex;flex-direction:column;">
     <div class="modal-head" style="justify-content:space-between;align-items:center;gap:6px;flex-shrink:0">
       <h3 id="div-title" style="margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">배당 관리</h3>
       <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-        <button type="button" class="pill-btn yellow" id="btn-add-div" style="padding:4px 9px;font-size:11.5px">+ 배당 입력</button>
-        <button type="button" class="pill-btn ghost" id="div-close" style="padding:4px 8px;font-size:12px">닫기</button>
+        <button type="button" class="pill-btn yellow" id="btn-add-div" style="padding:6px 10px;font-size:13px">+ 배당 입력</button>
+        <button type="button" class="pill-btn ghost" id="div-close" style="padding:6px 10px;font-size:14px">닫기</button>
       </div>
     </div>
     <div class="mon-filters" id="div-bar-years" style="margin:0 0 8px;flex-shrink:0"></div>
     <div class="div-bars-wrap" style="flex-shrink:0">
       <div class="div-bars-head">
-        <div class="num" id="div-forecast-total" style="font-size:18px;font-weight:800">연 0원</div>
+        <div class="num" id="div-forecast-total">연 0원</div>
       </div>
       <div class="div-bars" id="div-bars"></div>
       <div class="div-stack-bar" id="div-stack-bar"></div>
@@ -1114,10 +1174,10 @@
 
 <!-- v67 · 주식계좌 · 보유 종목 팝업 (기존 홈 보유종목 리스트를 이동) -->
 <div class="modal-bg" id="holdings-modal" role="dialog" aria-modal="true" aria-labelledby="holdings-modal-title">
-  <div class="modal" style="max-height:88vh">
+  <div class="modal">
     <div class="modal-head" style="justify-content:space-between;align-items:center;gap:6px;flex-shrink:0">
       <h3 id="holdings-modal-title" style="margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">주식계좌 · 보유 종목</h3>
-      <button type="button" class="pill-btn ghost" id="holdings-close" style="padding:4px 8px;font-size:12px;flex-shrink:0">닫기</button>
+      <button type="button" class="pill-btn ghost" id="holdings-close" style="padding:6px 10px;font-size:14px;flex-shrink:0">닫기</button>
     </div>
     <div id="holdings-list" style="overflow-y:auto;flex:1;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain"></div>
   </div>
@@ -1229,7 +1289,7 @@ window.__bootPensionViewApp = function () {
 
   var heroGroup = "ALL";
   var selectedAccId = null;
-  var VERSION = "v68 · 2026-12-21";
+  var VERSION = "v69 · 2026-12-21";
   var syncText = "시세 자동연동 · 5분 주기 · " + VERSION;
 
   /* ---------- v54 · 폰 시스템 뒤로가기: 팝업 → 계좌 상세 → 메인 ----------
@@ -1819,19 +1879,21 @@ window.__bootPensionViewApp = function () {
     return out;
   }
   function fmtPeriodVal(p) {
-    if (!p || !isFinite(p.amt) || !isFinite(p.rate)) return { txt: "—", sign: "zero" };
+    if (!p || !isFinite(p.amt) || !isFinite(p.rate)) return { amt: "—", rate: "", txt: "—", sign: "zero" };
     var r = Math.round(p.amt);
-    if (r === 0) return { txt: "0 (0.0%)", sign: "zero" };
-    return {
-      txt: (r > 0 ? "+" : "-") + fmt(Math.abs(r)) + " (" + fmtPct(p.rate) + ")",
-      sign: r > 0 ? "pos" : "neg"
-    };
+    if (r === 0) return { amt: "0", rate: "(0.0%)", txt: "0 (0.0%)", sign: "zero" };
+    var amtTxt = (r > 0 ? "+" : "-") + fmt(Math.abs(r));
+    var rateTxt = "(" + fmtPct(p.rate) + ")";
+    return { amt: amtTxt, rate: rateTxt, txt: amtTxt + " " + rateTxt, sign: r > 0 ? "pos" : "neg" };
   }
   function renderHoldingRow(h, c, lessThanYear) {
     var pv = holdingPeriodVals(h, c, lessThanYear);
+    /* v69: 3등분 칸이 좁아 금액과 (수익률%)를 2줄로 나눠 더 큰 글씨로 표시 */
     function cell(k, p) {
       var v = fmtPeriodVal(p);
-      return '<div class="hp-col"><div class="hp-k">' + k + '</div><div class="hp-v ' + v.sign + '">' + v.txt + '</div></div>';
+      return '<div class="hp-col"><div class="hp-k">' + k + '</div>' +
+        '<div class="hp-v ' + v.sign + '"><span class="hp-amt">' + v.amt + '</span>' +
+        (v.rate ? '<span class="hp-rate">' + v.rate + '</span>' : '') + '</div></div>';
     }
     return '' +
     '<div class="hold-item" data-holding="' + esc(h.id) + '">' +
@@ -3392,9 +3454,10 @@ window.__bootPensionViewApp = function () {
     if (!barsEl) return;
     var tab = getActiveTab();
     var d = computeDivYear(tab, String(new Date().getFullYear()));
-    /* 카드 높이(CSS clamp)에 맞춰 막대 최대 높이를 계산 — 12개 막대가 카드 안에 꽉 차게 */
+    /* 카드 높이(CSS clamp)에 맞춰 막대 최대 높이를 계산 — 12개 막대가 카드 안에 꽉 차게
+       v69: 막대 위 금액·아래 월 라벨 글씨가 커진 만큼(top/bottom 여백 포함 40px) 최대 높이를 줄인다 */
     var colH = barsEl.clientHeight || 270;
-    var maxRect = Math.max(120, Math.round(colH - 36));
+    var maxRect = Math.max(120, Math.round(colH - 40));
     var minPx = Math.max(24, Math.round(maxRect * 0.28));
     var rangePx = Math.max(20, maxRect - minPx);
     barsEl.innerHTML = divBarsHtml(d, 6, minPx, rangePx);
@@ -3464,7 +3527,7 @@ window.__bootPensionViewApp = function () {
     // v49: 월평균은 배당이 있는 달 수가 아니라 12개월 기준(연 합계 ÷ 12)으로 통일
     document.getElementById("div-forecast-total").textContent =
       "연 " + fmt(Math.round(totalYear)) + "원 · 월평균 " + fmt(Math.round(totalYear / 12)) + "원";
-    document.getElementById("div-bars").innerHTML = divBarsHtml(_dy, 4, 14, 68);
+    document.getElementById("div-bars").innerHTML = divBarsHtml(_dy, 4, 18, 106);
 
     // Stacked composition bar (based on current holdings dividend weights)
     var palette = ["#e03131", "#f59f00", "#3182f6", "#0ca678", "#845ef7"];
@@ -3513,17 +3576,15 @@ window.__bootPensionViewApp = function () {
       listEl.innerHTML = '<div style="text-align:center;color:var(--sub);padding:28px 0">배당 내역이 없어요.</div>';
       return;
     }
-    var listAccName = (tab.accounts && tab.accounts.length === 1) ? (tab.accounts[0].name || "개인") : "전체";
+    /* v69: 리스트 행 단순화 — 각 행은 좌측 '2026-12'(큼직·굵게) | 우측 '+24,320원' + '(연 1.2%)' 만.
+       '개인'(계좌명) 텍스트와 '월배당 합계' 줄은 삭제(사용자 요청). */
     listEl.innerHTML = listRows.map(function (r) {
       var rowAmt = r.amount;
       var rowRateTxt = divAnnualRateTxt(rowAmt * 12);
       return '<div class="div-row" data-div-ym="' + r.ym + '" data-amt="' + rowAmt + '">' +
-        '<div>' +
-          '<div style="font-size:14px;font-weight:700">' + esc(r.ym) + ' <span style="font-weight:600;color:var(--sub);font-size:12px">' + esc(listAccName) + '</span></div>' +
-          '<div style="font-size:12px;color:var(--sub);margin-top:2px">월배당 합계</div>' +
-        '</div>' +
+        '<div class="div-row-ym num">' + esc(r.ym) + '</div>' +
         '<div class="num" style="text-align:right;flex-shrink:0;margin-left:8px">' +
-          '<div style="font-size:14px;font-weight:800;color:#e67700">+' + fmt(rowAmt) + '원</div>' +
+          '<div class="div-row-amt">+' + fmt(rowAmt) + '원</div>' +
           (rowRateTxt ? '<div class="div-row-rate">' + rowRateTxt + '</div>' : '') +
         '</div>' +
       '</div>';
