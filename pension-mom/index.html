@@ -3887,8 +3887,8 @@ window.__bootPensionViewApp();
       try { if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
     }).catch(function () {});
   }
-  if (document.readyState === 'complete') __swBoot();
-  else window.addEventListener('load', __swBoot);
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', __swBoot);
+  else __swBoot();
   navigator.serviceWorker.addEventListener('controllerchange', function () {
     if (!__hadSW) { __hadSW = true; return; }   /* 최초 설치(컨트롤러 없던 상태)는 리로드하지 않음 */
     if (__swReloading) return;
