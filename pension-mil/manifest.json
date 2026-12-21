@@ -1,6 +1,6 @@
 {
-  "name": "장모님 연금",
-  "short_name": "장모님 연금",
+  "name": "주식계좌",
+  "short_name": "주식계좌",
   "start_url": "/pension-mil/",
   "scope": "/pension-mil/",
   "display": "standalone",

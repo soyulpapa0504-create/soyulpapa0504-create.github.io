@@ -1,11 +1,11 @@
-/* 장인어른 연금 — 서비스워커
-   v61-r2 · 2026-12-21
+/* 장인어른 주식계좌 — 서비스워커
+   v70-fil-r2-2026-12-21 · 2026-12-21 (자동 업데이트 패치 r2: updateViaCache:'none' · 컨트롤러 교체 시 자동 리로드 · 버튼/복귀 시 reg.update · SKIP_WAITING)
    · 화면(HTML 탐색 요청)은 **네트워크 우선**: 온라인이면 항상 서버의 최신 파일을 받고(HTTP 캐시도 건너뜀),
      오프라인일 때만 마지막으로 받아 둔 화면을 보여 줍니다. → 폰에 옛 버전(v33 등)이 남지 않습니다.
    · 아이콘·manifest 같은 정적 파일만 캐시 우선(뒤에서 조용히 갱신)
    · 다른 출처(공개 시세 gviz JSONP 등)는 건드리지 않습니다.
    · 캐시 이름에 이 앱만의 접두사(pensionfil-)를 써서, 다른 앱의 캐시를 지우지 않습니다. */
-var VERSION = 'v61-r2-2026-12-21';
+var VERSION = 'v70-fil-r2-2026-12-21';
 var PREFIX = 'pensionfil-';
 var CACHE = PREFIX + VERSION;
 var LEGACY = [];
