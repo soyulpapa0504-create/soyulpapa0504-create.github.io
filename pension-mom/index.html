@@ -89,7 +89,14 @@
        ({M}=현재 월, {SUM}=computeHoldMonthlyDividends() 1월~현재월 합계 — 금액만 굵게 강조)
      · 홈 보유종목 4개 리스트 제거 → 하단 큰 버튼 2개(배당내역 · 종목). 월별 주가 버튼·연결 삭제
        · 종목 = '주식계좌 · 보유 종목' 팝업(종목명·평가액·손익·수익률·증가 빨강/감소 파랑·닫기)
-     · 오른쪽 일수익 카드 라벨 '오늘하루' → '어제보다 오늘하루' */
+     · 오른쪽 일수익 카드 라벨 '오늘하루' → '어제보다 오늘하루'
+     v68: '주식계좌 · 보유 종목' 팝업 종목 카드를 3줄 구도로 변경(홈은 v67 그대로)
+     · 1줄: 종목명(굵게) + 현재 평가액 / 2줄: 보유수량(작은 회색) + 원금 대비 손익·수익률
+     · 3줄(Today | MTD | YTD 3등분·세로 구분선): 금액(수익률%) — 증가 빨강 / 감소 파랑 / 0 회색
+       Today = (현재가 − 전일종가)×수량, MTD = (현재가 − 전월 마지막 거래일 종가)×수량,
+       YTD = 투자기간 1년 미만이면 원금 대비(2줄 손익과 일치), 1년 이상이면 전년 말 종가 기준
+       종목별 전일종가(prevClose)·전월말종가(mtdBase)·전년말종가(ytdBase)는 EMBEDDED에 실측값을 심고
+       라이브 Yahoo chart(공개 CORS 리더 경유) 조회가 성공하면 갱신 */
   html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
@@ -469,13 +476,22 @@
     .hold-big-btn svg { width: 20px; height: 20px; }
   }
 
-  /* ---------- v67 · 주식계좌 · 보유 종목 팝업 ---------- */
-  #holdings-modal > .modal { padding: 18px 18px 8px; }
-  #holdings-modal .modal-head { margin-bottom: 4px; }
-  #holdings-modal .hold-item { padding: 14px 0; }
-  #holdings-modal .hold-name { font-size: 15px; }
-  #holdings-modal .hold-eval { font-size: 15px; }
-  #holdings-modal .hold-profit { font-size: 12px; margin-top: 2px; }
+  /* ---------- v68 · 주식계좌 · 보유 종목 팝업 (3줄: 종목명·평가액 / 수량·원금손익 / Today|MTD|YTD) ---------- */
+  #holdings-modal > .modal { padding: 18px 12px 8px; }
+  #holdings-modal .modal-head { margin-bottom: 2px; padding: 0 6px; }
+  #holdings-modal .hold-item { padding: 12px 6px 11px; }
+  #holdings-modal .hold-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; cursor: default; }
+  #holdings-modal .hold-row:active { opacity: 1; }
+  #holdings-modal .hold-name { font-size: 15px; font-weight: 700; flex: 1; min-width: 0; }
+  #holdings-modal .hold-eval { font-size: 15px; font-weight: 700; flex-shrink: 0; color: var(--text); }
+  #holdings-modal .hold-row2 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 2px; }
+  #holdings-modal .hold-qty { font-size: 11.5px; font-weight: 600; color: var(--muted); flex-shrink: 0; }
+  #holdings-modal .hold-profit { font-size: 12px; font-weight: 700; margin-top: 0; flex-shrink: 0; }
+  #holdings-modal .hold-periods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 9px; background: #f7f8fa; border-radius: 10px; padding: 6px 0 7px; }
+  #holdings-modal .hp-col { min-width: 0; text-align: center; padding: 0 1px; }
+  #holdings-modal .hp-col + .hp-col { border-left: 1px solid var(--line-strong); }
+  #holdings-modal .hp-k { font-size: 10px; font-weight: 700; color: var(--muted); line-height: 1.3; }
+  #holdings-modal .hp-v { font-size: 10.5px; font-weight: 700; margin-top: 1px; line-height: 1.3; white-space: nowrap; letter-spacing: -0.04em; }
 
   /* ---------- 종목 행 ---------- */
   .hold-item { padding: 13px 0; border-bottom: 1px solid var(--line); }
@@ -1196,7 +1212,7 @@ window.__bootPensionViewApp = function () {
   var RO_BADGE = '<span class="ro-badge">읽기전용</span>';
   var RO_MSG = "읽기전용 페이지예요. 조회만 할 수 있습니다.";
   var PRICE_SHEET_ID = "1Mo4WNiAH6sufH8JnqM9LWPh2N0ZzOx6ueprZVxQ-9JI";
-  var EMBEDDED = {"version": 2, "activeTabId": "tab-mom-personal", "tabs": [{"id": "tab-mom-personal", "name": "주식계좌", "inLabel": "전체 포함", "exLabel": "제외분 뺌", "exBadge": "제외", "bases": {"ytd": "23,710,540", "mtd": "24,758,290", "today": "24,331,655"}, "accounts": [{"id": "acc-1", "name": "개인", "memo": "별도 개인 계좌", "extra": "", "principal": "30,000,000", "openDate": "2026-07-03", "maturityDate": "", "noMaturity": true, "group": "개인", "holdings": [{"id": "h-1-1", "name": "TIGER 코리아TOP10", "target": "25", "current": "26,885", "buy": "40,749", "qty": "212"}, {"id": "h-1-2", "name": "KODEX 미국나스닥100", "target": "35", "current": "24,005", "buy": "29,862", "qty": "359"}, {"id": "h-1-3", "name": "ACE 금현물", "target": "10", "current": "22,150", "buy": "28,363", "qty": "108"}, {"id": "h-1-4", "name": "SOL CD금리&머니마켓액티브", "target": "30", "current": "50,145", "buy": "50,124", "qty": "152"}]}], "monthly": [{"ym": "2026-07", "eval": "23,050,005", "sub": "추정", "profit": "-1,370,602 (-5.7%)", "dividend": "19,760"}, {"ym": "2026-08", "eval": "23,349,920", "sub": "추정", "profit": "+187,791 (+0.8%)", "dividend": "69,097"}, {"ym": "2026-09", "eval": "22,290,188", "sub": "추정", "profit": "-1,173,516 (-5.1%)", "dividend": "24,320"}, {"ym": "2026-10", "eval": "22,320,592", "sub": "추정", "profit": "-73,017 (-0.3%)", "dividend": "21,280"}, {"ym": "2026-11", "eval": "21,808,796", "sub": "추정", "profit": "-620,802 (-2.8%)", "dividend": "91,785"}, {"ym": "2026-12", "eval": "21,452,944", "sub": "추정", "profit": "-455,149 (-2.1%)", "dividend": "24,320"}], "dividends": [], "divMeta": {"ACE 금현물": {"dps": 1, "months": [1], "timing": "end", "kind": "year", "hist": {"1": 1}, "baseDps": 1, "code": "411060"}, "SOL CD금리&머니마켓액티브": {"dps": 160, "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "timing": "end", "kind": "monthEnd", "hist": {"1": 130, "2": 145, "3": 120, "4": 130, "5": 145, "6": 125, "7": 130, "8": 140, "9": 160, "10": 140, "11": 160, "12": 160}, "baseDps": 160, "code": "497880"}, "TIGER 코리아TOP10": {"dps": 198, "months": [2, 5, 8, 11], "timing": "end", "kind": "quarter", "hist": {"2": 52, "5": 130, "8": 85, "11": 198}, "baseDps": 198, "code": "292150"}, "KODEX 미국나스닥100": {"dps": 71, "months": [2, 5, 8, 11], "timing": "end", "kind": "quarter", "hist": {"2": 68, "5": 68, "8": 83, "11": 71}, "baseDps": 71, "code": "379810"}}}]};
+  var EMBEDDED = {"version": 2, "activeTabId": "tab-mom-personal", "tabs": [{"id": "tab-mom-personal", "name": "주식계좌", "inLabel": "전체 포함", "exLabel": "제외분 뺌", "exBadge": "제외", "bases": {"ytd": "23,710,540", "mtd": "24,758,290", "today": "24,331,655"}, "accounts": [{"id": "acc-1", "name": "개인", "memo": "별도 개인 계좌", "extra": "", "principal": "30,000,000", "openDate": "2026-07-03", "maturityDate": "", "noMaturity": true, "group": "개인", "holdings": [{"id": "h-1-1", "name": "TIGER 코리아TOP10", "target": "25", "current": "26,885", "buy": "40,749", "qty": "212", "prevClose": "26,885", "mtdBase": "27,375", "ytdBase": "21,165"}, {"id": "h-1-2", "name": "KODEX 미국나스닥100", "target": "35", "current": "24,005", "buy": "29,862", "qty": "359", "prevClose": "24,005", "mtdBase": "23,725", "ytdBase": "24,450"}, {"id": "h-1-3", "name": "ACE 금현물", "target": "10", "current": "22,150", "buy": "28,363", "qty": "108", "prevClose": "22,150", "mtdBase": "21,770", "ytdBase": "29,005"}, {"id": "h-1-4", "name": "SOL CD금리&머니마켓액티브", "target": "30", "current": "50,145", "buy": "50,124", "qty": "152", "prevClose": "50,145", "mtdBase": "50,030", "ytdBase": "50,040"}]}], "monthly": [{"ym": "2026-07", "eval": "23,050,005", "sub": "추정", "profit": "-1,370,602 (-5.7%)", "dividend": "19,760"}, {"ym": "2026-08", "eval": "23,349,920", "sub": "추정", "profit": "+187,791 (+0.8%)", "dividend": "69,097"}, {"ym": "2026-09", "eval": "22,290,188", "sub": "추정", "profit": "-1,173,516 (-5.1%)", "dividend": "24,320"}, {"ym": "2026-10", "eval": "22,320,592", "sub": "추정", "profit": "-73,017 (-0.3%)", "dividend": "21,280"}, {"ym": "2026-11", "eval": "21,808,796", "sub": "추정", "profit": "-620,802 (-2.8%)", "dividend": "91,785"}, {"ym": "2026-12", "eval": "21,452,944", "sub": "추정", "profit": "-455,149 (-2.1%)", "dividend": "24,320"}], "dividends": [], "divMeta": {"ACE 금현물": {"dps": 1, "months": [1], "timing": "end", "kind": "year", "hist": {"1": 1}, "baseDps": 1, "code": "411060"}, "SOL CD금리&머니마켓액티브": {"dps": 160, "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "timing": "end", "kind": "monthEnd", "hist": {"1": 130, "2": 145, "3": 120, "4": 130, "5": 145, "6": 125, "7": 130, "8": 140, "9": 160, "10": 140, "11": 160, "12": 160}, "baseDps": 160, "code": "497880"}, "TIGER 코리아TOP10": {"dps": 198, "months": [2, 5, 8, 11], "timing": "end", "kind": "quarter", "hist": {"2": 52, "5": 130, "8": 85, "11": 198}, "baseDps": 198, "code": "292150"}, "KODEX 미국나스닥100": {"dps": 71, "months": [2, 5, 8, 11], "timing": "end", "kind": "quarter", "hist": {"2": 68, "5": 68, "8": 83, "11": 71}, "baseDps": 71, "code": "379810"}}}]};
 
   var DEFAULT_FEED = [
     ["KODEX 미국나스닥100", 22590],
@@ -1213,7 +1229,7 @@ window.__bootPensionViewApp = function () {
 
   var heroGroup = "ALL";
   var selectedAccId = null;
-  var VERSION = "v67 · 2026-12-21";
+  var VERSION = "v68 · 2026-12-21";
   var syncText = "시세 자동연동 · 5분 주기 · " + VERSION;
 
   /* ---------- v54 · 폰 시스템 뒤로가기: 팝업 → 계좌 상세 → 메인 ----------
@@ -1413,7 +1429,8 @@ window.__bootPensionViewApp = function () {
         acc.holdings.push({
           id: h.id ? str(h.id) : uid(),
           name: str(h.name), target: str(h.target), current: str(h.current),
-          buy: str(h.buy), qty: str(h.qty)
+          buy: str(h.buy), qty: str(h.qty),
+          prevClose: str(h.prevClose || ""), mtdBase: str(h.mtdBase || ""), ytdBase: str(h.ytdBase || "")
         });
       });
       list.push(acc);
@@ -1781,20 +1798,55 @@ window.__bootPensionViewApp = function () {
     return out;
   }
 
-  function renderHoldingRow(h, c) {
-    /* v63: '12월배당 …원' 보조줄 삭제 — 종목명(왼쪽) + 평가액·손익(오른쪽)만 */
+  /* v68: 보유 종목 팝업 카드 3줄 — 1줄 종목명·평가액 / 2줄 수량·원금 대비 손익 / 3줄 Today|MTD|YTD.
+     · Today = (현재가 − 전일종가)×수량, % = (현재가 − 전일종가)/전일종가×100
+     · MTD   = (현재가 − 전월 마지막 거래일 종가)×수량, %
+     · YTD   = 투자기간 1년 미만이면 원금 대비(2줄 손익과 동일), 1년 이상이면 전년 말 종가 기준 */
+  function holdingPeriodVals(h, c, lessThanYear) {
+    var cur = c.cur, qty = c.qty;
+    var out = { today: null, mtd: null, ytd: null };
+    if (!(isFinite(cur) && isFinite(qty))) return out;
+    var pc = num(h.prevClose);
+    if (isFinite(pc) && pc > 0) out.today = { amt: (cur - pc) * qty, rate: (cur - pc) / pc * 100 };
+    var mb = num(h.mtdBase);
+    if (isFinite(mb) && mb > 0) out.mtd = { amt: (cur - mb) * qty, rate: (cur - mb) / mb * 100 };
+    if (lessThanYear) {
+      if (isFinite(c.profit) && isFinite(c.rate)) out.ytd = { amt: c.profit, rate: c.rate };
+    } else {
+      var yb = num(h.ytdBase);
+      if (isFinite(yb) && yb > 0) out.ytd = { amt: (cur - yb) * qty, rate: (cur - yb) / yb * 100 };
+    }
+    return out;
+  }
+  function fmtPeriodVal(p) {
+    if (!p || !isFinite(p.amt) || !isFinite(p.rate)) return { txt: "—", sign: "zero" };
+    var r = Math.round(p.amt);
+    if (r === 0) return { txt: "0 (0.0%)", sign: "zero" };
+    return {
+      txt: (r > 0 ? "+" : "-") + fmt(Math.abs(r)) + " (" + fmtPct(p.rate) + ")",
+      sign: r > 0 ? "pos" : "neg"
+    };
+  }
+  function renderHoldingRow(h, c, lessThanYear) {
+    var pv = holdingPeriodVals(h, c, lessThanYear);
+    function cell(k, p) {
+      var v = fmtPeriodVal(p);
+      return '<div class="hp-col"><div class="hp-k">' + k + '</div><div class="hp-v ' + v.sign + '">' + v.txt + '</div></div>';
+    }
     return '' +
     '<div class="hold-item" data-holding="' + esc(h.id) + '">' +
       '<div class="hold-row">' +
-        '<div class="hold-left">' +
-          '<div class="hold-name">' + (h.name ? esc(h.name) : '<span style="color:var(--muted)">종목명 입력</span>') + '</div>' +
+        '<div class="hold-name">' + (h.name ? esc(h.name) : '<span style="color:var(--muted)">종목명 입력</span>') + '</div>' +
+        '<div class="hold-eval num">' + (isFinite(c.evalAmt) ? fmt(c.evalAmt) + "원" : "—") + '</div>' +
+      '</div>' +
+      '<div class="hold-row2">' +
+        '<div class="hold-qty num">' + (isFinite(c.qty) ? fmt(c.qty) + "주" : "—") + '</div>' +
+        '<div class="hold-profit num ' + (isFinite(c.profit) ? cls(c.profit) : "zero") + '">' +
+          (isFinite(c.profit) ? fmtSigned(c.profit) + " (" + fmtPct(c.rate) + ")" : "—") +
         '</div>' +
-        '<div class="hold-right num">' +
-          '<div class="hold-eval">' + (isFinite(c.evalAmt) ? fmt(c.evalAmt) + "원" : "—") + '</div>' +
-          '<div class="hold-profit ' + (isFinite(c.profit) ? cls(c.profit) : "zero") + '">' +
-            (isFinite(c.profit) ? fmtSigned(c.profit) + " (" + fmtPct(c.rate) + ")" : "—") +
-          '</div>' +
-        '</div>' +
+      '</div>' +
+      '<div class="hold-periods num">' +
+        cell("Today", pv.today) + cell("MTD", pv.mtd) + cell("YTD", pv.ytd) +
       '</div>' +
     '</div>';
   }
@@ -1819,10 +1871,12 @@ window.__bootPensionViewApp = function () {
   function renderHoldingsModal() {
     var tab = getActiveTab();
     var acc = getSelectedAcc();
+    var investMonths = investPeriodMonths(tab);
+    var lessThanYear = (investMonths !== null && investMonths < 12);
     var rows = [];
     function pushAcc(a) {
       var ca = calcAccount(a);
-      (a.holdings || []).forEach(function (h, i) { rows.push(renderHoldingRow(h, ca.rows[i])); });
+      (a.holdings || []).forEach(function (h, i) { rows.push(renderHoldingRow(h, ca.rows[i], lessThanYear)); });
     }
     if (acc) pushAcc(acc);
     else tab.accounts.forEach(pushAcc);
@@ -1906,6 +1960,7 @@ window.__bootPensionViewApp = function () {
         detailEl.style.display = "none";
       }
     }
+    if (holdingsModalEl && holdingsModalEl.classList.contains("open")) renderHoldingsModal();
   }
 
   function findAccount(el) {
@@ -4010,13 +4065,135 @@ window.__bootPensionViewApp = function () {
   }
 
   document.getElementById("btn-load-sheet").addEventListener("click", function () { loadStateFromSheet(false, true); });
-  document.getElementById("btn-sync-sheet").addEventListener("click", function () { toast("최신 시세를 불러오는 중..."); syncPricesFromSheet(false); });
+  /* ---------- v68 · 종목별 기준 종가(전일종가·전월말종가·전년말종가) — Yahoo Finance chart API ----------
+     공개 Yahoo chart API는 브라우저 CORS를 막으므로 CORS가 열린 r.jina.ai 리더를 거쳐 받는다.
+     · 성공하면 전일 종가(prevClose)·전월 마지막 거래일 종가(mtdBase)·전년 말 종가(ytdBase)를 갱신하고 캐시
+     · 실패(오프라인·차단·한도)하면 EMBEDDED에 실측 조사해 심어 둔 값을 그대로 사용 — 화면은 항상 숫자가 나온다. */
+  var BASE_CACHE_KEY = "mom-yahoo-bases-v1";
+  var BASE_CACHE_TTL = 6 * 60 * 60 * 1000;
+  function kstDateStr(sec) {
+    return new Date(sec * 1000 + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  }
+  function todayKstStr() { return kstDateStr(Date.now() / 1000); }
+  function parseYahooBars(txt) {
+    var s = String(txt || "");
+    var i = s.indexOf("{"), j = s.lastIndexOf("}");
+    if (i < 0 || j <= i) return null;
+    var d = JSON.parse(s.slice(i, j + 1));
+    var res = d && d.chart && d.chart.result && d.chart.result[0];
+    var q = res && res.indicators && res.indicators.quote && res.indicators.quote[0];
+    if (!res || !res.timestamp || !q || !q.close) return null;
+    var bars = [];
+    for (var k = 0; k < res.timestamp.length; k++) {
+      var c = q.close[k];
+      if (c == null || !isFinite(c) || c <= 0) continue;
+      bars.push({ d: kstDateStr(res.timestamp[k]), c: c });
+    }
+    return bars.length >= 2 ? bars : null;
+  }
+  function deriveBases(bars) {
+    var today = todayKstStr();
+    var n = bars.length, last = bars[n - 1];
+    var dow = new Date(today + "T00:00:00Z").getUTCDay();
+    var weekend = (dow === 0 || dow === 6);
+    /* 오늘 봉이 있으면(장중·마감 후) 전일 종가 = 바로 전 봉. 주말이면 마지막 거래일(금)의 전일(목) 종가를
+       써서 홈 '어제보다 오늘하루'처럼 금요일 변동을 보여 준다. 평일 장 시작 전(오늘 봉 없음)이면
+       직전 종가 = 현재가 → 변동 0. */
+    var p = (last.d === today || weekend) ? n - 2 : n - 1;
+    var prev = bars[p];
+    var curYm = today.slice(0, 7), curYr = today.slice(0, 4);
+    var mtd = null, ytd = null;
+    for (var a = n - 1; a >= 0; a--) { if (bars[a].d.slice(0, 7) < curYm) { mtd = bars[a]; break; } }
+    for (var b2 = n - 1; b2 >= 0; b2--) { if (bars[b2].d.slice(0, 4) < curYr) { ytd = bars[b2]; break; } }
+    return {
+      prevClose: Math.round(prev.c), prevCloseDate: prev.d,
+      mtdBase: mtd ? Math.round(mtd.c) : null, mtdBaseDate: mtd ? mtd.d : null,
+      ytdBase: ytd ? Math.round(ytd.c) : null, ytdBaseDate: ytd ? ytd.d : null
+    };
+  }
+  function yahooBasesForCode(code) {
+    var url = "https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/" +
+      encodeURIComponent(String(code)) + ".KS?range=1y&interval=1d";
+    return fetch(url, { cache: "no-store" }).then(function (res) {
+      if (!res || !res.ok) throw new Error("http");
+      return res.text();
+    }).then(function (txt) {
+      var bars = parseYahooBars(txt);
+      if (!bars) throw new Error("parse");
+      return deriveBases(bars);
+    });
+  }
+  function tabCodes(tab) {
+    var codes = {};
+    (tab.accounts || []).forEach(function (acc) {
+      (acc.holdings || []).forEach(function (h) {
+        var meta = tab.divMeta && tab.divMeta[h.name];
+        if (meta && meta.code) codes[meta.code] = true;
+      });
+    });
+    return Object.keys(codes);
+  }
+  function applyLiveBases(baseMap) {
+    var changed = 0;
+    function put(h, key, v) {
+      if (typeof v !== "number" || !isFinite(v) || v <= 0) return;
+      var s = Math.round(v).toLocaleString("ko-KR");
+      if (str(h[key]) !== s) { h[key] = s; changed++; }
+    }
+    state.tabs.forEach(function (tab) {
+      tab.accounts.forEach(function (acc) {
+        acc.holdings.forEach(function (h) {
+          var meta = tab.divMeta && tab.divMeta[h.name];
+          var b = (meta && meta.code) ? baseMap[meta.code] : null;
+          if (!b) return;
+          put(h, "prevClose", b.prevClose); put(h, "mtdBase", b.mtdBase); put(h, "ytdBase", b.ytdBase);
+        });
+      });
+    });
+    if (changed > 0) {
+      save();
+      render();
+    }
+  }
+  function readBaseCache() {
+    try {
+      var raw = localStorage.getItem(BASE_CACHE_KEY);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || !o.bases || !(Date.now() - (o.ts || 0) < BASE_CACHE_TTL)) return null;
+      return o.bases;
+    } catch (e) { return null; }
+  }
+  function writeBaseCache(bases) {
+    try { localStorage.setItem(BASE_CACHE_KEY, JSON.stringify({ ts: Date.now(), bases: bases })); } catch (e) {}
+  }
+  var basesSyncing = false;
+  function syncBasesLive(useCache) {
+    if (basesSyncing || typeof fetch !== "function") return;
+    try { if (location.protocol === "file:" || location.protocol === "content:") return; } catch (e) { return; }
+    if (useCache) {
+      var cached = readBaseCache();
+      if (cached && Object.keys(cached).length) { applyLiveBases(cached); return; }
+    }
+    var codes = tabCodes(getActiveTab());
+    if (!codes.length) return;
+    basesSyncing = true;
+    var got = {}, okCount = 0;
+    Promise.all(codes.map(function (code) {
+      return yahooBasesForCode(code).then(function (b) { got[code] = b; okCount++; }).catch(function () {});
+    })).then(function () {
+      basesSyncing = false;
+      if (okCount > 0) { writeBaseCache(got); applyLiveBases(got); }
+    });
+  }
+  document.getElementById("btn-sync-sheet").addEventListener("click", function () { toast("최신 시세를 불러오는 중..."); syncPricesFromSheet(false); syncBasesLive(false); });
 
   try { window.addEventListener("popstate", navHandleMove); } catch (err) {}
   try { window.addEventListener("hashchange", navHandleMove); } catch (err) {}
   render();
   save();
   syncPricesFromSheet(true);
+  syncBasesLive(true);
   setInterval(function () { syncPricesFromSheet(true); }, 5 * 60 * 1000);
 })();
 };
