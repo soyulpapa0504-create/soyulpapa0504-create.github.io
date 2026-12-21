@@ -104,7 +104,12 @@
        '배당내역' 버튼 글씨 크기(16.5~17px) 이상으로 확대. 360px 좁은 막대(금액·월 라벨)와
        3등분 기간 수치는 겹침·줄바꿈 없이 들어가는 최대 크기까지 키우고,
        보유 종목 Today|MTD|YTD 는 2줄(금액 / (수익률%))로 바꿔 더 크게 표시
-     · 홈은 360×800·390×844 세로·가로 스크롤 0, 겹침 0 유지(막대 높이 clamp·패딩 재조정) */
+     · 홈은 360×800·390×844 세로·가로 스크롤 0, 겹침 0 유지(막대 높이 clamp·패딩 재조정)
+     v70: 홈 요약 문구 2줄 고정 + 기간 카드 값 가운데 정렬
+     · 막대 아래 요약 문구를 '<br>'로 두 줄 고정: '1월 1일부터 지금까지 {M}개월동안' / '총 {SUM}원 배당받으셨어요'
+       (두 줄 모두 중앙 정렬, 금액 '458,918원' 굵게 유지 — 단어 중간에서 줄이 바뀌지 않게)
+     · 1년동안·한달동안·어제보다 오늘하루 카드: 상단 회색 라벨(.pc-k)은 왼쪽 정렬 그대로,
+       금액·증감 문구(.pc-v)만 text-align:center 가운데 정렬 */
   html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
@@ -425,7 +430,8 @@
   .pc-k { font-size: 12px; font-weight: 700; color: var(--sub); white-space: nowrap; }
   /* 오른쪽 일수익 카드 라벨 '어제보다 오늘하루' — 좁은 카드에서도 한 줄 유지(최대 크기) */
   .pc-k.today { font-size: 12px; letter-spacing: -0.06em; }
-  .pc-v { margin-top: 3px; font-size: 15px; font-weight: 700; line-height: 1.3; word-break: keep-all; }
+  /* v70: 기간 카드 금액·증감 문구만 가운데 정렬(상단 회색 라벨 .pc-k는 왼쪽 정렬 유지) */
+  .pc-v { margin-top: 3px; font-size: 15px; font-weight: 700; line-height: 1.3; word-break: keep-all; text-align: center; }
   @media (max-width: 380px) {
     .brand h1, .tab-picker-btn { font-size: 22px; }
     .top-actions { gap: 3px; }
@@ -1289,7 +1295,7 @@ window.__bootPensionViewApp = function () {
 
   var heroGroup = "ALL";
   var selectedAccId = null;
-  var VERSION = "v69 · 2026-12-21";
+  var VERSION = "v70 · 2026-12-21";
   var syncText = "시세 자동연동 · 5분 주기 · " + VERSION;
 
   /* ---------- v54 · 폰 시스템 뒤로가기: 팝업 → 계좌 상세 → 메인 ----------
@@ -3461,14 +3467,15 @@ window.__bootPensionViewApp = function () {
     var minPx = Math.max(24, Math.round(maxRect * 0.28));
     var rangePx = Math.max(20, maxRect - minPx);
     barsEl.innerHTML = divBarsHtml(d, 6, minPx, rangePx);
-    /* v67: 요약 문구 — SUM 은 computeHoldMonthlyDividends() 단일 소스의 1월~현재월 합계(금액만 굵게) */
+    /* v67: 요약 문구 — SUM 은 computeHoldMonthlyDividends() 단일 소스의 1월~현재월 합계(금액만 굵게) · v70: <br>로 두 줄 고정 */
     var sumEl = document.getElementById("home-div-summary");
     if (sumEl) {
       var curM = new Date().getMonth() + 1;
       var holdMonthly = computeHoldMonthlyDividends(tab);
       var ytdDiv = 0;
       for (var mi = 0; mi < curM; mi++) ytdDiv += holdMonthly[mi] || 0;
-      sumEl.innerHTML = "1월 1일부터 지금까지 " + curM + "개월동안 총 <b>" + fmt(ytdDiv) + "원</b> 배당받으셨어요";
+      /* v70: 요약 문구 두 줄 고정 — '1월 1일부터 지금까지 {M}개월동안' / '총 {SUM}원 배당받으셨어요' (양쪽 중앙 정렬) */
+      sumEl.innerHTML = "1월 1일부터 지금까지 " + curM + "개월동안<br>총 <b>" + fmt(ytdDiv) + "원</b> 배당받으셨어요";
     }
   }
   try {
