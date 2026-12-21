@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="엄마 개인계좌">
+<meta name="apple-mobile-web-app-title" content="주식계좌">
 <link rel="icon" href="data:,">
-<title>엄마 개인계좌</title>
+<title>주식계좌</title>
 <style>
   :root {
     --bg: #f2f4f6;
@@ -64,7 +64,13 @@
      상단 히어로 카드 2단: 왼쪽 '12월배당은 24,320원이에요' + '전달보다 … 증가/감소했어요',
      오른쪽 '총액 이동' 현재 총 평가액 + '원금보다 … 증가/감소했어요 (%)'. 아래 3개 카드 라벨은
      YTD→'1년동안', MTD→'한달동안', Today→'오늘하루', 금액 줄은 '<차액>원 증가했어요/감소했어요/변동 없어요'.
-     종목 행의 'M월배당 …원' 보조줄은 삭제(종목명 + 평가액·손익만). 상단 바는 제목 줄과 시세 줄을 분리해 360px 바형 폰에서도 안 잘리게. */
+     종목 행의 'M월배당 …원' 보조줄은 삭제(종목명 + 평가액·손익만). 상단 바는 제목 줄과 시세 줄을 분리해 360px 바형 폰에서도 안 잘리게.
+     v64: 초심플 개편 + 색상 복원 + 부호 표시
+     · 상단 헤더: 우측 '배당'·'월별' 버튼 삭제('새로고침' 1개만), '시세 갱신 … · 읽기전용' 줄 통째로 삭제
+     · 히어로 카드 2단 라벨('이번 달 배당'·'총액 이동') 삭제, 기간 카드 3개 우상단 % 삭제
+     · 보유 종목 카드 헤더('보유 종목 N개'·'조회 전용') → 큰 버튼 2개 '배당내역' · '월별주가'
+     · 색상: 증가(+) = 빨강(#f04452), 감소(−) = 파랑(#3182f6), 변동 없음 = 회색(#8b95a1)
+     · 금액 앞에 부호: '+12,000원 증가했어요' / '-67,465원 감소했어요' */
   html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
@@ -80,9 +86,9 @@
   button, input { font: inherit; }
   button { border: none; background: none; cursor: pointer; padding: 0; color: inherit; }
   .num { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-  /* v63: 증감 색상 전면 반전 — 증가(+) = 파랑, 감소(−) = 빨강, 변동 없음 = 회색 */
-  .pos { color: var(--blue); }
-  .neg { color: var(--red); }
+  /* v64: 증감 색상 — 한국 증시 기본색: 증가(+) = 빨강(#f04452), 감소(−) = 파랑(#3182f6), 변동 없음 = 회색(#8b95a1) */
+  .pos { color: var(--red); }
+  .neg { color: var(--blue); }
   .zero { color: var(--muted); }
 
   .wrap { max-width: 680px; margin: 0 auto; padding: 0 14px 40px; }
@@ -315,17 +321,14 @@
   .hero-cols { display: flex; align-items: flex-start; }
   .hero-col { flex: 1 1 0; min-width: 0; }
   .hero-col + .hero-col { border-left: 1px solid var(--line-strong); padding-left: 11px; margin-left: 11px; }
-  .hero-k { font-size: 11.5px; font-weight: 700; color: var(--sub); letter-spacing: -0.01em; white-space: nowrap; }
-  .hero-main { margin-top: 2px; font-size: 17px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.24; color: var(--text); word-break: keep-all; }
+  .hero-main { margin-top: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.24; color: var(--text); word-break: keep-all; }
   .hero-div-m { display: block; font-size: 13.5px; font-weight: 700; line-height: 1.3; }
   .hero-div-amt { display: block; margin-top: 1px; font-size: 18px; font-weight: 800; line-height: 1.24; }
   .hero-diff { margin-top: 4px; font-size: 12px; font-weight: 700; line-height: 1.35; word-break: keep-all; }
   .hero-diff .hero-pct { font-size: 11px; font-weight: 700; white-space: nowrap; }
   .period-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--line); }
   .period-card { background: #f7f8fa; border-radius: 13px; padding: 9px 8px 10px; min-width: 0; }
-  .pc-top { display: flex; align-items: center; justify-content: space-between; gap: 3px; }
   .pc-k { font-size: 11px; font-weight: 700; color: var(--sub); white-space: nowrap; }
-  .pc-p { font-size: 11px; font-weight: 800; white-space: nowrap; }
   .pc-v { margin-top: 4px; font-size: 11.5px; font-weight: 700; line-height: 1.32; word-break: keep-all; }
   @media (max-width: 380px) {
     .brand h1, .tab-picker-btn { font-size: 18.5px; }
@@ -340,7 +343,7 @@
     .hero-diff { font-size: 11.5px; }
     .period-grid { gap: 5px; }
     .period-card { padding: 8px 7px 9px; }
-    .pc-k, .pc-p { font-size: 10.5px; }
+    .pc-k { font-size: 10.5px; }
     .pc-v { font-size: 11px; }
   }
 
@@ -394,6 +397,25 @@
   input[readonly] { background: #eceff3; color: var(--sub); border-color: transparent; }
   input:disabled { background: #eceff3; color: var(--sub); border-color: transparent; -webkit-text-fill-color: var(--sub); opacity: 1; }
   input[data-lock]:not([readonly]) { background: #fff; border-color: var(--blue); }
+
+  /* ---------- v64 · 보유 종목 카드 상단 큰 버튼 2개(배당내역 / 월별주가) ---------- */
+  .hold-big-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 2px; }
+  .hold-big-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 50px; border-radius: 14px; font-size: 16.5px; font-weight: 800; letter-spacing: -0.03em;
+    transition: transform .08s ease; white-space: nowrap;
+  }
+  .hold-big-btn:active { transform: scale(0.97); }
+  .hold-big-btn svg { width: 19px; height: 19px; flex-shrink: 0; }
+  .hold-big-btn.div { background: #fff3bf; color: #b85d00; border: 1px solid #ffe066; }
+  .hold-big-btn.div:active { background: #ffec99; }
+  .hold-big-btn.mon { background: var(--blue-bg); color: var(--blue); border: 1px solid #cfe3ff; }
+  .hold-big-btn.mon:active { background: #d6e9ff; }
+  @media (max-width: 380px) {
+    .hold-big-btns { gap: 6px; }
+    .hold-big-btn { height: 46px; font-size: 15px; border-radius: 12px; }
+    .hold-big-btn svg { width: 17px; height: 17px; }
+  }
 
   /* ---------- 종목 행 ---------- */
   .hold-item { padding: 13px 0; border-bottom: 1px solid var(--line); }
@@ -666,15 +688,9 @@
     <header class="topbar">
       <div class="topbar-row">
       <div class="brand" id="topbar-left">
-        <h1>엄마 개인계좌</h1>
+        <h1>주식계좌</h1>
       </div>
       <div class="top-actions">
-        <button type="button" class="pill-btn yellow" id="btn-open-div">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="7" rx="7" ry="3" fill="#ffd43b"/><path d="M5 7v4c0 1.66 3.13 3 7 3s7-1.34 7-3V7"/><path d="M5 12v4c0 1.66 3.13 3 7 3s7-1.34 7-3v-4"/></svg>배당
-        </button>
-        <button type="button" class="pill-btn ghost" id="btn-open-monthly">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-6"/></svg>월별
-        </button>
         <button type="button" class="pill-btn ghost" id="btn-sync-sheet">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>새로고침
         </button>
@@ -683,21 +699,15 @@
         </button>
       </div>
       </div>
-      <div class="sync-line">
-        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v63 · 2026-12-21</span></span>
-        <span class="ro-badge" style="margin-left:auto">읽기전용</span>
-      </div>
     </header>
 
     <section class="card" id="hero-card" aria-label="배당과 총액" style="margin-bottom:8px">
       <div class="hero-cols">
         <div class="hero-col">
-          <div class="hero-k">이번 달 배당</div>
           <div class="hero-main num"><span class="hero-div-m" id="hero-div-month">12월배당은</span><span class="hero-div-amt" id="hero-div-amt">0원이에요</span></div>
           <div class="hero-diff num" id="hero-div-diff">—</div>
         </div>
         <div class="hero-col">
-          <div class="hero-k">총액 이동</div>
           <div class="hero-main num" id="hero-total">0원</div>
           <div class="hero-diff num" id="hero-total-diff">—</div>
         </div>
@@ -705,15 +715,15 @@
 
       <div class="period-grid num">
         <div class="period-card">
-          <div class="pc-top"><span class="pc-k">1년동안</span><span class="pc-p" id="chg-ytd-pct">—</span></div>
+          <div class="pc-k">1년동안</div>
           <div class="pc-v" id="chg-ytd-val">—</div>
         </div>
         <div class="period-card">
-          <div class="pc-top"><span class="pc-k">한달동안</span><span class="pc-p" id="chg-mtd-pct">—</span></div>
+          <div class="pc-k">한달동안</div>
           <div class="pc-v" id="chg-mtd-val">—</div>
         </div>
         <div class="period-card">
-          <div class="pc-top"><span class="pc-k">오늘하루</span><span class="pc-p" id="chg-today-pct">—</span></div>
+          <div class="pc-k">오늘하루</div>
           <div class="pc-v" id="chg-today-val">—</div>
         </div>
       </div>
@@ -1103,7 +1113,7 @@ window.__bootPensionViewApp = function () {
   var RO_BADGE = '<span class="ro-badge">읽기전용</span>';
   var RO_MSG = "읽기전용 페이지예요. 조회만 할 수 있습니다.";
   var PRICE_SHEET_ID = "1Mo4WNiAH6sufH8JnqM9LWPh2N0ZzOx6ueprZVxQ-9JI";
-  var EMBEDDED = {"version": 2, "activeTabId": "tab-mom-personal", "tabs": [{"id": "tab-mom-personal", "name": "엄마 개인계좌", "inLabel": "전체 포함", "exLabel": "제외분 뺌", "exBadge": "제외", "bases": {"ytd": "23,710,540", "mtd": "24,758,290", "today": "24,331,655"}, "accounts": [{"id": "acc-1", "name": "개인", "memo": "별도 개인 계좌", "extra": "", "principal": "30,000,000", "openDate": "2026-07-03", "maturityDate": "", "noMaturity": true, "group": "개인", "holdings": [{"id": "h-1-1", "name": "TIGER 코리아TOP10", "target": "25", "current": "26,885", "buy": "40,749", "qty": "212"}, {"id": "h-1-2", "name": "KODEX 미국나스닥100", "target": "35", "current": "24,005", "buy": "29,862", "qty": "359"}, {"id": "h-1-3", "name": "ACE 금현물", "target": "10", "current": "22,150", "buy": "28,363", "qty": "108"}, {"id": "h-1-4", "name": "SOL CD금리&머니마켓액티브", "target": "30", "current": "50,145", "buy": "50,124", "qty": "152"}]}], "monthly": [{"ym": "2026-07", "eval": "23,050,005", "sub": "추정", "profit": "-1,370,602 (-5.7%)", "dividend": "112,124"}, {"ym": "2026-08", "eval": "23,349,920", "sub": "추정", "profit": "+187,791 (+0.8%)", "dividend": "113,784"}, {"ym": "2026-09", "eval": "22,290,188", "sub": "추정", "profit": "-1,173,516 (-5.1%)", "dividend": "103,422"}, {"ym": "2026-10", "eval": "22,320,592", "sub": "추정", "profit": "-73,017 (-0.3%)", "dividend": "109,006"}, {"ym": "2026-11", "eval": "21,808,796", "sub": "추정", "profit": "-620,802 (-2.8%)", "dividend": "99,297"}, {"ym": "2026-12", "eval": "21,452,944", "sub": "추정", "profit": "-455,149 (-2.1%)", "dividend": "89,368"}], "dividends": [], "divMeta": {"ACE 금현물": {"dps": 1, "months": [1], "timing": "end", "kind": "year", "hist": {"1": 1}, "baseDps": 1, "code": "411060"}, "SOL CD금리&머니마켓액티브": {"dps": 160, "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "timing": "end", "kind": "monthEnd", "hist": {"1": 130, "2": 145, "3": 120, "4": 130, "5": 145, "6": 125, "7": 130, "8": 140, "9": 160, "10": 140, "11": 160, "12": 160}, "baseDps": 160, "code": "497880"}, "TIGER 코리아TOP10": {"dps": 198, "months": [2, 5, 8, 11], "timing": "end", "kind": "quarter", "hist": {"2": 52, "5": 130, "8": 85, "11": 198}, "baseDps": 198, "code": "292150"}, "KODEX 미국나스닥100": {"dps": 71, "months": [2, 5, 8, 11], "timing": "end", "kind": "quarter", "hist": {"2": 68, "5": 68, "8": 83, "11": 71}, "baseDps": 71, "code": "379810"}}}]};
+  var EMBEDDED = {"version": 2, "activeTabId": "tab-mom-personal", "tabs": [{"id": "tab-mom-personal", "name": "주식계좌", "inLabel": "전체 포함", "exLabel": "제외분 뺌", "exBadge": "제외", "bases": {"ytd": "23,710,540", "mtd": "24,758,290", "today": "24,331,655"}, "accounts": [{"id": "acc-1", "name": "개인", "memo": "별도 개인 계좌", "extra": "", "principal": "30,000,000", "openDate": "2026-07-03", "maturityDate": "", "noMaturity": true, "group": "개인", "holdings": [{"id": "h-1-1", "name": "TIGER 코리아TOP10", "target": "25", "current": "26,885", "buy": "40,749", "qty": "212"}, {"id": "h-1-2", "name": "KODEX 미국나스닥100", "target": "35", "current": "24,005", "buy": "29,862", "qty": "359"}, {"id": "h-1-3", "name": "ACE 금현물", "target": "10", "current": "22,150", "buy": "28,363", "qty": "108"}, {"id": "h-1-4", "name": "SOL CD금리&머니마켓액티브", "target": "30", "current": "50,145", "buy": "50,124", "qty": "152"}]}], "monthly": [{"ym": "2026-07", "eval": "23,050,005", "sub": "추정", "profit": "-1,370,602 (-5.7%)", "dividend": "112,124"}, {"ym": "2026-08", "eval": "23,349,920", "sub": "추정", "profit": "+187,791 (+0.8%)", "dividend": "113,784"}, {"ym": "2026-09", "eval": "22,290,188", "sub": "추정", "profit": "-1,173,516 (-5.1%)", "dividend": "103,422"}, {"ym": "2026-10", "eval": "22,320,592", "sub": "추정", "profit": "-73,017 (-0.3%)", "dividend": "109,006"}, {"ym": "2026-11", "eval": "21,808,796", "sub": "추정", "profit": "-620,802 (-2.8%)", "dividend": "99,297"}, {"ym": "2026-12", "eval": "21,452,944", "sub": "추정", "profit": "-455,149 (-2.1%)", "dividend": "89,368"}], "dividends": [], "divMeta": {"ACE 금현물": {"dps": 1, "months": [1], "timing": "end", "kind": "year", "hist": {"1": 1}, "baseDps": 1, "code": "411060"}, "SOL CD금리&머니마켓액티브": {"dps": 160, "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "timing": "end", "kind": "monthEnd", "hist": {"1": 130, "2": 145, "3": 120, "4": 130, "5": 145, "6": 125, "7": 130, "8": 140, "9": 160, "10": 140, "11": 160, "12": 160}, "baseDps": 160, "code": "497880"}, "TIGER 코리아TOP10": {"dps": 198, "months": [2, 5, 8, 11], "timing": "end", "kind": "quarter", "hist": {"2": 52, "5": 130, "8": 85, "11": 198}, "baseDps": 198, "code": "292150"}, "KODEX 미국나스닥100": {"dps": 71, "months": [2, 5, 8, 11], "timing": "end", "kind": "quarter", "hist": {"2": 68, "5": 68, "8": 83, "11": 71}, "baseDps": 71, "code": "379810"}}}]};
 
   var DEFAULT_FEED = [
     ["KODEX 미국나스닥100", 22590],
@@ -1120,7 +1130,7 @@ window.__bootPensionViewApp = function () {
 
   var heroGroup = "ALL";
   var selectedAccId = null;
-  var VERSION = "v63 · 2026-12-21";
+  var VERSION = "v64 · 2026-12-21";
   var syncText = "시세 자동연동 · 5분 주기 · " + VERSION;
 
   /* ---------- v54 · 폰 시스템 뒤로가기: 팝업 → 계좌 상세 → 메인 ----------
@@ -1353,7 +1363,7 @@ window.__bootPensionViewApp = function () {
       bases: { ytd: "", mtd: "", today: "" }, accounts: [], monthly: []
     };
   }
-  function blankState() { return { version: 2, activeTabId: "tab-mom-personal", tabs: [blankTab("엄마 개인계좌")] }; }
+  function blankState() { return { version: 2, activeTabId: "tab-mom-personal", tabs: [blankTab("주식계좌")] }; }
 
   function sanitize(raw) {
     if (!raw || typeof raw !== "object") return null;
@@ -1365,7 +1375,7 @@ window.__bootPensionViewApp = function () {
     }
     if (Array.isArray(raw.accounts)) {
       // v1 backward compatibility: merge into EMBEDDED tabs[0]
-      var baseTabs = (EMBEDDED && Array.isArray(EMBEDDED.tabs)) ? EMBEDDED.tabs.map(sanitizeTab) : [blankTab("엄마 개인계좌")];
+      var baseTabs = (EMBEDDED && Array.isArray(EMBEDDED.tabs)) ? EMBEDDED.tabs.map(sanitizeTab) : [blankTab("주식계좌")];
       var b = raw.bases || {};
       baseTabs[0].bases = { ytd: str(b.ytd), mtd: str(b.mtd), today: str(b.today) };
       baseTabs[0].accounts = sanitizeAccounts(raw.accounts);
@@ -1498,11 +1508,12 @@ window.__bootPensionViewApp = function () {
   }
 
   /* v63: 히어로 카드 — 왼쪽 이번 달 배당(전달 대비) / 오른쪽 총액(원금 대비) / 아래 1년동안·한달동안·오늘하루 3카드.
-     색상은 .pos(증가)=파랑, .neg(감소)=빨강, .zero(변동 없음)=회색. */
+     v64: 색상은 한국 증시 기본색 — .pos(증가)=빨강, .neg(감소)=파랑, .zero(변동 없음)=회색.
+          금액 앞에 부호를 붙인다: '+12,000원 증가했어요' / '-67,465원 감소했어요'. */
   function chgPhrase(diff, incWord, decWord, zeroWord) {
     var r = Math.round(diff);
-    if (r > 0) return { txt: fmt(r) + "원 " + incWord, sign: "pos" };
-    if (r < 0) return { txt: fmt(-r) + "원 " + decWord, sign: "neg" };
+    if (r > 0) return { txt: "+" + fmt(r) + "원 " + incWord, sign: "pos" };
+    if (r < 0) return { txt: "-" + fmt(-r) + "원 " + decWord, sign: "neg" };
     return { txt: zeroWord, sign: "zero" };
   }
 
@@ -1551,27 +1562,21 @@ window.__bootPensionViewApp = function () {
       tEl.textContent = "—"; tEl.className = "hero-diff num zero";
     }
 
-    /* 아래 3개 기간 카드: 1년동안(YTD) · 한달동안(MTD) · 오늘하루(Today) */
-    [["ytd", "chg-ytd-val", "chg-ytd-pct"], ["mtd", "chg-mtd-val", "chg-mtd-pct"], ["today", "chg-today-val", "chg-today-pct"]].forEach(function (pair) {
+    /* 아래 3개 기간 카드: 1년동안(YTD) · 한달동안(MTD) · 오늘하루(Today) — v64: 우상단 % 삭제, 금액 앞 부호(+/-) 표시 */
+    [["ytd", "chg-ytd-val"], ["mtd", "chg-mtd-val"], ["today", "chg-today-val"]].forEach(function (pair) {
       var baseAmt = num(tab.bases[pair[0]]);
       var vEl = document.getElementById(pair[1]);
-      var pctEl = document.getElementById(pair[2]);
       if (isFinite(baseAmt) && baseAmt !== 0) {
         var diff = total - baseAmt;
-        var rate = diff / baseAmt * 100;
         var r = Math.round(diff);
         if (r === 0) {
           vEl.textContent = "변동 없어요"; vEl.className = "pc-v zero";
-          pctEl.textContent = "0.0%"; pctEl.className = "pc-p zero";
         } else {
-          vEl.textContent = fmt(Math.abs(r)) + "원 " + (r > 0 ? "증가했어요" : "감소했어요");
+          vEl.textContent = (r > 0 ? "+" : "-") + fmt(Math.abs(r)) + "원 " + (r > 0 ? "증가했어요" : "감소했어요");
           vEl.className = "pc-v " + (r > 0 ? "pos" : "neg");
-          pctEl.textContent = fmtPct(rate);
-          pctEl.className = "pc-p " + (r > 0 ? "pos" : "neg");
         }
       } else {
         vEl.textContent = "—"; vEl.className = "pc-v zero";
-        pctEl.textContent = "기준액 없음"; pctEl.className = "pc-p zero";
       }
     });
   }
@@ -1684,7 +1689,15 @@ window.__bootPensionViewApp = function () {
       : '<div style="text-align:center;color:var(--sub);padding:20px 0">종목이 없어요. 아래에서 추가해 보세요.</div>';
     return '' +
     '<section class="card" data-account="' + esc(acc.id) + '">' +
-      '<div class="section-title"><span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0">보유 종목 ' + acc.holdings.length + '개' + (c.weightErr ? ' <span class="badge red" style="white-space:nowrap">비중오류</span>' : '') + '</span><span style="font-size:11px;font-weight:500;color:var(--muted);text-align:right">조회 전용</span></div>' +
+      /* v64: '보유 종목 N개'·'조회 전용' 헤더 삭제 → 큰 버튼 2개(배당내역 · 월별주가) */
+      '<div class="hold-big-btns">' +
+        '<button type="button" class="hold-big-btn div" id="btn-div-history" data-action="open-div-history">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="7" rx="7" ry="3" fill="#ffd43b"/><path d="M5 7v4c0 1.66 3.13 3 7 3s7-1.34 7-3V7"/><path d="M5 12v4c0 1.66 3.13 3 7 3s7-1.34 7-3v-4"/></svg>배당내역' +
+        '</button>' +
+        '<button type="button" class="hold-big-btn mon" id="btn-monthly-price" data-action="open-monthly-price">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-6"/></svg>월별주가' +
+        '</button>' +
+      '</div>' +
       '<div>' + holdsHtml + '</div>' +
     '</section>';
   }
@@ -1788,6 +1801,10 @@ window.__bootPensionViewApp = function () {
       openAccModal(acc, false);
     } else if (action === "open-account" && acc) {
       selectedAccId = acc.id; navPushDetail(); render(); window.scrollTo(0, 0);
+    } else if (action === "open-div-history") {
+      openDivHistoryModal();
+    } else if (action === "open-monthly-price") {
+      openMonthlyModal();
     }
   });
 
@@ -2641,7 +2658,7 @@ window.__bootPensionViewApp = function () {
     if (shown.length > 0) {
       sumEl.style.display = "flex";
       var rateHtml = isFinite(yrReturnPct)
-        ? '<span>' + (monYearFilter === "ALL" ? '누적 수익' : monYearFilter + '년 수익률') + ' <b style="color:' + (yrProfitSum > 0 ? 'var(--blue)' : (yrProfitSum < 0 ? 'var(--red)' : 'var(--muted)')) + '">' + (yrProfitSum >= 0 ? '+' : '') + fmtEok(yrProfitSum) + ' (' + (yrReturnPct >= 0 ? '+' : '') + yrReturnPct.toFixed(1) + '%)</b></span>'
+        ? '<span>' + (monYearFilter === "ALL" ? '누적 수익' : monYearFilter + '년 수익률') + ' <b style="color:' + (yrProfitSum > 0 ? 'var(--red)' : (yrProfitSum < 0 ? 'var(--blue)' : 'var(--muted)')) + '">' + (yrProfitSum >= 0 ? '+' : '') + fmtEok(yrProfitSum) + ' (' + (yrReturnPct >= 0 ? '+' : '') + yrReturnPct.toFixed(1) + '%)</b></span>'
         : '<span>최근 평가액 <b>' + esc(shown[0].eval || "—") + '원</b></span>';
       sumEl.innerHTML = '<span>기록 <b>' + yrRows.length + '개월</b></span>' + rateHtml;
     } else {
@@ -3351,12 +3368,13 @@ window.__bootPensionViewApp = function () {
     modalOpenUI("div-edit-modal");
   }
 
-  document.getElementById("btn-open-div").addEventListener("click", function () {
+  /* v64: 헤더 '배당' 버튼 삭제 → 보유 종목 카드의 큰 '배당내역' 버튼(data-action="open-div-history")으로 열기 */
+  function openDivHistoryModal() {
     /* v60: 배당 관리 팝업을 열 때마다 이전 선택과 무관하게 당년(현재 연도)이 먼저 선택되게 고정 */
     divBarYear = String(new Date().getFullYear());
     renderDivModal();
     modalOpenUI("div-modal");
-  });
+  }
   document.getElementById("div-bar-years").addEventListener("click", function (e) {
     var b = e.target.closest("[data-dbyr]");
     if (!b) return;
@@ -3566,12 +3584,13 @@ window.__bootPensionViewApp = function () {
     toast("배당을 저장했어요.");
   });
 
-  document.getElementById("btn-open-monthly").addEventListener("click", function () {
+  /* v64: 헤더 '월별' 버튼 삭제 → 보유 종목 카드의 큰 '월별주가' 버튼(data-action="open-monthly-price")으로 열기 */
+  function openMonthlyModal() {
     monYearFilter = "ALL";
     renderMonthlyModal();
     modalOpenUI("monthly-modal");
     resetMonScroll();
-  });
+  }
   document.getElementById("mon-filters").addEventListener("click", function (e) {
     var b = e.target.closest("[data-mon-yr]");
     if (!b) return;
@@ -3842,23 +3861,53 @@ window.__bootPensionViewApp();
 </script>
 
 <script>
-/* v35: 서비스워커 등록 — 화면(HTML)은 네트워크 우선이라 온라인이면 항상 최신 버전, 오프라인일 때만 캐시.
-   처음 설치될 때(예전 화면을 캐시에서 보고 있던 경우)는 새 워커가 이 화면을 맡는 순간 한 번만 새로고침해
-   바로 최신(v35) 화면으로 넘어갑니다. 이미 최신 워커가 맡고 있으면 새로고침하지 않습니다. */
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
+/* 2026-12-21 r2: 서비스워커 자동 업데이트 — 앱을 완전히 종료하지 않아도 '새로고침' 버튼/앱 복귀만으로 새 버전 반영.
+   · 등록 옵션 updateViaCache:'none' — GitHub Pages HTTP 캐시(max-age=600) 때문에 구버전 sw.js를 재사용하던 현상 차단
+   · 화면(HTML)은 sw.js에서 네트워크 우선(cache:'no-store')이라 온라인이면 항상 서버의 최신 파일
+   · 이미 컨트롤러가 있던 상태(__hadSW)에서 새 sw.js가 활성화돼 controllerchange가 오면 1회 자동 리로드
+     (최초 설치 때는 리로드하지 않음 · reloading 불리언 + 5초 sessionStorage 가드로 무한 루프 원천 차단)
+   · 앱이 다시 앞으로 올 때(visibilitychange)와 '새로고침' 버튼 클릭 때 reg.update()로 새 sw.js 즉시 확인
+   · reg.installing/reg.waiting 워커가 있으면 SKIP_WAITING 메시지로 바로 활성화 유도 */
+(function () {
+  if (!('serviceWorker' in navigator) || location.protocol !== 'https:') return;
   var __hadSW = !!navigator.serviceWorker.controller;
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js').catch(function () {});
-  });
-  navigator.serviceWorker.addEventListener('controllerchange', function () {
-    if (__hadSW) return;
+  var __swReloading = false;
+  function __swRegUpdate() {
     try {
-      if (sessionStorage.getItem('sw_reloaded') === '1') return;
-      sessionStorage.setItem('sw_reloaded', '1');
+      navigator.serviceWorker.getRegistration().then(function (reg) {
+        if (reg) { try { reg.update(); } catch (e) {} }
+        else { navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(function () {}); }
+      }).catch(function () {});
     } catch (e) {}
+  }
+  window.__swUpdate = __swRegUpdate;
+  function __swBoot() {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
+      try { if (reg.installing) reg.installing.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+      try { if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+    }).catch(function () {});
+  }
+  if (document.readyState === 'complete') __swBoot();
+  else window.addEventListener('load', __swBoot);
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!__hadSW) { __hadSW = true; return; }   /* 최초 설치(컨트롤러 없던 상태)는 리로드하지 않음 */
+    if (__swReloading) return;
+    try {
+      var last = Number(sessionStorage.getItem('sw_reloaded_at') || 0);
+      if (last && Date.now() - last < 5000) return;   /* 5초 안 중복 리로드 방지 */
+      sessionStorage.setItem('sw_reloaded_at', String(Date.now()));
+    } catch (e) {}
+    __swReloading = true;
     location.reload();
   });
-}
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') __swRegUpdate();
+  });
+  ['btn-sync-sheet', 'btn-refresh', 'btnRefresh'].forEach(function (id) {
+    var b = document.getElementById(id);
+    if (b) b.addEventListener('click', function () { __swRegUpdate(); });
+  });
+})();
 </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 {
-  "name": "엄마 개인계좌",
-  "short_name": "엄마 개인계좌",
+  "name": "주식계좌",
+  "short_name": "주식계좌",
   "start_url": "/pension-mom/",
   "scope": "/pension-mom/",
   "display": "standalone",
