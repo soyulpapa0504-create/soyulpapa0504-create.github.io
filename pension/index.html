@@ -60,7 +60,11 @@
      (평가금=평단가 대비 손익·%, 현재가=전일대비 %), 3줄은 기존 수량 칩·비중·목표·±주·비중제외 줄 그대로 유지.
      + 종목 행 클릭 → 토스증권 스타일 종목 상세 팝업: 큰 현재가·'{비교기준일}보다 ±N원 (±N%)', '차트 | ⚙️ 설정' 탭,
        차트(선 그래프 기본 · 실제 OHLC 캔들 전환 · 1일/1주/3달/1년/5년/전체 · 최고·최저 라벨·기준선 점선·현재가 마커,
-       실패 시 정직한 안내), 설정 탭(종목명·티커·현재가·평단가·수량·목표비중·비중제외·저장·종목 삭제), 하단 판매하기|구매하기. */
+       실패 시 정직한 안내), 설정 탭(종목명·티커·현재가·평단가·수량·목표비중·비중제외·저장·종목 삭제), 하단 판매하기|구매하기.
+     v63: 2중 안전 삭제 잠금 — 앱 안 모든 삭제 버튼(계정(탭) 삭제·계좌 삭제·종목 삭제(신규/구형)·배당 내역 삭제·전체 초기화 지우기)에
+     '1.2초 길게 누르기(pointer hold)' 적용: 누르는 동안 버튼 안 빨간 진행 바가 0→100% 차오르고 중간에 떼면 즉시 취소,
+     짧게 누르기(클릭)로는 절대 삭제되지 않음. 1.2초를 채워도 바로 지우지 않고 '정말 「{이름}」을(를) 삭제할까요?'
+     재확인 팝업(취소 / 빨간 삭제)에서 삭제를 눌렀을 때만 실행. 버튼 라벨은 '길게 눌러 삭제'로 표기. */
   html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
@@ -121,6 +125,9 @@
   .tab-opt-add:active { background: #f9fafb; }
   .tab-del-btn { font-size: 11px; font-weight: 700; color: #f04452; background: #fff0f0; border: 0; border-radius: 7px; padding: 4px 8px; cursor: pointer; }
   .tab-del-btn:active { background: #ffe3e3; }
+  /* v63: 계정 변경 목록에서 '길게 눌러 삭제' 라벨이 한 줄에 들어가도록 컴팩트하게 */
+  .tab-opt .tab-del-btn { font-size: 10px; padding: 4px 6px; letter-spacing: -0.03em; flex-shrink: 0; }
+  .tab-opt-name { white-space: nowrap; }
   .mon-filters { display: flex; gap: 6px; margin: 10px 0; flex-wrap: wrap; }
   .mon-chip {
     font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 8px;
@@ -687,6 +694,17 @@
     75% { transform: translateX(-3px); } 90% { transform: translateX(3px); }
   }
   #pin-gate .pin-card.shake { animation: pinShake .38s ease; }
+  /* v63: 2중 안전 삭제 잠금 — 1.2초 길게 누르기 진행 바 + 재확인 팝업 */
+  .lp-del { position: relative; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .lp-del .lp-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: rgba(240,68,82,.34); border-radius: inherit; pointer-events: none; z-index: 0; }
+  .lp-del[data-lp-tone="light"] .lp-fill { background: rgba(255,255,255,.42); }
+  .lp-del .lp-lbl { position: relative; z-index: 1; pointer-events: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
+  .lp-del.holding { box-shadow: 0 0 0 2px rgba(240,68,82,.35); }
+  .lp-del[data-lp-tone="light"].holding { box-shadow: 0 0 0 2px rgba(255,255,255,.55); }
+  #del-confirm-modal .modal { max-width: 340px; }
+  #del-confirm-modal { z-index: 40; }   /* v63: 어떤 팝업(계좌·종목·배당·초기화…) 위에서도 맨 위에 뜨도록 */
+  #del-confirm-msg { margin: 2px 0 14px; font-size: 14px; line-height: 1.55; color: var(--text); font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
+  #del-confirm-ok { background: var(--red); color: #fff; }
 </style>
 </head>
 <body>
@@ -738,7 +756,7 @@
     <header class="topbar">
       <div class="brand" id="topbar-left">
         <h1>연금 · 주식</h1>
-        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v62 · 2026-12-21</span></span>
+        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v63 · 2026-12-21</span></span>
       </div>
       <div class="top-actions">
         <button type="button" class="pill-btn yellow" id="btn-open-div">
@@ -842,7 +860,7 @@
   <div class="modal">
     <div class="modal-head">
       <h3 id="acc-modal-title">계좌 설정</h3>
-      <button type="button" class="tab-del-btn" id="acc-modal-del" style="font-size:12px;padding:5px 10px">계좌 삭제</button>
+      <button type="button" class="tab-del-btn lp-del" id="acc-modal-del" data-lp-del="account" style="font-size:12px;padding:5px 10px"><span class="lp-fill" aria-hidden="true"></span><span class="lp-lbl">길게 눌러 계좌 삭제</span></button>
     </div>
     <div class="modal-grid">
       <label class="full">계좌명
@@ -892,7 +910,7 @@
     <div class="modal-head">
       <h3 id="hold-modal-title">종목 수정</h3>
       <div style="display:flex;align-items:center;gap:2px">
-        <button type="button" class="text-btn danger" id="hold-modal-del" style="font-size:12px;background:var(--red-bg)">삭제</button>
+        <button type="button" class="text-btn danger lp-del" id="hold-modal-del" data-lp-del="holding" style="font-size:12px;background:var(--red-bg)"><span class="lp-fill" aria-hidden="true"></span><span class="lp-lbl">길게 눌러 삭제</span></button>
         <button type="button" class="text-btn muted" id="hold-modal-close" style="font-size:12px">닫기</button>
       </div>
     </div>
@@ -996,7 +1014,7 @@
           <button type="button" class="pill-btn primary" id="st-save">저장</button>
         </div>
         <div class="row stock-del-row">
-          <button type="button" class="text-btn" id="st-del">종목 삭제</button>
+          <button type="button" class="text-btn lp-del" id="st-del" data-lp-del="stock"><span class="lp-fill" aria-hidden="true"></span><span class="lp-lbl">길게 눌러 종목 삭제</span></button>
         </div>
         <datalist id="stock-name-list"></datalist>
       </div>
@@ -1121,7 +1139,19 @@
     <p>입력한 모든 계좌와 종목이 지워집니다. 필요하면 먼저 시트에 저장하거나 JSON 백업을 받아 두세요.</p>
     <div class="row">
       <button type="button" class="pill-btn soft" id="reset-cancel">취소</button>
-      <button type="button" class="pill-btn" style="background:var(--red);color:#fff" id="reset-confirm">지우기</button>
+      <button type="button" class="pill-btn lp-del" data-lp-tone="light" data-lp-del="reset" style="background:var(--red);color:#fff" id="reset-confirm"><span class="lp-fill" aria-hidden="true"></span><span class="lp-lbl">길게 눌러 지우기</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- v63 · 삭제 재확인 팝업 (1.2초 길게 누르기 후 한 번 더) -->
+<div class="modal-bg" id="del-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="del-confirm-title">
+  <div class="modal">
+    <div class="modal-head"><h3 id="del-confirm-title">삭제 확인</h3></div>
+    <p id="del-confirm-msg">정말 삭제할까요?</p>
+    <div class="row">
+      <button type="button" class="pill-btn soft" id="del-confirm-cancel">취소</button>
+      <button type="button" class="pill-btn" id="del-confirm-ok">삭제</button>
     </div>
   </div>
 </div>
@@ -1194,7 +1224,7 @@
   <div class="modal">
     <div class="modal-head" style="justify-content:space-between;align-items:center">
       <h3 id="div-edit-title" style="margin:0">배당 입력</h3>
-      <button type="button" class="pill-btn soft" id="btn-div-del" style="display:none;padding:4px 9px;font-size:11.5px;color:#e03131">삭제</button>
+      <button type="button" class="pill-btn soft lp-del" id="btn-div-del" data-lp-del="dividend" style="display:none;padding:4px 9px;font-size:11.5px;color:#e03131"><span class="lp-fill" aria-hidden="true"></span><span class="lp-lbl">길게 눌러 삭제</span></button>
     </div>
     <div class="modal-grid">
       <label>입금월 (YYYY-MM)
@@ -1266,7 +1296,7 @@ window.__bootPensionApp = function () {
   var heroGroup = "ALL";
   var selectedAccId = null;
   var holdValueMode = "eval";   /* v62: 계좌 상세 보유 종목 금액 표시 — 'eval'(평가금, 기본) | 'price'(현재가) */
-  var VERSION = "v62 · 2026-12-21";
+  var VERSION = "v63 · 2026-12-21";
   var syncText = "시세 자동연동 · 5분 주기 · " + VERSION;
 
   /* ---------- v54 · 폰 시스템 뒤로가기: 팝업 → 계좌 상세 → 메인 ----------
@@ -1361,7 +1391,16 @@ window.__bootPensionApp = function () {
     return d > 0 ? d : 0;
   }
   var navTrimTimer = 0;
-  var navSelfTrim = 0;
+  var navSelfTrimSeq = 0;
+  /* v63: 스스로 정리하는 history.back() 토큰을 하나씩 따로 보관한다.
+     v62까지는 전역 카운터(navSelfTrim) 하나를 이전 트림의 600ms 안전 타이머가 감소시켜,
+     길게 누르기 → 재확인 팝업 취소 → 모달 닫기 → 뒤로가기처럼 연속 동작이 0.6초 안에 이어지면
+     새 트림의 토큰이 먼저 지워져 popstate가 '사용자 뒤로가기'로 오인 → extra back(app 밖 about:blank)이 나가던 경쟁 조건을 수정. */
+  var navSelfTrims = [];
+  function navSelfTrimDrop(tok) {
+    var i = navSelfTrims.indexOf(tok);
+    if (i >= 0) navSelfTrims.splice(i, 1);
+  }
   /* 화면에서 직접 닫은 칸은 곧바로 히스토리에서도 걷어낸다(같은 문서 안 이동).
      같은 동작에서 다른 팝업을 바로 열면 그 칸을 재사용하므로 정리는 취소된다. */
   function navScheduleTrim() {
@@ -1371,17 +1410,18 @@ window.__bootPensionApp = function () {
       var top = navTopEntry();
       if (!top || !top.closed) return;
       if (navHistoryDepth() !== navStack.length) return;     // 우리가 쌓은 칸이 아니면 건드리지 않음
-      navSelfTrim++;
-      try { history.back(); } catch (err) { navSelfTrim--; }
-      setTimeout(function () { if (navSelfTrim > 0) navSelfTrim--; }, 600);
+      var tok = ++navSelfTrimSeq;
+      navSelfTrims.push(tok);
+      try { history.back(); } catch (err) { navSelfTrimDrop(tok); }
+      setTimeout(function () { navSelfTrimDrop(tok); }, 600);
     }, 0);
   }
   /* popstate(일반)·hashchange(로컬 파일) 둘 다 같은 처리로 들어온다. 두 번 와도 결과는 같다. */
   function navHandleMove() {
     var target = navHistoryDepth();
     while (navStack.length < target) navStack.push({ kind: "ghost", id: null, closed: true });
-    var selfTrim = navSelfTrim > 0;
-    if (selfTrim) navSelfTrim--;
+    var selfTrim = navSelfTrims.length > 0;
+    if (selfTrim) navSelfTrims.shift();
     var lastClosed = false;
     while (navStack.length > target) {
       var e = navStack.pop();
@@ -1409,7 +1449,8 @@ window.__bootPensionApp = function () {
     "reset-modal": function () { resetModal.classList.remove("open"); },
     "div-modal": function () { divModal.classList.remove("open"); },
     "div-meta-modal": function () { divMetaModal.classList.remove("open"); },
-    "div-edit-modal": function () { divEditModal.classList.remove("open"); }
+    "div-edit-modal": function () { divEditModal.classList.remove("open"); },
+    "del-confirm-modal": function () { var dcm = document.getElementById("del-confirm-modal"); if (dcm) dcm.classList.remove("open"); delConfirmCb = null; }
   };
   function modalHide(id) {
     var fn = modalClosers[id];
@@ -2244,13 +2285,8 @@ window.__bootPensionApp = function () {
   }
   document.getElementById("acc-cancel").addEventListener("click", function () { modalCloseUI("acc-modal"); accCtx = null; });
   accModal.addEventListener("click", function (e) { if (e.target === accModal) { modalCloseUI("acc-modal"); accCtx = null; } });
-  document.getElementById("acc-modal-del").addEventListener("click", function () {
-    if (!accCtx || accCtx.isNew) return;
-    var t = getActiveTab();
-    t.accounts = t.accounts.filter(function (a) { return a.id !== accCtx.acc.id; });
-    navResetDetail(); modalCloseUI("acc-modal"); accCtx = null;
-    save(); render(); toast("계좌를 삭제했어요.");
-  });
+  /* v63: 계좌 삭제는 짧은 클릭으로 실행하지 않음 — 1.2초 길게 누르기 + 재확인 팝업을 거쳐
+     아래 'v63 · 2중 안전 삭제 잠금'의 buildDeleteContext("account")에서만 실행한다. */
     document.getElementById("m-acc-group-chips").addEventListener("click", function (e) {
     var ch = e.target.closest("[data-pick-grp]");
     if (!ch) return;
@@ -2401,12 +2437,7 @@ window.__bootPensionApp = function () {
     modalCloseUI("hold-modal"); holdCtx = null;
     openTradeModal(acc, h, "sell");
   });
-  document.getElementById("hold-modal-del").addEventListener("click", function () {
-    if (!holdCtx || holdCtx.isNew) return;
-    holdCtx.acc.holdings = holdCtx.acc.holdings.filter(function (x) { return x.id !== holdCtx.holding.id; });
-    modalCloseUI("hold-modal"); holdCtx = null;
-    save(); render(); toast("종목을 삭제했어요.");
-  });
+  /* v63: 종목 삭제(구형 종목 수정 팝업)는 1.2초 길게 누르기 + 재확인 팝업을 거쳐 실행한다. */
   /* ---------- v51 · 종목 수정 팝업: 변경된 때만 [수정 내용 적용] ---------- */
   var holdApplyRowEl = document.getElementById("hold-apply-row");
   var holdInitialSnap = null;
@@ -2865,13 +2896,7 @@ window.__bootPensionApp = function () {
   stExcl.addEventListener("change", function () { setStockExcluded(stExcl.checked, true); });
   document.getElementById("stock-close").addEventListener("click", closeStockModal);
   document.getElementById("st-save").addEventListener("click", saveStockSettings);
-  document.getElementById("st-del").addEventListener("click", function () {
-    if (!stockCtx) return;
-    var acc = stockCtx.acc, h = stockCtx.holding;
-    acc.holdings = acc.holdings.filter(function (x) { return x.id !== h.id; });
-    closeStockModal();
-    save(); render(); toast("종목을 삭제했어요.");
-  });
+  /* v63: 종목 삭제(⚙️ 설정 탭)는 1.2초 길게 누르기 + 재확인 팝업을 거쳐 실행한다. */
   document.getElementById("stock-sell").addEventListener("click", function () {
     if (!stockCtx) return;
     var acc = stockCtx.acc, h = stockCtx.holding;
@@ -3234,7 +3259,7 @@ window.__bootPensionApp = function () {
         '</div>' +
         '<div class="tab-opt-right num">' +
           '<span class="tab-opt-total">' + fmt(tot) + '원</span>' +
-          (canDel ? '<button type="button" class="tab-del-btn" data-del-tab="' + esc(t.id) + '">삭제</button>' : '') +
+          (canDel ? '<button type="button" class="tab-del-btn lp-del" data-lp-del="tab" data-del-tab="' + esc(t.id) + '"><span class="lp-fill" aria-hidden="true"></span><span class="lp-lbl">길게 눌러 삭제</span></button>' : '') +
           (isCur ? '<span style="color:var(--blue);font-weight:900">✓</span>' : '<span class="chev">›</span>') +
         '</div>' +
       '</div>';
@@ -3254,16 +3279,8 @@ window.__bootPensionApp = function () {
     }
     var delBtn = e.target.closest("[data-del-tab]");
     if (delBtn) {
+      /* v63: 계정(탭) 삭제는 짧은 클릭으로 실행하지 않음 — 1.2초 길게 누르기 + 재확인 팝업에서만 삭제 */
       e.stopPropagation();
-      var delId = delBtn.getAttribute("data-del-tab");
-      if (state.tabs.length <= 1) { toast("최소 1개 계정은 있어야 해요."); return; }
-      state.tabs = state.tabs.filter(function (t) { return t.id !== delId; });
-      if (state.activeTabId === delId) {
-        state.activeTabId = state.tabs[0].id;
-        navResetDetail();
-        heroGroup = "ALL";
-      }
-      save(); render(); openTabModal(); toast("계정을 삭제했어요.");
       return;
     }
     var opt = e.target.closest("[data-pick-tab]");
@@ -4903,18 +4920,7 @@ window.__bootPensionApp = function () {
   });
   document.getElementById("div-edit-cancel").addEventListener("click", function () { modalCloseUI("div-edit-modal"); });
   divEditModal.addEventListener("click", function (e) { if (e.target === divEditModal) modalCloseUI("div-edit-modal"); });
-  document.getElementById("btn-div-del").addEventListener("click", function () {
-    var tab = getActiveTab();
-    if (editingDivIdx >= 0 && tab.dividends[editingDivIdx]) {
-      var ym = tab.dividends[editingDivIdx].ym;
-      tab.dividends.splice(editingDivIdx, 1);
-      syncMonthlyDividends(tab, ym);
-      save();
-      modalCloseUI("div-edit-modal");
-      renderDivModal();
-      toast("배당 내역을 삭제했어요.");
-    }
-  });
+  /* v63: 배당 내역 삭제는 1.2초 길게 누르기 + 재확인 팝업을 거쳐 실행한다. */
   document.getElementById("div-edit-confirm").addEventListener("click", function () {
     var tab = getActiveTab();
     ensureTabDividends(tab);
@@ -5105,9 +5111,7 @@ window.__bootPensionApp = function () {
   document.getElementById("btn-reset").addEventListener("click", function () { modalOpenUI("reset-modal"); });
   document.getElementById("reset-cancel").addEventListener("click", function () { modalCloseUI("reset-modal"); });
   resetModal.addEventListener("click", function (e) { if (e.target === resetModal) modalCloseUI("reset-modal"); });
-  document.getElementById("reset-confirm").addEventListener("click", function () {
-    state = blankState(); navResetDetail(); modalCloseUI("reset-modal"); save(); render(); toast("초기화했어요.");
-  });
+  /* v63: 전체 초기화 '지우기'도 1.2초 길게 누르기 + 재확인 팝업을 거쳐 실행한다. */
 
   /* ---------- 구글 시트 양방향 연동 ---------- */
   function applySheetPrices(priceMap, silent) {
@@ -5247,6 +5251,211 @@ window.__bootPensionApp = function () {
   document.getElementById("btn-save-sheet").addEventListener("click", saveStateToSheet);
   document.getElementById("btn-load-sheet").addEventListener("click", function () { loadStateFromSheet(false, true); });
   document.getElementById("btn-sync-sheet").addEventListener("click", function () { toast("최신 시세를 불러오는 중..."); syncPricesFromSheet(false); var accS = getSelectedAcc(); if (accS) ensureSparks(accS, true); });
+
+  /* =====================================================================
+     v63 · 2중 안전 삭제 잠금 (모든 삭제 버튼 공통)
+     · 짧게 누르기(클릭)로는 절대 삭제되지 않는다.
+     · 1.2초 길게 누르기(pointerdown hold) 동안 버튼 안 빨간 진행 바가 0→100% 차오르고,
+       중간에 손을 떼면(pointerup·pointercancel·이탈) 즉시 취소된다.
+     · 1.2초를 채워도 바로 삭제하지 않고, '정말 「{이름}」을(를) 삭제할까요?'
+       재확인 팝업(취소 / 빨간 삭제)에서 삭제를 눌렀을 때만 실행한다.
+     · 적용 대상: 계정(탭) 삭제 · 계좌 삭제 · 종목 삭제(⚙️ 설정 탭 + 구형 종목 수정 팝업) ·
+       배당 내역 삭제 · 전체 초기화 지우기. (버튼에 .lp-del + data-lp-del 속성)
+     ===================================================================== */
+  var LP_HOLD_MS = 1200;
+  var lpHold = null;
+  var delConfirmCb = null;
+  var delConfirmModalEl = document.getElementById("del-confirm-modal");
+
+  function lpNow() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+  function lpResetHold(st) {
+    var h = st || lpHold;
+    if (!h) return;
+    if (h.raf) { try { cancelAnimationFrame(h.raf); } catch (e) {} }
+    h.btn.classList.remove("holding");
+    var f = h.btn.querySelector(".lp-fill");
+    if (f) f.style.width = "0%";
+    h.btn.setAttribute("data-lp-progress", "0");
+    if (lpHold === h) lpHold = null;
+  }
+  function lpCancel() { if (lpHold) lpResetHold(lpHold); }
+  function lpComplete(st) {
+    if (lpHold !== st) return;
+    var btn = st.btn;
+    lpResetHold(st);
+    openDeleteConfirm(btn);
+  }
+  function lpTick(st) {
+    if (lpHold !== st) return;
+    var pct = Math.min(100, ((lpNow() - st.start) / LP_HOLD_MS) * 100);
+    st.fill.style.width = pct.toFixed(1) + "%";
+    st.btn.setAttribute("data-lp-progress", String(Math.round(pct)));
+    if (pct >= 100) { lpComplete(st); return; }
+    st.raf = requestAnimationFrame(function () { lpTick(st); });
+  }
+  function lpStart(btn, ev) {
+    if (lpHold || !btn || btn.disabled) return;
+    var fill = btn.querySelector(".lp-fill");
+    if (!fill) return;
+    if (ev && ev.pointerType === "mouse" && typeof ev.button === "number" && ev.button !== 0) return;
+    btn.classList.add("holding");
+    fill.style.width = "0%";
+    btn.setAttribute("data-lp-progress", "0");
+    var st = {
+      btn: btn, fill: fill, raf: 0, start: lpNow(),
+      x: ev && typeof ev.clientX === "number" ? ev.clientX : null,
+      y: ev && typeof ev.clientY === "number" ? ev.clientY : null
+    };
+    lpHold = st;
+    st.raf = requestAnimationFrame(function () { lpTick(st); });
+  }
+  function lpMove(ev) {
+    if (!lpHold || lpHold.x == null || !ev) return;
+    var dx = (ev.clientX || 0) - lpHold.x, dy = (ev.clientY || 0) - lpHold.y;
+    if (dx * dx + dy * dy > 14 * 14) lpCancel();   /* 손가락이 버튼 밖으로 크게 벗어나면 취소 */
+  }
+
+  if (window.PointerEvent) {
+    document.addEventListener("pointerdown", function (e) {
+      if (!e.isPrimary) return;
+      var btn = e.target && e.target.closest ? e.target.closest(".lp-del") : null;
+      if (!btn) return;
+      if (e.cancelable) e.preventDefault();
+      lpStart(btn, e);
+    }, true);
+    document.addEventListener("pointermove", lpMove, true);
+    document.addEventListener("pointerup", lpCancel, true);
+    document.addEventListener("pointercancel", lpCancel, true);
+  } else {
+    document.addEventListener("touchstart", function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest(".lp-del") : null;
+      if (!btn || (e.touches && e.touches.length !== 1)) return;
+      var t = e.touches[0];
+      lpStart(btn, { pointerType: "touch", clientX: t.clientX, clientY: t.clientY });
+    }, true);
+    document.addEventListener("touchmove", lpMove, true);
+    document.addEventListener("touchend", lpCancel, true);
+    document.addEventListener("touchcancel", lpCancel, true);
+    document.addEventListener("mousedown", function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest(".lp-del") : null;
+      if (!btn) return;
+      lpStart(btn, { pointerType: "mouse", button: e.button, clientX: e.clientX, clientY: e.clientY });
+    }, true);
+    document.addEventListener("mousemove", lpMove, true);
+    document.addEventListener("mouseup", lpCancel, true);
+  }
+  document.addEventListener("contextmenu", function (e) {
+    if (e.target && e.target.closest && e.target.closest(".lp-del")) e.preventDefault();
+  });
+  window.addEventListener("blur", lpCancel);
+
+  function openDeleteConfirm(btn) {
+    var kind = btn.getAttribute("data-lp-del");
+    var ctx = buildDeleteContext(kind, btn);
+    if (!ctx) return;
+    delConfirmCb = ctx.run;
+    document.getElementById("del-confirm-msg").textContent = "정말 「" + ctx.name + "」을(를) 삭제할까요?";
+    modalOpenUI("del-confirm-modal");
+  }
+  function buildDeleteContext(kind, btn) {
+    if (kind === "account") {
+      if (!accCtx || accCtx.isNew) return null;
+      var acc = accCtx.acc;
+      return {
+        name: acc.name || "계좌",
+        run: function () {
+          var t = getActiveTab();
+          t.accounts = t.accounts.filter(function (a) { return a.id !== acc.id; });
+          navResetDetail(); modalCloseUI("acc-modal"); accCtx = null;
+          save(); render(); toast("계좌를 삭제했어요.");
+        }
+      };
+    }
+    if (kind === "holding") {
+      if (!holdCtx || holdCtx.isNew) return null;
+      var hAcc = holdCtx.acc, hItem = holdCtx.holding;
+      return {
+        name: hItem.name || "종목",
+        run: function () {
+          hAcc.holdings = hAcc.holdings.filter(function (x) { return x.id !== hItem.id; });
+          modalCloseUI("hold-modal"); holdCtx = null;
+          save(); render(); toast("종목을 삭제했어요.");
+        }
+      };
+    }
+    if (kind === "stock") {
+      if (!stockCtx) return null;
+      var sAcc = stockCtx.acc, sItem = stockCtx.holding;
+      return {
+        name: sItem.name || "종목",
+        run: function () {
+          sAcc.holdings = sAcc.holdings.filter(function (x) { return x.id !== sItem.id; });
+          closeStockModal();
+          save(); render(); toast("종목을 삭제했어요.");
+        }
+      };
+    }
+    if (kind === "tab") {
+      var delId = btn.getAttribute("data-del-tab");
+      var tab = state.tabs.filter(function (t) { return t.id === delId; })[0];
+      if (!tab) return null;
+      return {
+        name: tab.name || "계정",
+        run: function () {
+          if (state.tabs.length <= 1) { toast("최소 1개 계정은 있어야 해요."); return; }
+          state.tabs = state.tabs.filter(function (t) { return t.id !== delId; });
+          if (state.activeTabId === delId) {
+            state.activeTabId = state.tabs[0].id;
+            navResetDetail();
+            heroGroup = "ALL";
+          }
+          save(); render(); openTabModal(); toast("계정을 삭제했어요.");
+        }
+      };
+    }
+    if (kind === "dividend") {
+      var dtab = getActiveTab();
+      if (!(editingDivIdx >= 0 && dtab.dividends && dtab.dividends[editingDivIdx])) return null;
+      var dIdx = editingDivIdx;
+      var dItem = dtab.dividends[dIdx];
+      var dParts = [];
+      if (dItem.ym) dParts.push(dItem.ym);
+      if (dItem.note) dParts.push(dItem.note);
+      if (dItem.account) dParts.push(dItem.account);
+      return {
+        name: "배당 내역 (" + (dParts.join(" · ") || ("#" + (dIdx + 1))) + ")",
+        run: function () {
+          var t = getActiveTab();
+          var cur = t.dividends ? t.dividends[dIdx] : null;
+          if (cur) {
+            var ym = cur.ym;
+            t.dividends.splice(dIdx, 1);
+            syncMonthlyDividends(t, ym);
+            save();
+            modalCloseUI("div-edit-modal");
+            renderDivModal();
+            toast("배당 내역을 삭제했어요.");
+          }
+        }
+      };
+    }
+    if (kind === "reset") {
+      return {
+        name: "전체 계좌·종목 데이터",
+        run: function () {
+          state = blankState(); navResetDetail(); modalCloseUI("reset-modal"); save(); render(); toast("초기화했어요.");
+        }
+      };
+    }
+    return null;
+  }
+  document.getElementById("del-confirm-cancel").addEventListener("click", function () { modalCloseUI("del-confirm-modal"); });
+  delConfirmModalEl.addEventListener("click", function (e) { if (e.target === delConfirmModalEl) modalCloseUI("del-confirm-modal"); });
+  document.getElementById("del-confirm-ok").addEventListener("click", function () {
+    var cb = delConfirmCb;
+    modalCloseUI("del-confirm-modal");
+    if (typeof cb === "function") cb();
+  });
 
   try { window.addEventListener("popstate", navHandleMove); } catch (err) {}
   try { window.addEventListener("hashchange", navHandleMove); } catch (err) {}
