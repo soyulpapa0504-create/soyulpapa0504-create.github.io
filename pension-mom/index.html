@@ -68,7 +68,7 @@
      v64: 초심플 개편 + 색상 복원 + 부호 표시
      · 상단 헤더: 우측 '배당'·'월별' 버튼 삭제('새로고침' 1개만), '시세 갱신 … · 읽기전용' 줄 통째로 삭제
      · 히어로 카드 2단 라벨('이번 달 배당'·'총액 이동') 삭제, 기간 카드 3개 우상단 % 삭제
-     · 보유 종목 카드 헤더('보유 종목 N개'·'조회 전용') → 큰 버튼 2개 '배당내역' · '월별주가'
+     · 보유 종목 카드 헤더('보유 종목 N개'·'조회 전용') → 큰 버튼 2개 '배당내역' · 월별 주가(v67에서 삭제 → '종목'으로 교체)
      · 색상: 증가(+) = 빨강(#f04452), 감소(−) = 파랑(#3182f6), 변동 없음 = 회색(#8b95a1)
      · 금액 앞에 부호: '+12,000원 증가했어요' / '-67,465원 감소했어요'
      v65: 타이틀 아래 홈 배당 그래프 카드 삽입 + 히어로 '총액' 라벨·금액 줄맞춤
@@ -82,7 +82,14 @@
        → 홈 그래프 1~12월 막대 · 히어로 '12월배당은' · '전달보다' · '배당내역' 팝업(상단 연/월평균·막대·월별 리스트) 1원 단위 일치
        (시트 monthly 의 '전체' 비율 추정 배당 89,368원 등은 쓰지 않는다)
      · 투자기간(계좌 개설일·첫 monthly 기록)이 1년 미만이면 '1년동안' = 현재 총액 − 원금
-       → '원금보다' 금액과 정확히 일치(감소=파랑 #3182f6) */
+       → '원금보다' 금액과 정확히 일치(감소=파랑 #3182f6)
+     v67: 큰 막대그래프 · 종목 버튼 이동
+     · 상단 막대그래프 카드 대폭 확대(높이 220~260px대 · 360×800/390×844 한 화면 스크롤 0)
+       + 막대 아래 한 줄 요약: '1월 1일부터 지금까지 {M}개월동안 총 {SUM}원 배당받으셨어요'
+       ({M}=현재 월, {SUM}=computeHoldMonthlyDividends() 1월~현재월 합계 — 금액만 굵게 강조)
+     · 홈 보유종목 4개 리스트 제거 → 하단 큰 버튼 2개(배당내역 · 종목). 월별 주가 버튼·연결 삭제
+       · 종목 = '주식계좌 · 보유 종목' 팝업(종목명·평가액·손익·수익률·증가 빨강/감소 파랑·닫기)
+     · 오른쪽 일수익 카드 라벨 '오늘하루' → '어제보다 오늘하루' */
   html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
@@ -328,16 +335,26 @@
   .hero-edit-btn { font-size: 12px; font-weight: 600; color: var(--sub); padding: 6px 8px; border-radius: 8px; }
   .hero-edit-btn:active { background: var(--bg); }
 
-  /* ---------- v65 · 주식계좌 타이틀 아래 홈 배당 그래프 카드 ---------- */
-  #home-div-card { padding: 12px 14px 8px; margin-bottom: 8px; }
-  #home-div-card .div-bars { height: 68px; padding-top: 0; gap: 4px; }
-  #home-div-card .div-bar-val { font-size: 8.5px; line-height: 1.1; margin-bottom: 2px; }
-  #home-div-card .div-bar-rect { max-width: 20px; border-radius: 3px 3px 2px 2px; }
-  #home-div-card .div-bar-lbl { font-size: 9px; line-height: 1.1; margin-top: 3px; }
+  /* ---------- v65 → v67 · 주식계좌 타이틀 아래 홈 배당 그래프 카드(큰 막대 + 요약 문구) ---------- */
+  #home-div-card { padding: 16px 14px 14px; margin-bottom: 10px; }
+  #home-div-card .div-bars { height: clamp(232px, calc(100dvh - 528px), 300px); padding-top: 0; gap: 4px; }
+  #home-div-card .div-bar-val { font-size: 10px; line-height: 1.1; margin-bottom: 4px; letter-spacing: -0.04em; }
+  #home-div-card .div-bar-rect { max-width: 24px; border-radius: 6px 6px 3px 3px; }
+  #home-div-card .div-bar-lbl { font-size: 10.5px; line-height: 1.1; margin-top: 6px; }
+  .home-div-summary {
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line);
+    text-align: center; font-size: 13px; font-weight: 600; line-height: 1.5;
+    color: #4e5968; letter-spacing: -0.03em; word-break: keep-all;
+  }
+  .home-div-summary b { font-size: 15px; font-weight: 800; color: var(--text); letter-spacing: -0.04em; white-space: nowrap; }
   @media (max-width: 380px) {
-    #home-div-card { padding: 11px 12px 7px; margin-bottom: 7px; }
-    #home-div-card .div-bars { height: 62px; gap: 3px; }
-    #home-div-card .div-bar-lbl { font-size: 8.5px; }
+    #home-div-card { padding: 14px 12px 12px; margin-bottom: 9px; }
+    #home-div-card .div-bars { height: clamp(224px, calc(100dvh - 528px), 290px); gap: 2px; }
+    #home-div-card .div-bar-val { font-size: 9.5px; margin-bottom: 3px; }
+    #home-div-card .div-bar-rect { max-width: 22px; }
+    #home-div-card .div-bar-lbl { font-size: 9.5px; margin-top: 5px; }
+    .home-div-summary { margin-top: 12px; padding-top: 10px; font-size: 12.5px; }
+    .home-div-summary b { font-size: 14.5px; }
   }
 
   /* ---------- v63 · 히어로 카드: 왼쪽 이번달 배당 / 오른쪽 총액 + 기간 카드 3개 ---------- */
@@ -356,6 +373,8 @@
   .period-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--line); }
   .period-card { background: #f7f8fa; border-radius: 13px; padding: 9px 8px 10px; min-width: 0; }
   .pc-k { font-size: 11px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+  /* v67: 오른쪽 일수익 카드 라벨 '어제보다 오늘하루' — 좁은 카드에서도 한 줄 유지 */
+  .pc-k.today { font-size: 10px; letter-spacing: -0.05em; }
   .pc-v { margin-top: 4px; font-size: 11.5px; font-weight: 700; line-height: 1.32; word-break: keep-all; }
   @media (max-width: 380px) {
     .brand h1, .tab-picker-btn { font-size: 18.5px; }
@@ -374,6 +393,7 @@
     .period-grid { gap: 5px; margin-top: 10px; padding-top: 9px; }
     .period-card { padding: 8px 7px 9px; }
     .pc-k { font-size: 10.5px; }
+    .pc-k.today { font-size: 9.5px; }
     .pc-v { font-size: 11px; }
   }
 
@@ -428,24 +448,34 @@
   input:disabled { background: #eceff3; color: var(--sub); border-color: transparent; -webkit-text-fill-color: var(--sub); opacity: 1; }
   input[data-lock]:not([readonly]) { background: #fff; border-color: var(--blue); }
 
-  /* ---------- v64 · 보유 종목 카드 상단 큰 버튼 2개(배당내역 / 월별주가) ---------- */
-  .hold-big-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 2px; }
+  /* ---------- v67 · 홈 하단 큰 버튼 2개(배당내역 / 종목) — 보유종목 리스트는 종목 팝업으로 이동 ---------- */
+  .hold-actions-card { padding: 12px 14px; margin-bottom: 8px; }
+  .hold-big-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
   .hold-big-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    height: 50px; border-radius: 14px; font-size: 16.5px; font-weight: 800; letter-spacing: -0.03em;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    height: 58px; border-radius: 16px; font-size: 17px; font-weight: 800; letter-spacing: -0.03em;
     transition: transform .08s ease; white-space: nowrap;
   }
   .hold-big-btn:active { transform: scale(0.97); }
-  .hold-big-btn svg { width: 19px; height: 19px; flex-shrink: 0; }
+  .hold-big-btn svg { width: 21px; height: 21px; flex-shrink: 0; }
   .hold-big-btn.div { background: #fff3bf; color: #b85d00; border: 1px solid #ffe066; }
   .hold-big-btn.div:active { background: #ffec99; }
   .hold-big-btn.mon { background: var(--blue-bg); color: var(--blue); border: 1px solid #cfe3ff; }
   .hold-big-btn.mon:active { background: #d6e9ff; }
   @media (max-width: 380px) {
-    .hold-big-btns { gap: 6px; }
-    .hold-big-btn { height: 46px; font-size: 15px; border-radius: 12px; }
-    .hold-big-btn svg { width: 17px; height: 17px; }
+    .hold-actions-card { padding: 11px 12px; }
+    .hold-big-btns { gap: 8px; }
+    .hold-big-btn { height: 56px; font-size: 16.5px; border-radius: 15px; }
+    .hold-big-btn svg { width: 20px; height: 20px; }
   }
+
+  /* ---------- v67 · 주식계좌 · 보유 종목 팝업 ---------- */
+  #holdings-modal > .modal { padding: 18px 18px 8px; }
+  #holdings-modal .modal-head { margin-bottom: 4px; }
+  #holdings-modal .hold-item { padding: 14px 0; }
+  #holdings-modal .hold-name { font-size: 15px; }
+  #holdings-modal .hold-eval { font-size: 15px; }
+  #holdings-modal .hold-profit { font-size: 12px; margin-top: 2px; }
 
   /* ---------- 종목 행 ---------- */
   .hold-item { padding: 13px 0; border-bottom: 1px solid var(--line); }
@@ -508,6 +538,7 @@
     overflow-y: auto; overflow-x: hidden;
   }
   #div-modal > .modal, #div-meta-modal > .modal { overflow: hidden; }
+  #holdings-modal > .modal { overflow: hidden; display: flex; flex-direction: column; }
   .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
   .modal-head h3 { margin: 0; font-size: 17px; font-weight: 800; }
   .modal p { margin: 0 0 14px; color: var(--sub); font-size: 13px; }
@@ -733,6 +764,7 @@
 
     <section class="card" id="home-div-card" aria-label="올해 배당 그래프" style="margin-bottom:8px">
       <div class="div-bars" id="home-div-bars"></div>
+      <div class="home-div-summary" id="home-div-summary"></div>
     </section>
 
     <section class="card" id="hero-card" aria-label="배당과 총액" style="margin-bottom:8px">
@@ -763,7 +795,7 @@
           <div class="pc-v" id="chg-mtd-val">—</div>
         </div>
         <div class="period-card">
-          <div class="pc-k">오늘하루</div>
+          <div class="pc-k today">어제보다 오늘하루</div>
           <div class="pc-v" id="chg-today-val">—</div>
         </div>
       </div>
@@ -1064,6 +1096,17 @@
   </div>
 </div>
 
+<!-- v67 · 주식계좌 · 보유 종목 팝업 (기존 홈 보유종목 리스트를 이동) -->
+<div class="modal-bg" id="holdings-modal" role="dialog" aria-modal="true" aria-labelledby="holdings-modal-title">
+  <div class="modal" style="max-height:88vh">
+    <div class="modal-head" style="justify-content:space-between;align-items:center;gap:6px;flex-shrink:0">
+      <h3 id="holdings-modal-title" style="margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">주식계좌 · 보유 종목</h3>
+      <button type="button" class="pill-btn ghost" id="holdings-close" style="padding:4px 8px;font-size:12px;flex-shrink:0">닫기</button>
+    </div>
+    <div id="holdings-list" style="overflow-y:auto;flex:1;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain"></div>
+  </div>
+</div>
+
 <div class="modal-bg" id="div-meta-modal" role="dialog" aria-modal="true">
   <div class="modal" style="max-height:90vh;display:flex;flex-direction:column;">
     <div class="modal-head" style="justify-content:space-between;align-items:flex-start;margin-bottom:8px">
@@ -1170,7 +1213,7 @@ window.__bootPensionViewApp = function () {
 
   var heroGroup = "ALL";
   var selectedAccId = null;
-  var VERSION = "v66 · 2026-12-21";
+  var VERSION = "v67 · 2026-12-21";
   var syncText = "시세 자동연동 · 5분 주기 · " + VERSION;
 
   /* ---------- v54 · 폰 시스템 뒤로가기: 팝업 → 계좌 상세 → 메인 ----------
@@ -1311,6 +1354,7 @@ window.__bootPensionViewApp = function () {
     "sim-modal": function () { simModal.classList.remove("open"); },
     "reset-modal": function () { resetModal.classList.remove("open"); },
     "div-modal": function () { divModal.classList.remove("open"); },
+    "holdings-modal": function () { var hm = document.getElementById("holdings-modal"); if (hm) hm.classList.remove("open"); },
     "div-meta-modal": function () { divMetaModal.classList.remove("open"); },
     "div-edit-modal": function () { divEditModal.classList.remove("open"); }
   };
@@ -1756,23 +1800,44 @@ window.__bootPensionViewApp = function () {
   }
 
   function holdingsCardHtml(acc, c) {
-    var holdsHtml = acc.holdings.length
-      ? acc.holdings.map(function (h, i) { return renderHoldingRow(h, c.rows[i]); }).join("")
-      : '<div style="text-align:center;color:var(--sub);padding:20px 0">종목이 없어요. 아래에서 추가해 보세요.</div>';
+    /* v67: 홈 보유종목 리스트 제거 → 하단 큰 버튼 2개(배당내역 · 종목)만 남긴다.
+       보유 종목 리스트는 '종목' 버튼 → '주식계좌 · 보유 종목' 팝업으로 이동. 월별 주가 버튼·연결 삭제. */
     return '' +
-    '<section class="card" data-account="' + esc(acc.id) + '">' +
-      /* v64: '보유 종목 N개'·'조회 전용' 헤더 삭제 → 큰 버튼 2개(배당내역 · 월별주가) */
+    '<section class="card hold-actions-card" data-account="' + esc(acc.id) + '">' +
       '<div class="hold-big-btns">' +
         '<button type="button" class="hold-big-btn div" id="btn-div-history" data-action="open-div-history">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="7" rx="7" ry="3" fill="#ffd43b"/><path d="M5 7v4c0 1.66 3.13 3 7 3s7-1.34 7-3V7"/><path d="M5 12v4c0 1.66 3.13 3 7 3s7-1.34 7-3v-4"/></svg>배당내역' +
         '</button>' +
-        '<button type="button" class="hold-big-btn mon" id="btn-monthly-price" data-action="open-monthly-price">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-6"/></svg>월별주가' +
+        '<button type="button" class="hold-big-btn mon" id="btn-holdings" data-action="open-holdings">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>종목' +
         '</button>' +
       '</div>' +
-      '<div>' + holdsHtml + '</div>' +
     '</section>';
   }
+
+  /* v67: '주식계좌 · 보유 종목' 팝업 — 기존 홈 보유종목 리스트를 그대로 옮김(종목명·평가액·손익·수익률). */
+  function renderHoldingsModal() {
+    var tab = getActiveTab();
+    var acc = getSelectedAcc();
+    var rows = [];
+    function pushAcc(a) {
+      var ca = calcAccount(a);
+      (a.holdings || []).forEach(function (h, i) { rows.push(renderHoldingRow(h, ca.rows[i])); });
+    }
+    if (acc) pushAcc(acc);
+    else tab.accounts.forEach(pushAcc);
+    document.getElementById("holdings-modal-title").textContent = tab.name + " · 보유 종목";
+    document.getElementById("holdings-list").innerHTML = rows.length
+      ? rows.join("")
+      : '<div style="text-align:center;color:var(--sub);padding:24px 0">보유 종목이 없어요.</div>';
+  }
+  function openHoldingsModal() {
+    renderHoldingsModal();
+    modalOpenUI("holdings-modal");
+  }
+  var holdingsModalEl = document.getElementById("holdings-modal");
+  document.getElementById("holdings-close").addEventListener("click", function () { modalCloseUI("holdings-modal"); });
+  holdingsModalEl.addEventListener("click", function (e) { if (e.target === holdingsModalEl) modalCloseUI("holdings-modal"); });
 
   function renderDetail(acc) {
     var c = calcAccount(acc);
@@ -1879,8 +1944,8 @@ window.__bootPensionViewApp = function () {
       selectedAccId = acc.id; navPushDetail(); render(); window.scrollTo(0, 0);
     } else if (action === "open-div-history") {
       openDivHistoryModal();
-    } else if (action === "open-monthly-price") {
-      openMonthlyModal();
+    } else if (action === "open-holdings") {
+      openHoldingsModal();
     }
   });
 
@@ -3266,13 +3331,31 @@ window.__bootPensionViewApp = function () {
 
   // v65: 주식계좌 타이틀 아래 홈 배당 그래프 카드(당년 데이터, 당월 막대 강조)
   // v66: 맨 첫줄('연 N원 · 월평균 N원') 삭제 — 1~12월 막대그래프만 남긴다.
+  // v67: 큰 막대그래프 + '1월 1일부터 지금까지 {M}개월동안 총 {SUM}원 배당받으셨어요' 한 줄 요약.
   function renderHomeDivChart() {
     var barsEl = document.getElementById("home-div-bars");
     if (!barsEl) return;
     var tab = getActiveTab();
     var d = computeDivYear(tab, String(new Date().getFullYear()));
-    barsEl.innerHTML = divBarsHtml(d, 4, 10, 30);
+    /* 카드 높이(CSS clamp)에 맞춰 막대 최대 높이를 계산 — 12개 막대가 카드 안에 꽉 차게 */
+    var colH = barsEl.clientHeight || 270;
+    var maxRect = Math.max(120, Math.round(colH - 36));
+    var minPx = Math.max(24, Math.round(maxRect * 0.28));
+    var rangePx = Math.max(20, maxRect - minPx);
+    barsEl.innerHTML = divBarsHtml(d, 6, minPx, rangePx);
+    /* v67: 요약 문구 — SUM 은 computeHoldMonthlyDividends() 단일 소스의 1월~현재월 합계(금액만 굵게) */
+    var sumEl = document.getElementById("home-div-summary");
+    if (sumEl) {
+      var curM = new Date().getMonth() + 1;
+      var holdMonthly = computeHoldMonthlyDividends(tab);
+      var ytdDiv = 0;
+      for (var mi = 0; mi < curM; mi++) ytdDiv += holdMonthly[mi] || 0;
+      sumEl.innerHTML = "1월 1일부터 지금까지 " + curM + "개월동안 총 <b>" + fmt(ytdDiv) + "원</b> 배당받으셨어요";
+    }
   }
+  try {
+    window.addEventListener("resize", function () { if (!getSelectedAcc()) renderHomeDivChart(); });
+  } catch (e) {}
 
   function renderDivForecast() {
     var tab = getActiveTab();
@@ -3448,7 +3531,7 @@ window.__bootPensionViewApp = function () {
     modalOpenUI("div-edit-modal");
   }
 
-  /* v64: 헤더 '배당' 버튼 삭제 → 보유 종목 카드의 큰 '배당내역' 버튼(data-action="open-div-history")으로 열기 */
+  /* v64: 헤더 '배당' 버튼 삭제 → 홈 하단 큰 '배당내역' 버튼(data-action="open-div-history")으로 열기 */
   function openDivHistoryModal() {
     /* v60: 배당 관리 팝업을 열 때마다 이전 선택과 무관하게 당년(현재 연도)이 먼저 선택되게 고정 */
     divBarYear = String(new Date().getFullYear());
@@ -3664,7 +3747,7 @@ window.__bootPensionViewApp = function () {
     toast("배당을 저장했어요.");
   });
 
-  /* v64: 헤더 '월별' 버튼 삭제 → 보유 종목 카드의 큰 '월별주가' 버튼(data-action="open-monthly-price")으로 열기 */
+  /* v67: 월별 주가 버튼 삭제로 홈 연결 제거(함수는 보존) */
   function openMonthlyModal() {
     monYearFilter = "ALL";
     renderMonthlyModal();
