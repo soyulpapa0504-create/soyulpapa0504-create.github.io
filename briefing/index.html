@@ -454,7 +454,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v20 · 2026-12-20</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v21 · 2026-12-22</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -503,9 +503,8 @@
 
   var CACHE_KEY = 'briefing_cache_v1';
   var CHECK_PREFIX = 'briefing_check_v1_';
-  var state = { dates: [], items: [], idx: -1, selected: '', today: '', serverToday: '', fromCache: false, cacheAt: '', liveEv: null, livePension: null, market1y: null, carEff: null, tab: 'overview' };
+  var state = { dates: [], items: [], idx: -1, selected: '', today: '', serverToday: '', fromCache: false, userPickedDate: false, market1y: null, carEff: null, tab: 'overview' };
   var cbSeq = 0;
-  var lastLoadAt = 0;
 
   var TABS = [
     { id: 'overview', icon: '⭐', title: '중요체크포인트', desc: '오늘 핵심만 한눈에' },
@@ -596,6 +595,15 @@
     });
   }
 
+  function pickDefaultDate() {
+    /* v21 · 첫 진입 기본 날짜 — 오늘 저장본이 있으면 오늘, 없으면 가장 최신 저장 날짜 */
+    if (!state.dates.length) return '';
+    var today = todayStr();
+    if (state.dates.indexOf(today) >= 0) return today;
+    if (state.serverToday && state.dates.indexOf(state.serverToday) >= 0) return state.serverToday;
+    return state.dates[state.dates.length - 1];
+  }
+
   function applyResponse(r, fromCache) {
     var items = (r && r.items) ? r.items : [];
     state.items = items.filter(function (it) { return it && it.date && it.data; });
@@ -603,13 +611,11 @@
     state.dates = state.items.map(function (it) { return it.date; });
     state.serverToday = String(r && r.now ? r.now.slice(0, 10) : '') || todayStr();
     state.fromCache = !!fromCache;
-    state.cacheAt = r && r.now ? r.now.slice(11, 16) : '';
     var latestItem = state.items.length ? state.items[state.items.length - 1] : null;
-    state.liveEv = (r && r.liveEv) ? r.liveEv : ((latestItem && latestItem.liveEv) ? latestItem.liveEv : null);
-    state.livePension = (r && r.livePension) ? r.livePension : ((latestItem && latestItem.livePension) ? latestItem.livePension : null);
-    saveLastEv(state.liveEv, latestItem && latestItem.data ? latestItem.data.ev : null);   /* v16 · 위젯 0km 오류 순간에 대비해 마지막 정상 차량 값을 저장 (v19 · 오독값은 저장하지 않음) */
-    if (!state.selected || state.dates.indexOf(state.selected) < 0) {
-      state.selected = state.dates.indexOf(state.serverToday) >= 0 ? state.serverToday : (state.dates.length ? state.dates[state.dates.length - 1] : '');
+    if (!fromCache) saveLastEv(latestItem && latestItem.data ? latestItem.data.ev : null, null);   /* v16 · 위젯 오독 순간에 대비해 마지막 정상 차량 저장값 — v21 · 6시 저장본 기준, 오독값은 저장하지 않음 */
+    /* v21 · 사용자가 직접 날짜를 고르지 않았으면 캐시→서버 전환 때도 항상 오늘/최신 저장 날짜로 자동 전환 */
+    if (!state.userPickedDate || state.dates.indexOf(state.selected) < 0) {
+      state.selected = pickDefaultDate();
     }
     state.idx = state.dates.indexOf(state.selected);
     updateBar();
@@ -643,7 +649,7 @@
     }).catch(function () {});
   }
 
-  function load(manual, auto) {
+  function load(manual) {
     if (state.loading) return;
     state.loading = true;
     loadMarket1y();
@@ -652,17 +658,15 @@
     return jsonp({ action: 'get', days: 14 }, 20000).then(function (r) {
       state.loading = false;
       $btnRefresh.classList.remove('spin');
-      lastLoadAt = Date.now();
       applyResponse(r, false);
-      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), now: r.now || '', items: state.items, liveEv: state.liveEv, livePension: state.livePension })); } catch (e) {}
-      if (manual) toast('최신 브리핑으로 업데이트했어요');
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), now: r.now || '', items: state.items })); } catch (e) {}
+      if (manual) toast('6시 기준 브리핑을 불러왔어요');
     }).catch(function (err) {
       state.loading = false;
       $btnRefresh.classList.remove('spin');
-      if (auto) return;                 /* 5분 자동 갱신 실패는 조용히 넘어감 */
       if (state.items.length) {
         toast('연결이 느려요 · 저장된 브리핑을 보여드려요');
-      } else if (!renderError(err)) {
+      } else {
         renderError(err);
       }
     });
@@ -688,9 +692,14 @@
     var isToday = state.selected === state.serverToday;
     $btnToday.classList.toggle('on', isToday);
     $btnToday.disabled = isToday && state.idx === state.dates.length - 1;
-    $syncInfo.textContent = state.fromCache ? ('저장본 ' + (state.cacheAt || '')) : (state.cacheAt ? state.cacheAt + ' 동기화' : '');
-    var latest = state.dates[state.dates.length - 1] || '2026-12-19';
-    $verBadge.textContent = 'v20 · ' + latest;
+    /* v21 · 실시간 HH:MM 동기화 대신 선택한 날짜 저장본의 생성 시각(6시 저장본) 표기 */
+    var it = currentItem();
+    var g = (it && it.data && it.data.generatedAt) ? String(it.data.generatedAt) : '';
+    var gm = g.match(/(\d{1,2}):(\d{2})/);
+    var hhmm = gm ? ((gm[1].length < 2 ? '0' + gm[1] : gm[1]) + ':' + gm[2]) : '06:00';
+    $syncInfo.textContent = (state.fromCache ? '저장본 · ' : '') + hhmm + ' 기준';
+    var latest = state.dates[state.dates.length - 1] || '2026-12-22';
+    $verBadge.textContent = 'v21 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -746,10 +755,10 @@
   }
   function buildCtx(item, d) {
     var isLatest = item.date === state.dates[state.dates.length - 1];
-    var evRaw = isLatest ? (item.liveEv || state.liveEv || d.ev || null) : (d.ev || null);
-    var ev = sanitizeEv(evRaw, d, isLatest);
-    var livePension = isLatest ? (item.livePension || state.livePension || null) : null;
-    return { item: item, date: item.date, d: d, isLatest: isLatest, evRaw: evRaw, ev: ev, livePension: livePension, fromCache: state.fromCache, cls: classifyData(d), checks: classifyChecks(d.checklist) };
+    /* v21 · 6시 저장본 고정 — 실시간 liveEv·livePension 오버레이 없이 각 날짜의 아침_브리핑 저장본(d.ev, d.pension)만 표시 */
+    var evRaw = d.ev || null;
+    var ev = sanitizeEv(evRaw, d, isLatest, true);
+    return { item: item, date: item.date, d: d, isLatest: isLatest, evRaw: evRaw, ev: ev, fromCache: state.fromCache, cls: classifyData(d), checks: classifyChecks(d.checklist) };
   }
   function render() {
     updateTabBar();
@@ -772,7 +781,7 @@
     for (var gi = 0; gi < gotos.length; gi++) {
       gotos[gi].addEventListener('click', function () { selectTab(this.getAttribute('data-goto')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v20 · 2026-12-20';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v21 · 2026-12-22';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -1077,52 +1086,32 @@
     var n = Number(v);
     return n > 0 ? 'up' : n < 0 ? 'down' : '';
   }
-  /* v5 · 연금 당일 변동 보정
-     livePension.dayChange는 '현재평가액 - tab.bases.today'라서 04:05 기준액 갱신 후·주말·장 시작 전에는 0이 된다.
-     이때는 브리핑(data.pension)에 저장된 직전 거래일 변동(dayChange)을 그대로 살리고, dayPct도 dayChange/(value-dayChange)*100로 계산해 쓴다. */
+  /* v21 · 6시 저장본 고정 — 실시간 livePension 오버레이 없이 아침_브리핑 저장본(data.pension)만 사용.
+     저장본의 dayChange를 그대로 쓰고, dayPct는 dayChange/(value-dayChange)*100로 계산한다. */
   function calcDayPct(change, value) {
     var dc = Number(change) || 0;
     var prev = (Number(value) || 0) - dc;
     return prev > 0 ? (dc / prev) * 100 : 0;
   }
-  function pensionView(p, live) {
+  function pensionView(p) {
     p = p || {};
-    var hasLive = !!(live && typeof live.total === 'number' && isFinite(live.total));
-    var liveDc = hasLive ? (Number(live.dayChange) || 0) : 0;
     var storedDc = Number(p.dayChange) || 0;
-    var carried = hasLive && liveDc === 0 && storedDc !== 0;   /* 실시간 변동 0 → 저장된 직전 거래일 변동 사용 */
-    var total = hasLive ? live.total : (p.total !== undefined && p.total !== null && isFinite(Number(p.total)) ? Number(p.total) : null);
-    var dayChange = hasLive ? (liveDc !== 0 ? liveDc : storedDc) : storedDc;
-    var dayPct = dayChange === 0 ? (Number(hasLive ? live.dayPct : p.dayPct) || 0) : calcDayPct(dayChange, total);
-    var liveAccs = (hasLive && live.accounts && live.accounts.length) ? live.accounts : null;
-    var storedAccs = p.accounts || [];
-    var accounts = (liveAccs || storedAccs).map(function (a, i) {
-      var dc, st = null;
-      if (carried) {
-        for (var j = 0; j < storedAccs.length; j++) {
-          if (storedAccs[j] && storedAccs[j].name === a.name) { st = storedAccs[j]; break; }
-        }
-        dc = st ? (Number(st.dayChange) || 0) : 0;
-      } else {
-        dc = Number(a.dayChange) || 0;
-      }
+    var total = (p.total !== undefined && p.total !== null && isFinite(Number(p.total))) ? Number(p.total) : null;
+    var dayPct = storedDc === 0 ? (Number(p.dayPct) || 0) : calcDayPct(storedDc, total);
+    var accounts = (p.accounts || []).map(function (a) {
+      var dc = Number(a.dayChange) || 0;
       var dp = dc === 0 ? (Number(a.dayPct) || 0) : calcDayPct(dc, a.value);
       return { name: a.name, value: a.value, dayChange: dc, dayPct: dp, mtdPct: a.mtdPct, ytdPct: a.ytdPct };
     });
-    return {
-      hasLive: hasLive, carried: carried, total: total, dayChange: dayChange, dayPct: dayPct, accounts: accounts,
-      holdings: (hasLive && live.holdings && live.holdings.length) ? live.holdings : (p.holdings || [])
-    };
+    return { total: total, dayChange: storedDc, dayPct: dayPct, accounts: accounts, holdings: p.holdings || [] };
   }
-  function renderPension(p, live, fromCache) {
+  function renderPension(p) {
     p = p || {};
-    var pv = pensionView(p, live);
-    var hasLive = pv.hasLive;
-    var asOfTxt = hasLive
-      ? ((fromCache ? '저장본 ' : '⚡ 실시간 ') + (live.asOf ? live.asOf + ' ' : '') + '기준')
-      : ((p.asOf ? p.asOf + ' ' : '') + '기준');
+    var pv = pensionView(p);
+    var asOfRaw = String(p.asOf || '').replace(/\s+$/, '');
+    var asOfTxt = asOfRaw ? (/기준/.test(asOfRaw) ? asOfRaw : asOfRaw + ' 기준') : '';
     /* v20 · 계좌 배지 라벨 ‘전일 대비’ → ‘DAY’ (짧아서 DAY·MTD·YTD 세 배지가 한 줄에 들어감) */
-    var accLbl = pv.carried ? '직전 거래일 ' : 'DAY ';
+    var accLbl = 'DAY ';
     var h = '<section class="card p-card">';
     /* v16 · ‘📈 연금·주식 기준 현황’ 제목줄 삭제 — ‘⚡ 실시간 21:50 기준’만 작게 우측 상단에 */
     h += '<div class="card-aside num">' + esc(asOfTxt) + '</div>';
@@ -1638,10 +1627,10 @@
     if (oilDue && oil.mentions.length) dParts.push(oil.mentions[0]);
     return gotoBtn('car', '🚗', chargeDone ? '자동차 · 충전완료' : charging ? '자동차 · 충전중' : '자동차 · 충전/주유 필요', parts.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(''), esc(dParts.join(' · ')), chargeActive ? 'green' : 'orange');
   }
-  /* 연금/주식 체크포인트: 일 수익률 ±3% 이상 급등·급락일 때만 (v5: 보정된 dayPct 사용) */
+  /* 연금/주식 체크포인트: 일 수익률 ±3% 이상 급등·급락일 때만 (v21 · 6시 저장본의 dayPct 사용) */
   function sumPensionCheckpoint(ctx) {
-    var d = ctx.d, p = d.pension || null, live = ctx.livePension || null;
-    var pv = pensionView(p, live);
+    var d = ctx.d, p = d.pension || null;
+    var pv = pensionView(p);
     if (!pv || pv.total === null || pv.total === undefined || !isFinite(Number(pv.total))) return '';
     var pct = Number(pv.dayPct);
     if (!isFinite(pct) || Math.abs(pct) < 3) return '';
@@ -1649,7 +1638,7 @@
     var dc = pv.dayChange;
     var badge = (up ? '급등 +' : '급락 ') + pct.toFixed(2) + '%';
     var vHtml = '<span class="num">' + won(pv.total) + '원</span><span class="chip ' + (up ? 'c-red' : 'c-blue') + ' num">' + esc(badge) + '</span>';
-    var dTxt = (pv.hasLive ? '⚡ 실시간 ' + (live.asOf || '') + ' 기준 · ' : '') + (pv.carried ? '직전 거래일 대비 ' : '전일 대비 ') + (dc > 0 ? '+' : '') + won(dc) + '원';
+    var dTxt = '전일 대비 ' + (dc > 0 ? '+' : '') + won(dc) + '원';
     return gotoBtn('pension', '📈', '연금/주식 · ' + (up ? '급등' : '급락'), vHtml, esc(dTxt), up ? 'red' : 'blue');
   }
   /* v6 · 가계부 예산 판정: 날짜별 일할 비율(pacePct) 기준
@@ -1866,16 +1855,19 @@
     if (prev !== null && prev >= EV_DROP_FLOOR && cur < prev * EV_DROP_RATIO) return true;
     return false;
   }
-  /* 직전 정상값 후보 — 오늘 브리핑 JSON(d.ev) → 이전 날짜 브리핑 → localStorage 마지막 정상 저장값 */
-  function evPrevList(d, carKey, field, isLatest) {
+  /* 직전 정상값 후보 (v21 · 6시 저장본 기준) — 선택 날짜보다 이전 날짜의 저장본(d.ev) → (최신 날짜일 때) localStorage 마지막 정상 저장값
+     ※ 화면에 쓰는 값이 곧 d.ev 저장본이므로 같은 날짜 d.ev를 자체 비교 대상(prev)으로 넣지 않는다(skipSelf=true) */
+  function evPrevList(d, carKey, field, isLatest, skipSelf) {
     var cands = [];
-    if (d && d.ev && d.ev[carKey]) cands.push(d.ev[carKey][field]);
-    if (isLatest) {
+    if (d && d.ev && d.ev[carKey] && !skipSelf) cands.push(d.ev[carKey][field]);
+    if (skipSelf || isLatest) {
       for (var i = state.items.length - 1; i >= 0; i--) {
         var it = state.items[i];
-        if (it && it.date !== state.selected && it.data && it.data.ev && it.data.ev[carKey]) cands.push(it.data.ev[carKey][field]);
+        if (it && it.date < state.selected && it.data && it.data.ev && it.data.ev[carKey]) cands.push(it.data.ev[carKey][field]);
       }
-      var le = loadLastEv(); if (le[carKey]) cands.push(le[carKey][field]);
+      if (isLatest) {
+        var le = loadLastEv(); if (le[carKey]) cands.push(le[carKey][field]);
+      }
     }
     var out = [];
     for (var j = 0; j < cands.length; j++) {
@@ -1909,12 +1901,12 @@
   }
   /* v16 · 위젯 읽기 오류(rangeKm <= 0 등) 방어 / v19 · 한 자리 오독(<15km)·급락(60%+)까지 방어 —
      오독은 버리고 오늘 브리핑 JSON(d.ev) → 이전 날짜 브리핑 → 마지막 정상 저장값 순으로 대체 */
-  function carField(ev, d, carKey, field, isLatest) {
+  function carField(ev, d, carKey, field, isLatest, skipSelf) {
     var live = (ev && ev[carKey]) || null;
     if (!live) return { val: null, badZero: false };
     var liveN = numOrNull(live[field]);
-    var prev = evPickPrev(evPrevList(d, carKey, field, isLatest), field);
-    var prevKm = evPickPrev(evPrevList(d, carKey, 'rangeKm', isLatest), 'rangeKm');
+    var prev = evPickPrev(evPrevList(d, carKey, field, isLatest, skipSelf), field);
+    var prevKm = evPickPrev(evPrevList(d, carKey, 'rangeKm', isLatest, skipSelf), 'rangeKm');
     var kmWrong = evKmWrong(numOrNull(live.rangeKm), prevKm);
     var wrong = false;
     if (field === 'rangeKm') wrong = kmWrong;
@@ -1924,9 +1916,9 @@
     if (liveN !== null) return { val: liveN, badZero: false };
     return { val: null, badZero: false };
   }
-  /* v19 · 모든 탭이 같은 방어값을 쓰도록 liveEv 정리 — 오독 필드는 직전 정상값으로 바꾸고,
-     오독 전송 때문에 생긴 가짜 충전중/충전완료(예: 30%→91% +61%p)도 걷어 낸다 */
-  function sanitizeEv(ev, d, isLatest) {
+  /* v19 · 모든 탭이 같은 방어값을 쓰도록 오독값 정리 (v21 · 6시 저장본 기준) — 오독 필드는 직전 정상값으로 바꾸고,
+     오독 저장 때문에 생긴 가짜 충전중/충전완료(예: 30%→91% +61%p)도 걷어 낸다 */
+  function sanitizeEv(ev, d, isLatest, skipSelf) {
     if (!ev) return ev;
     var out = {};
     for (var k in ev) if (Object.prototype.hasOwnProperty.call(ev, k)) out[k] = ev[k];
@@ -1935,14 +1927,14 @@
       if (!src) return;
       var c = {};
       for (var f in src) if (Object.prototype.hasOwnProperty.call(src, f)) c[f] = src[f];
-      var km = carField(ev, d, carKey, 'rangeKm', isLatest);
+      var km = carField(ev, d, carKey, 'rangeKm', isLatest, skipSelf);
       if (km.val !== null && km.badZero) c.rangeKm = km.val;
       if (carKey === 'casper') {
-        var bt = carField(ev, d, carKey, 'battery', isLatest);
+        var bt = carField(ev, d, carKey, 'battery', isLatest, skipSelf);
         if (bt.val !== null && bt.badZero) c.battery = bt.val;
         var liveB = numOrNull(src.battery);
-        var prevB = evPickPrev(evPrevList(d, carKey, 'battery', isLatest), 'battery');
-        var falseCharge = (bt.val !== null && bt.badZero) || (prevB !== null && liveB !== null && prevB >= liveB);
+        var prevB = evPickPrev(evPrevList(d, carKey, 'battery', isLatest, skipSelf), 'battery');
+        var falseCharge = (bt.val !== null && bt.badZero) || (!skipSelf && prevB !== null && liveB !== null && prevB >= liveB);
         var st = String(c.chargeState || '');
         if (falseCharge && liveB !== 100 && (c.charging === true || c.chargeDone === true || st === '충전중' || st === '충전완료')) {
           c.charging = false; c.chargeDone = false; c.chargeState = ''; c.prevBattery = null; c.chargeDelta = null;
@@ -1964,9 +1956,9 @@
     var oil = computeOil(d, ctx.ev);
     var cLive = ev.casper || null, sLive = ev.sorento || null;
     var cSafe = safe.casper || {};
-    var cb = carField(ev, d, 'casper', 'battery', ctx.isLatest);
-    var ck = carField(ev, d, 'casper', 'rangeKm', ctx.isLatest);
-    var sk = carField(ev, d, 'sorento', 'rangeKm', ctx.isLatest);
+    var cb = carField(ev, d, 'casper', 'battery', ctx.isLatest, true);
+    var ck = carField(ev, d, 'casper', 'rangeKm', ctx.isLatest, true);
+    var sk = carField(ev, d, 'sorento', 'rangeKm', ctx.isLatest, true);
     var cObj = {
       name: (cLive && cLive.name) || '캐스퍼 Electric', battery: cb.val, rangeKm: ck.val,
       widgetTime: cLive && cLive.widgetTime, updatedAt: cLive && cLive.updatedAt,
@@ -2093,10 +2085,10 @@
 
   /* ---------- 탭 5. 연금/주식 ---------- */
   function renderPensionTab(ctx) {
-    var d = ctx.d, p = d.pension || null, live = ctx.livePension || null, m = d.market || null;
-    if (!p && !live && !m) return tabEmpty('📈');
+    var d = ctx.d, p = d.pension || null, m = d.market || null;
+    if (!p && !m) return tabEmpty('📈');
     var h = '';
-    if (p || live) h += renderPension(p, live, ctx.fromCache);
+    if (p) h += renderPension(p);
     else h += '<section class="card">' + emptyMsg() + '</section>';
     if (m) h += renderMarket(m);
     else h += '<section class="card">' + emptyMsg() + '</section>';
@@ -2137,6 +2129,7 @@
       if (viaSwipe) toast(delta < 0 ? '가장 오래된 날짜예요' : '최신 날짜예요');
       return;
     }
+    state.userPickedDate = true;
     state.idx = ni;
     state.selected = state.dates[state.idx];
     updateBar(); render(); window.scrollTo(0, 0);
@@ -2146,6 +2139,7 @@
   $btnNext.addEventListener('click', function () { stepDate(1); });
   $btnToday.addEventListener('click', function () {
     if (!state.dates.length) return;
+    state.userPickedDate = true;
     state.selected = state.dates.indexOf(state.serverToday) >= 0 ? state.serverToday : state.dates[state.dates.length - 1];
     state.idx = state.dates.indexOf(state.selected);
     updateBar(); render(); window.scrollTo(0, 0);
@@ -2236,11 +2230,8 @@
   /* 시작 히스토리 엔트리를 총괄로 표시 (뒤로가기 시 되돌아올 기본 자리) */
   try { history.replaceState(tabHistState('overview'), ''); } catch (e) {}
 
-  /* 실시간 시세 자동 갱신: 화면이 보일 때 5분마다 조용히 다시 불러옴 */
-  setInterval(function () { if (!document.hidden) load(false, true); }, 5 * 60 * 1000);
-  document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && Date.now() - lastLoadAt > 60 * 1000) load(false, true);
-  });
+  /* v21 · 6시 저장본 고정 — 5분 자동 갱신·visibilitychange 재요청 제거(실시간 값으로 덮어쓰지 않음).
+     화면 갱신은 '새로고침(↻)' 버튼과 서비스워커 자동 업데이트(__swRegUpdate)만 사용. */
 
   /* 핀치줌 원천 차단 */
   document.addEventListener('touchstart', function (e) { if (e.touches && e.touches.length >= 2) e.preventDefault(); }, { passive: false });
@@ -2296,13 +2287,13 @@
     });
   })();
 
-  /* 시작: 저장본 먼저 → 서버 최신 */
+  /* 시작: 저장본 먼저 → 서버 최신 6시 저장본. 사용자가 직접 날짜를 고르기 전(userPickedDate=false)에는
+     캐시에 옛 날짜만 있어도 최신 응답이 오면 오늘/최신 저장 날짜로 자동 전환한다. */
   state.today = todayStr();
   try {
     var cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
     if (cached && cached.items && cached.items.length) {
-      state.selected = cached.items[cached.items.length - 1].date;
-      applyResponse({ now: cached.now || '', items: cached.items, liveEv: cached.liveEv || null, livePension: cached.livePension || null }, true);
+      applyResponse({ now: cached.now || '', items: cached.items }, true);
     }
   } catch (e) {}
   load(false);
