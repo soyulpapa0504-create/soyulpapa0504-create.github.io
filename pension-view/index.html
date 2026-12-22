@@ -55,7 +55,12 @@
      v60-2: 앱 첫 시작은 항상 '안&권연금' 탭으로 고정(localStorage의 이전 탭 무시).
      배당 관리 팝업을 열 때는 항상 당년(올해)이 먼저 선택되게 고정(연도 버튼이 없으면 가장 가까운 연도로 폴백).
      v61: 종목 추가/수정 팝업의 '목표비중 %' 옆에 '비중제외' 체크 토글 추가 — 체크하면 목표비중을 0으로 비활성화(회색)하고
-     target '0'으로 저장(기존 0% 필드와 100% 호환, 스키마 변경 0). 종목 행에서는 '목표 0%' 대신 회색 '비중제외' 배지로 표시. */
+     target '0'으로 저장(기존 0% 필드와 100% 호환, 스키마 변경 0). 종목 행에서는 '목표 0%' 대신 회색 '비중제외' 배지로 표시.
+     v62: 계좌 상세 '보유 종목' 카드를 토스 스타일로(읽기전용 이식) — '현재가 | 평가금' 세그먼트, 왼쪽 44×30 스파크라인 SVG
+     (Yahoo Finance chart API 실측 · 30분 캐시 · 실패 시 중립 점선 폴백), '내 평균 N원' + 수익, 605주·비중·목표·±N주·비중제외 배지 유지.
+     + 종목 행 클릭 → 토스증권 스타일 종목 상세 팝업: 차트(1일/1주/3달/1년/5년/전체 · 실제 OHLC 선↔캔들 전환 · 최고·최저 라벨·기준선·마커).
+     읽기전용이므로 설정 탭·판매하기/구매하기·종목 수정/삭제·저장은 포함하지 않음.
+     v63: 내비 트림 토큰 큐(v63 600ms 경쟁 조건 수정) 반영 · 버전 표기 v63 · 2026-12-22. */
   html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
@@ -365,16 +370,58 @@
   input:disabled { background: #eceff3; color: var(--sub); border-color: transparent; -webkit-text-fill-color: var(--sub); opacity: 1; }
   input[data-lock]:not([readonly]) { background: #fff; border-color: var(--blue); }
 
-  /* ---------- 종목 행 ---------- */
+  /* ---------- 종목 행 (v62 토스 스타일: 스파크라인 + 현재가|평가금) ---------- */
   .hold-item { padding: 13px 0; border-bottom: 1px solid var(--line); }
   .hold-item:last-child { border-bottom: none; }
-  .hold-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
-  }
+  .hold-row { display: block; cursor: pointer; }
   .hold-row:active { opacity: 0.75; }
+  .hold-top { display: flex; align-items: center; gap: 9px; }
+  .hold-spark { width: 44px; height: 30px; flex-shrink: 0; }
+  .hold-spark svg { display: block; width: 44px; height: 30px; }
   .hold-left { min-width: 0; flex: 1; }
   .hold-name { font-size: 15px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hold-meta { font-size: 12px; color: var(--sub); margin-top: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .hold-avg { font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 500; white-space: nowrap; }
+  .hold-meta { font-size: 12px; color: var(--sub); margin-top: 8px; padding-left: 53px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .hold-head { gap: 8px; }
+  .hold-head-left { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0; }
+  .hold-mode-seg { flex-shrink: 0; padding: 2px; border-radius: 9px; }
+  .hold-mode-seg button { padding: 4px 9px; font-size: 11.5px; border-radius: 7px; }
+
+  /* ---------- v62 · 종목 상세 팝업 (토스증권 스타일: 차트 | ⚙️ 설정 + 판매/구매) ---------- */
+  #stock-modal > .modal { display: flex; flex-direction: column; overflow: hidden; padding: 16px 14px 12px; }
+  .stock-head { flex-shrink: 0; }
+  .stock-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .stock-title-row h3 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stock-close { flex-shrink: 0; width: 30px; height: 30px; border-radius: 9px; font-size: 16px; color: var(--sub); display: inline-flex; align-items: center; justify-content: center; }
+  .stock-close:active { background: var(--bg); }
+  .stock-price { font-size: 27px; font-weight: 800; letter-spacing: -0.03em; margin-top: 4px; line-height: 1.15; }
+  .stock-change { font-size: 13px; font-weight: 700; margin-top: 2px; }
+  .stock-tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--line-strong); margin-top: 10px; flex-shrink: 0; }
+  .stock-tab { position: relative; padding: 8px 2px 10px; font-size: 14px; font-weight: 700; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+  .stock-tab.active { color: var(--text); }
+  .stock-tab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--text); border-radius: 2px; }
+  .stock-tab svg { width: 15px; height: 15px; display: block; }
+  .stock-body { flex: 1; min-height: 0; overflow-y: auto; padding-top: 4px; }
+  .stock-chart-wrap { padding: 6px 0 0; min-height: 232px; display: flex; align-items: center; justify-content: center; }
+  .stock-chart-wrap svg { width: 100%; height: auto; display: block; }
+  .stock-chart-msg { font-size: 12.5px; color: var(--muted); text-align: center; padding: 70px 8px; line-height: 1.55; }
+  .stock-periods { display: flex; align-items: center; gap: 6px; margin-top: 4px; padding: 2px 0; }
+  .stock-period-btns { flex: 1; display: flex; justify-content: space-between; gap: 2px; min-width: 0; }
+  .stock-period-btns button { flex: 1; height: 32px; border-radius: 9px; font-size: 12.5px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+  .stock-period-btns button.active { background: #f2f4f6; color: var(--text); }
+  .stock-candle-toggle { flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; }
+  .stock-candle-toggle.active { background: var(--blue-bg); box-shadow: inset 0 0 0 1.5px #a9c8ff; }
+  .stock-candle-toggle svg { width: 22px; height: 22px; display: block; }
+  .stock-foot { display: flex; gap: 8px; padding-top: 12px; margin-top: 4px; border-top: 1px solid var(--line); flex-shrink: 0; }
+  .stock-trade-btn { flex: 1; height: 50px; border-radius: 14px; font-size: 15px; font-weight: 800; color: #fff; }
+  .stock-trade-btn:active { opacity: 0.85; }
+  .stock-trade-btn.sell { background: var(--blue); }
+  .stock-trade-btn.buy { background: var(--red); }
+  #stock-pane-settings { padding-top: 10px; }
+  #stock-pane-settings .row { margin-top: 10px; }
+  #stock-pane-settings .row button { height: 44px; border-radius: 12px; font-weight: 700; font-size: 14px; }
+  .stock-del-row { justify-content: center; }
+  .stock-del-row .text-btn { width: 100%; height: 42px; border-radius: 12px; background: var(--red-bg); color: var(--red); font-size: 13px; font-weight: 700; }
   .qty-chip {
     display: inline-flex; align-items: center; gap: 3px;
     background: var(--blue-bg); color: var(--blue); font-weight: 700;
@@ -604,7 +651,6 @@
   #btn-add-tab-opt, .tab-del-btn, #btn-add-div,
   #hold-modal-trade, #hold-modal-sell, #hold-modal-del, #hold-apply-changes { display: none !important; }
   .qty-chip { pointer-events: none; }
-  .hold-row { cursor: default; }
   .ro-badge { display: inline-flex; align-items: center; margin-left: 5px; padding: 1.5px 6px;
     border-radius: 6px; background: var(--blue-bg); color: var(--blue);
     font-size: 10.5px; font-weight: 800; letter-spacing: -0.01em; vertical-align: middle; }
@@ -636,7 +682,7 @@
     <header class="topbar">
       <div class="brand" id="topbar-left">
         <h1>연금 · 주식</h1>
-        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v61 · 2026-12-21</span></span>
+        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v63 · 2026-12-22</span></span>
       </div>
       <div class="top-actions">
         <button type="button" class="pill-btn yellow" id="btn-open-div">
@@ -831,6 +877,39 @@
     <div class="row" id="hold-new-row" style="display:none">
       <button type="button" class="pill-btn soft" id="hold-cancel">취소</button>
       <button type="button" class="pill-btn primary" id="hold-confirm">추가하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- v62 · 종목 상세 팝업 (토스증권 스타일 · 읽기전용: 차트만, 설정·판매/구매 없음) -->
+<div class="modal-bg" id="stock-modal" role="dialog" aria-modal="true" aria-labelledby="stock-title">
+  <div class="modal">
+    <div class="stock-head">
+      <div class="stock-title-row">
+        <h3 id="stock-title">종목</h3>
+        <button type="button" class="stock-close" id="stock-close" aria-label="닫기">✕</button>
+      </div>
+      <div class="stock-price num" id="stock-price">—</div>
+      <div class="stock-change num zero" id="stock-change">—</div>
+    </div>
+    <div class="stock-tabs" role="tablist">
+      <button type="button" class="stock-tab active" data-stock-tab="chart" role="tab" aria-selected="true">차트</button>
+    </div>
+    <div class="stock-body">
+      <div class="stock-pane" id="stock-pane-chart">
+        <div class="stock-chart-wrap" id="stock-chart-wrap"></div>
+        <div class="stock-periods">
+          <div class="stock-period-btns" id="stock-periods">
+            <button type="button" data-stock-period="1d" class="active">1일</button>
+            <button type="button" data-stock-period="5d">1주</button>
+            <button type="button" data-stock-period="3mo">3달</button>
+            <button type="button" data-stock-period="1y">1년</button>
+            <button type="button" data-stock-period="5y">5년</button>
+            <button type="button" data-stock-period="max">전체</button>
+          </div>
+          <button type="button" class="stock-candle-toggle" id="stock-candle-toggle" aria-label="캔들차트 전환" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><line x1="7" y1="3" x2="7" y2="21" stroke="#f04452" stroke-width="1.8" stroke-linecap="round"/><rect x="4" y="7" width="6" height="10" rx="1" fill="#f04452"/><line x1="17" y1="4" x2="17" y2="20" stroke="#3182f6" stroke-width="1.8" stroke-linecap="round"/><rect x="14" y="9" width="6" height="7" rx="1" fill="#3182f6"/></svg></button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -1112,7 +1191,8 @@ window.__bootPensionViewApp = function () {
 
   var heroGroup = "ALL";
   var selectedAccId = null;
-  var VERSION = "v61 · 2026-12-21";
+  var holdValueMode = "eval";   /* v62: 계좌 상세 보유 종목 금액 표시 — 'eval'(평가금, 기본) | 'price'(현재가) */
+  var VERSION = "v63 · 2026-12-22";
   var syncText = "시세 자동연동 · 5분 주기 · " + VERSION;
 
   /* ---------- v54 · 폰 시스템 뒤로가기: 팝업 → 계좌 상세 → 메인 ----------
@@ -1207,7 +1287,15 @@ window.__bootPensionViewApp = function () {
     return d > 0 ? d : 0;
   }
   var navTrimTimer = 0;
-  var navSelfTrim = 0;
+  var navSelfTrimSeq = 0;
+  /* v63: 스스로 정리하는 history.back() 토큰을 하나씩 따로 보관한다.
+     v62까지는 전역 카운터(navSelfTrim) 하나를 이전 트림의 600ms 안전 타이머가 감소시켜,
+     연속 동작이 0.6초 안에 이어지면 새 트림의 토큰이 먼저 지워져 popstate가 '사용자 뒤로가기'로 오인 → extra back이 나가던 경쟁 조건을 수정. */
+  var navSelfTrims = [];
+  function navSelfTrimDrop(tok) {
+    var i = navSelfTrims.indexOf(tok);
+    if (i >= 0) navSelfTrims.splice(i, 1);
+  }
   /* 화면에서 직접 닫은 칸은 곧바로 히스토리에서도 걷어낸다(같은 문서 안 이동).
      같은 동작에서 다른 팝업을 바로 열면 그 칸을 재사용하므로 정리는 취소된다. */
   function navScheduleTrim() {
@@ -1217,17 +1305,18 @@ window.__bootPensionViewApp = function () {
       var top = navTopEntry();
       if (!top || !top.closed) return;
       if (navHistoryDepth() !== navStack.length) return;     // 우리가 쌓은 칸이 아니면 건드리지 않음
-      navSelfTrim++;
-      try { history.back(); } catch (err) { navSelfTrim--; }
-      setTimeout(function () { if (navSelfTrim > 0) navSelfTrim--; }, 600);
+      var tok = ++navSelfTrimSeq;
+      navSelfTrims.push(tok);
+      try { history.back(); } catch (err) { navSelfTrimDrop(tok); }
+      setTimeout(function () { navSelfTrimDrop(tok); }, 600);
     }, 0);
   }
   /* popstate(일반)·hashchange(로컬 파일) 둘 다 같은 처리로 들어온다. 두 번 와도 결과는 같다. */
   function navHandleMove() {
     var target = navHistoryDepth();
     while (navStack.length < target) navStack.push({ kind: "ghost", id: null, closed: true });
-    var selfTrim = navSelfTrim > 0;
-    if (selfTrim) navSelfTrim--;
+    var selfTrim = navSelfTrims.length > 0;
+    if (selfTrim) navSelfTrims.shift();
     var lastClosed = false;
     while (navStack.length > target) {
       var e = navStack.pop();
@@ -1246,6 +1335,7 @@ window.__bootPensionViewApp = function () {
     "base-modal": function () { baseModal.classList.remove("open"); },
     "acc-modal": function () { accModal.classList.remove("open"); accCtx = null; },
     "hold-modal": function () { holdModal.classList.remove("open"); holdCtx = null; holdInitialSnap = null; },
+    "stock-modal": function () { stockModal.classList.remove("open"); stockCtx = null; stockReqSeq++; },
     "trade-modal": function () { baseHoldClear(); tradeModal.classList.remove("open"); tradeCtx = null; },
     "tab-modal": function () { tabModal.classList.remove("open"); },
     "new-tab-modal": function () { newTabModal.classList.remove("open"); },
@@ -1622,6 +1712,197 @@ window.__bootPensionViewApp = function () {
     }).join("");
   }
 
+  /* ---------- v62 · 계좌내역 토스 스타일: 종목 스파크라인 데이터 (Yahoo Finance chart API) ----------
+     · 공개 Yahoo chart API는 브라우저 CORS를 막으므로 CORS가 열린 r.jina.ai 리더를 먼저 거치고,
+       그래도 실패하면 Yahoo 직접 호출(CORS가 허용되는 환경)을 한 번 시도한다.
+     · 1d·5분봉(오늘 장중 추세) 우선, 데이터가 모자라면 5d·30분봉으로 재시도. 기준선은 전일종가.
+     · 종목코드는 통합관리시트 divMeta[name].code(예: 379810 → 379810.KS).
+     · 결과는 30분 localStorage 캐시. 실측 실패·미지원 종목은 null → 중립 점선 폴백(가짜 파형 금지). */
+  var SPARK_CACHE_KEY = "pensionview-yahoo-spark-v1";
+  var SPARK_TTL = 30 * 60 * 1000;
+  var SPARK_FAIL_TTL = 5 * 60 * 1000;
+  var sparkCache = {};
+  var sparkBusy = {};
+  var sparkFailAt = {};
+
+  function sparkCacheLoad() {
+    try {
+      var o = JSON.parse(localStorage.getItem(SPARK_CACHE_KEY) || "{}");
+      if (o && typeof o === "object") {
+        Object.keys(o).forEach(function (code) {
+          var e = o[code];
+          if (e && Array.isArray(e.p) && e.p.length >= 2 && isFinite(e.b) && e.b > 0 && (Date.now() - (e.t || 0)) < SPARK_TTL) {
+            sparkCache[code] = e;
+          }
+        });
+      }
+    } catch (err) {}
+  }
+  function sparkCacheSave() {
+    try {
+      var out = {}, now = Date.now();
+      Object.keys(sparkCache).forEach(function (code) {
+        var e = sparkCache[code];
+        if (e && (now - (e.t || 0)) < SPARK_TTL) out[code] = e;
+      });
+      localStorage.setItem(SPARK_CACHE_KEY, JSON.stringify(out));
+    } catch (err) {}
+  }
+  function kstYmd(sec) {
+    try { return new Date(sec * 1000 + 9 * 3600 * 1000).toISOString().slice(0, 10); } catch (err) { return ""; }
+  }
+  function codeForHolding(tab, h) {
+    var dm = tab && tab.divMeta;
+    if (!dm || !h || !h.name) return "";
+    var m = dm[h.name];
+    if (!m) {
+      var key = normName(h.name);
+      Object.keys(dm).forEach(function (k) { if (!m && normName(k) === key) m = dm[k]; });
+    }
+    return (m && m.code) ? String(m.code).trim() : "";
+  }
+  function yahooSymbol(code) {
+    var c = String(code || "").trim();
+    if (!c) return "";
+    if (/\.[A-Za-z]+$/.test(c)) return c;
+    return c + ".KS";
+  }
+  function parseYahooSpark(txt) {
+    var s = String(txt || "");
+    var i = s.indexOf("{"), j = s.lastIndexOf("}");
+    if (i < 0 || j <= i) return null;
+    var d;
+    try { d = JSON.parse(s.slice(i, j + 1)); } catch (err) { return null; }
+    var res = d && d.chart && d.chart.result && d.chart.result[0];
+    if (!res) return null;
+    var meta = res.meta || {};
+    var q = res.indicators && res.indicators.quote && res.indicators.quote[0];
+    var ts = res.timestamp || [];
+    var closes = (q && q.close) || [];
+    var pts = [];
+    for (var k = 0; k < ts.length; k++) {
+      var c = closes[k];
+      if (c == null || !isFinite(c) || c <= 0) continue;
+      pts.push({ d: kstYmd(ts[k]), c: c });
+    }
+    if (pts.length < 2) return null;
+    var prev = meta.chartPreviousClose;
+    if (!(isFinite(prev) && prev > 0)) prev = meta.previousClose;
+    /* 5d·30분봉처럼 여러 날이 담기면 마지막 거래일 구간만 쓰고 기준선은 그 전날 마지막 종가 */
+    if (pts[0].d !== pts[pts.length - 1].d) {
+      var lastD = pts[pts.length - 1].d;
+      var dayPts = [], prevDayClose = NaN;
+      for (var a = 0; a < pts.length; a++) {
+        if (pts[a].d === lastD) dayPts.push(pts[a]);
+        else prevDayClose = pts[a].c;
+      }
+      if (dayPts.length >= 2) {
+        pts = dayPts;
+        if (isFinite(prevDayClose) && prevDayClose > 0) prev = prevDayClose;
+      }
+    }
+    if (!(isFinite(prev) && prev > 0)) prev = pts[0].c;
+    var arr = pts.map(function (p) { return Math.round(p.c * 100) / 100; });
+    if (arr.length > 28) {           /* 44px SVG용으로 최대 28점 균등 샘플링(마지막 점 포함) */
+      var sampled = [], n = arr.length;
+      for (var x = 0; x < 28; x++) sampled.push(arr[Math.round(x * (n - 1) / 27)]);
+      arr = sampled;
+    }
+    return { p: arr, b: Math.round(prev * 100) / 100, t: Date.now() };
+  }
+  function fetchSparkText(url) {
+    return fetch(url, { cache: "no-store" }).then(function (res) {
+      if (!res || !res.ok) throw new Error("http " + (res ? res.status : 0));
+      return res.text();
+    });
+  }
+  function fetchYahooSpark(symbol) {
+    var base = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(symbol);
+    var tries = [
+      base + "?range=1d&interval=5m",
+      base + "?range=5d&interval=30m"
+    ];
+    function attempt(idx, direct) {
+      if (idx >= tries.length) return Promise.reject(new Error("spark unavailable"));
+      var u = tries[idx];
+      var url = direct ? u : ("https://r.jina.ai/" + u);
+      return fetchSparkText(url).then(function (txt) {
+        var parsed = parseYahooSpark(txt);
+        if (!parsed) throw new Error("parse");
+        return parsed;
+      }).catch(function () {
+        if (!direct) return attempt(idx, true);     /* r.jina.ai 실패 → Yahoo 직접 */
+        return attempt(idx + 1, false);             /* 1d 실패 → 5d·30분봉 */
+      });
+    }
+    return attempt(0, false);
+  }
+  function ensureSparks(acc, force) {
+    if (!acc || typeof fetch !== "function") return;
+    try { if (location.protocol === "file:" || location.protocol === "content:") return; } catch (err) { return; }
+    var tab = getActiveTab();
+    var now = Date.now();
+    var todo = [];
+    (acc.holdings || []).forEach(function (h) {
+      var code = codeForHolding(tab, h);
+      if (!code) return;
+      if (!force && sparkCache[code] && (now - (sparkCache[code].t || 0)) < SPARK_TTL) return;
+      if (sparkBusy[code]) return;
+      if (!force && sparkFailAt[code] && (now - sparkFailAt[code]) < SPARK_FAIL_TTL) return;
+      todo.push(code);
+    });
+    todo.forEach(function (code) {
+      var sym = yahooSymbol(code);
+      if (!sym) return;
+      sparkBusy[code] = true;
+      fetchYahooSpark(sym).then(function (data) {
+        sparkBusy[code] = false;
+        delete sparkFailAt[code];
+        data.t = Date.now();
+        sparkCache[code] = data;
+        sparkCacheSave();
+        var cur = getSelectedAcc();
+        if (cur && cur.id === acc.id) renderDetail(cur);
+      }).catch(function () {
+        sparkBusy[code] = false;
+        sparkFailAt[code] = Date.now();
+      });
+    });
+  }
+  function sparkSvg(h, tab) {
+    var code = codeForHolding(tab, h);
+    var data = code ? sparkCache[code] : null;
+    if (!data || !data.p || data.p.length < 2) {
+      /* 실측 데이터 없음 → 중립 점선 폴백(가짜 파형 금지) */
+      return '<svg viewBox="0 0 44 30" width="44" height="30" aria-hidden="true">' +
+        '<line x1="2" y1="18" x2="42" y2="18" stroke="#c3cbd4" stroke-width="1.4" stroke-dasharray="3 3" stroke-linecap="round"/></svg>';
+    }
+    var p = data.p, base = data.b;
+    var last = p[p.length - 1];
+    var diff = last - base;
+    var color = diff > 0 ? "#f04452" : (diff < 0 ? "#3182f6" : "#8b95a1");
+    var min = Math.min.apply(null, p.concat([base]));
+    var max = Math.max.apply(null, p.concat([base]));
+    if (max - min < 1e-9) { max += 1; min -= 1; }
+    var W = 44, H = 30, padX = 2, padY = 4;
+    function X(i) { return padX + (W - padX * 2) * (i / (p.length - 1)); }
+    function Y(v) { return padY + (H - padY * 2) * (1 - (v - min) / (max - min)); }
+    var yb = Y(base);
+    var pts = p.map(function (v, i) { return X(i).toFixed(1) + " " + Y(v).toFixed(1); });
+    var lineD = "M" + pts.join(" L");
+    var areaD = lineD + " L" + X(p.length - 1).toFixed(1) + " " + (H - 1) + " L" + X(0).toFixed(1) + " " + (H - 1) + " Z";
+    var gid = "spk-" + String(h.id || "").replace(/[^A-Za-z0-9_-]/g, "");
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="44" height="30" aria-hidden="true">' +
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="' + color + '" stop-opacity="0.22"/>' +
+        '<stop offset="100%" stop-color="' + color + '" stop-opacity="0"/>' +
+      '</linearGradient></defs>' +
+      '<line x1="1" y1="' + yb.toFixed(1) + '" x2="43" y2="' + yb.toFixed(1) + '" stroke="#c3cbd4" stroke-width="1" stroke-dasharray="2.5 2.5" stroke-linecap="round"/>' +
+      '<path d="' + areaD + '" fill="url(#' + gid + ')"/>' +
+      '<path d="' + lineD + '" fill="none" stroke="' + color + '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '</svg>';
+  }
+
   function renderHoldingRow(h, c) {
     var adjHtml = "";
     if (isFinite(c.adjust) && c.adjust !== 0) {
@@ -1636,20 +1917,40 @@ window.__bootPensionViewApp = function () {
       if (c.target === 0) exclBadge = '<span class="badge excl">비중제외</span>';
       else metaParts.push("목표 " + c.target + "%");
     }
+    /* v62: 토스 스타일 — 1줄 종목명|금액(평가금=평가금액 / 현재가=1주 현재가),
+       2줄 내 평균|수익(평가금=평단가 대비 손익·수익률 / 현재가=전일대비 %), 3줄은 기존 비중 줄 그대로. */
+    var avgHtml = '내 평균 ' + (isFinite(c.buy) ? fmt(c.buy) + "원" : "—");
+    var rightAmtHtml, rightProfitHtml, profitCls;
+    var tab = getActiveTab();
+    if (holdValueMode === "price") {
+      var codeP = codeForHolding(tab, h);
+      var sp = codeP ? sparkCache[codeP] : null;
+      var dayPct = (sp && isFinite(sp.b) && sp.b > 0 && sp.p && sp.p.length)
+        ? ((sp.p[sp.p.length - 1] - sp.b) / sp.b * 100) : NaN;
+      rightAmtHtml = (isFinite(c.cur) ? fmt(c.cur) + "원" : "—");
+      profitCls = isFinite(dayPct) ? cls(dayPct) : "zero";
+      rightProfitHtml = isFinite(dayPct) ? fmtPct(dayPct) : "—";
+    } else {
+      rightAmtHtml = (isFinite(c.evalAmt) ? fmt(c.evalAmt) + "원" : "—");
+      profitCls = isFinite(c.profit) ? cls(c.profit) : "zero";
+      rightProfitHtml = isFinite(c.profit) ? fmtSigned(c.profit) + " (" + fmtPct(c.rate) + ")" : "—";
+    }
 
     return '' +
     '<div class="hold-item" data-holding="' + esc(h.id) + '">' +
-      '<div class="hold-row">' +
-        '<div class="hold-left">' +
-          '<div class="hold-name">' + (h.name ? esc(h.name) : '<span style="color:var(--muted)">종목명 입력</span>') + '</div>' +
-          '<div class="hold-meta num">' + qtyBtn + (metaParts.length ? '<span>' + metaParts.join(" · ") + '</span>' : '') + exclBadge + adjHtml + '</div>' +
-        '</div>' +
-        '<div class="hold-right num">' +
-          '<div class="hold-eval">' + (isFinite(c.evalAmt) ? fmt(c.evalAmt) + "원" : "—") + '</div>' +
-          '<div class="hold-profit ' + (isFinite(c.profit) ? cls(c.profit) : "zero") + '">' +
-            (isFinite(c.profit) ? fmtSigned(c.profit) + " (" + fmtPct(c.rate) + ")" : "—") +
+      '<div class="hold-row" data-action="open-stock-modal">' +
+        '<div class="hold-top">' +
+          '<div class="hold-spark" aria-hidden="true">' + sparkSvg(h, tab) + '</div>' +
+          '<div class="hold-left">' +
+            '<div class="hold-name">' + (h.name ? esc(h.name) : '<span style="color:var(--muted)">종목명 없음</span>') + '</div>' +
+            '<div class="hold-avg num">' + avgHtml + '</div>' +
+          '</div>' +
+          '<div class="hold-right num">' +
+            '<div class="hold-eval">' + rightAmtHtml + '</div>' +
+            '<div class="hold-profit ' + profitCls + '">' + rightProfitHtml + '</div>' +
           '</div>' +
         '</div>' +
+        '<div class="hold-meta num">' + qtyBtn + (metaParts.length ? '<span>' + metaParts.join(" · ") + '</span>' : '') + exclBadge + adjHtml + '</div>' +
       '</div>' +
     '</div>';
   }
@@ -1668,7 +1969,7 @@ window.__bootPensionViewApp = function () {
 
     var holdsHtml = acc.holdings.length
       ? acc.holdings.map(function (h, i) { return renderHoldingRow(h, c.rows[i]); }).join("")
-      : '<div style="text-align:center;color:var(--sub);padding:20px 0">종목이 없어요. 아래에서 추가해 보세요.</div>';
+      : '<div style="text-align:center;color:var(--sub);padding:20px 0">종목이 없어요.</div>';
 
     document.getElementById("detail-sticky").innerHTML = '' +
     '<section class="card" data-account="' + esc(acc.id) + '" style="margin-bottom:8px">' +
@@ -1688,10 +1989,14 @@ window.__bootPensionViewApp = function () {
 
     document.getElementById("view-detail").innerHTML = '' +
     '<section class="card" data-account="' + esc(acc.id) + '">' +
-      '<div class="section-title"><span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0">보유 종목 ' + acc.holdings.length + '개' + (c.weightErr ? ' <span class="badge red" style="white-space:nowrap">비중오류</span>' : '') + '</span><span style="font-size:11px;font-weight:500;color:var(--muted);text-align:right">조회 전용</span></div>' +
+      '<div class="section-title hold-head"><span class="hold-head-left">보유 종목 ' + acc.holdings.length + '개' + (c.weightErr ? ' <span class="badge red" style="white-space:nowrap">비중오류</span>' : '') + '</span>' +
+        '<div class="seg hold-mode-seg" id="hold-mode-seg" role="tablist" aria-label="금액 표시 전환">' +
+          '<button type="button" data-hold-mode="price" class="' + (holdValueMode === "price" ? "active" : "") + '">현재가</button>' +
+          '<button type="button" data-hold-mode="eval" class="' + (holdValueMode !== "price" ? "active" : "") + '">평가금</button>' +
+        '</div></div>' +
       '<div>' + holdsHtml + '</div>' +
-      '' +
     '</section>';
+    ensureSparks(acc, false);
   }
 
   function render() {
@@ -1733,6 +2038,17 @@ window.__bootPensionViewApp = function () {
     renderHero(); renderAccountList();
   });
 
+  /* v62: 보유 종목 카드 '현재가 | 평가금' 세그먼트 — 즉시 다시 그려 전환 */
+  document.addEventListener("click", function (e) {
+    var mb = e.target && e.target.closest ? e.target.closest("[data-hold-mode]") : null;
+    if (!mb) return;
+    var mode = mb.getAttribute("data-hold-mode") === "price" ? "price" : "eval";
+    if (mode === holdValueMode) return;
+    holdValueMode = mode;
+    var accM = getSelectedAcc();
+    if (accM) renderDetail(accM);
+  });
+
   document.addEventListener("focusout", function (e) {
     var el = e.target;
     if (!el.hasAttribute || !el.hasAttribute("data-money")) return;
@@ -1750,6 +2066,10 @@ window.__bootPensionViewApp = function () {
       var hidT = btn.closest("[data-holding]").getAttribute("data-holding");
       var hT = acc.holdings.filter(function (x) { return x.id === hidT; })[0];
       if (hT) openTradeModal(acc, hT, "buy");
+    } else if (action === "open-stock-modal" && acc) {
+      var hidS = btn.closest("[data-holding]").getAttribute("data-holding");
+      var hS = acc.holdings.filter(function (x) { return x.id === hidS; })[0];
+      if (hS) openStockModal(acc, hS);
     } else if (action === "open-hold-modal" && acc) {
       var hidH = btn.closest("[data-holding]").getAttribute("data-holding");
       var hH = acc.holdings.filter(function (x) { return x.id === hidH; })[0];
@@ -2065,6 +2385,354 @@ window.__bootPensionViewApp = function () {
   holdModal.addEventListener("click", function (e) { if (e.target === holdModal) closeHoldModal(); });
   document.getElementById("hold-confirm").addEventListener("click", commitHoldModal);
   document.getElementById("hold-apply-changes").addEventListener("click", commitHoldModal);
+
+  /* ---------- v62 · 종목 상세 팝업 (토스증권 스타일 · 읽기전용 = 차트만) — 차트(선/캔들) ----------
+     · 종목 행을 누르면 열린다. 차트는 Yahoo Finance chart API의 실측 OHLC/종가 데이터.
+       r.jina.ai 리더(CORS 허용)를 먼저 거치고, 실패하면 Yahoo 직접 호출을 시도한다. 30분 localStorage 캐시.
+     · 기간: 1일(1d·5m) · 1주(5d·30m) · 3달(3mo·1d) · 1년(1y·1d) · 5년(5y·1wk) · 전체(max·1mo).
+     · 캔들 전환 버튼: 실제 open/high/low/close 배열로 캔들 렌더링(빈 포인트 skip, 가짜 캔들 금지).
+     · 데이터 실패·미지원 종목은 정직한 안내만 표시한다.
+     · 읽기전용 페이지: 설정 탭·저장·종목 삭제·판매하기/구매하기 없이 차트 조회만 제공한다. */
+  var STOCK_CACHE_KEY = "pensionview-yahoo-stock-v1";
+  var STOCK_TTL = 30 * 60 * 1000;
+  var STOCK_RANGES = {
+    "1d": { range: "1d", interval: "5m" },
+    "5d": { range: "5d", interval: "30m" },
+    "3mo": { range: "3mo", interval: "1d" },
+    "1y": { range: "1y", interval: "1d" },
+    "5y": { range: "5y", interval: "1wk" },
+    "max": { range: "max", interval: "1mo" }
+  };
+  var stockCache = {};
+  var stockRefBusy = {};
+  var stockCtx = null;
+  var stockReqSeq = 0;
+  var stockModal = document.getElementById("stock-modal");
+
+  function stockCacheLoad() {
+    try {
+      var o = JSON.parse(localStorage.getItem(STOCK_CACHE_KEY) || "{}");
+      if (o && typeof o === "object") {
+        Object.keys(o).forEach(function (k) {
+          var e = o[k];
+          if (e && (Date.now() - (e.t || 0)) < STOCK_TTL) stockCache[k] = e;
+        });
+      }
+    } catch (err) {}
+  }
+  function stockCacheSave() {
+    try {
+      var out = {}, now = Date.now();
+      Object.keys(stockCache).forEach(function (k) {
+        var e = stockCache[k];
+        if (e && (now - (e.t || 0)) < STOCK_TTL) out[k] = e;
+      });
+      localStorage.setItem(STOCK_CACHE_KEY, JSON.stringify(out));
+    } catch (err) {}
+  }
+  function parseYahooChartJson(txt) {
+    var s = String(txt || "");
+    var i = s.indexOf("{"), j = s.lastIndexOf("}");
+    if (i < 0 || j <= i) return null;
+    var d;
+    try { d = JSON.parse(s.slice(i, j + 1)); } catch (err) { return null; }
+    return (d && d.chart && d.chart.result && d.chart.result[0]) || null;
+  }
+  function fetchYahooChartUrl(url) {
+    return fetchSparkText("https://r.jina.ai/" + url).then(function (txt) {
+      var res = parseYahooChartJson(txt);
+      if (!res) throw new Error("parse");
+      return res;
+    }).catch(function () {
+      return fetchSparkText(url).then(function (txt) {
+        var res = parseYahooChartJson(txt);
+        if (!res) throw new Error("parse");
+        return res;
+      });
+    });
+  }
+  function seriesFromYahooResult(res) {
+    var meta = res.meta || {};
+    var q = res.indicators && res.indicators.quote && res.indicators.quote[0];
+    var ts = res.timestamp || [];
+    var closes = (q && q.close) || [];
+    var opens = (q && q.open) || [];
+    var highs = (q && q.high) || [];
+    var lows = (q && q.low) || [];
+    var p = [], o = [], h = [], l = [], d = [];
+    for (var k = 0; k < ts.length; k++) {
+      var c = closes[k];
+      if (c == null || !isFinite(c) || c <= 0) continue;
+      p.push(Math.round(c * 100) / 100);
+      d.push(kstYmd(ts[k]));
+      var ov = opens[k], hv = highs[k], lv = lows[k];
+      o.push((ov != null && isFinite(ov) && ov > 0) ? Math.round(ov * 100) / 100 : null);
+      h.push((hv != null && isFinite(hv) && hv > 0) ? Math.round(hv * 100) / 100 : null);
+      l.push((lv != null && isFinite(lv) && lv > 0) ? Math.round(lv * 100) / 100 : null);
+    }
+    if (p.length < 2) return null;
+    var base = meta.chartPreviousClose;
+    if (!(isFinite(base) && base > 0)) base = meta.previousClose;
+    if (!(isFinite(base) && base > 0)) base = p[0];
+    var hi = -Infinity, lo = Infinity;
+    for (var a = 0; a < p.length; a++) {
+      if (isFinite(h[a]) && h[a] > hi) hi = h[a];
+      if (isFinite(l[a]) && l[a] < lo) lo = l[a];
+      if (p[a] > hi) hi = p[a];
+      if (p[a] < lo) lo = p[a];
+    }
+    return { p: p, o: o, h: h, l: l, d: d, b: Math.round(base * 100) / 100, last: p[p.length - 1], hi: hi, lo: lo, n: p.length };
+  }
+  function fetchYahooStockSeries(code, period) {
+    var rg = STOCK_RANGES[period] || STOCK_RANGES["1d"];
+    var sym = yahooSymbol(code);
+    var url = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(sym) +
+      "?range=" + rg.range + "&interval=" + rg.interval;
+    return fetchYahooChartUrl(url).then(function (res) {
+      var s = seriesFromYahooResult(res);
+      if (!s) throw new Error("empty");
+      s.t = Date.now();
+      s.range = period;
+      return s;
+    });
+  }
+  function formatMonthDay(ymd) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || ""));
+    if (!m) return "";
+    return parseInt(m[2], 10) + "월 " + parseInt(m[3], 10) + "일";
+  }
+  function ensureStockRef(code) {
+    if (!code) { updateStockHeader(); return; }
+    var key = code + "|ref";
+    var c = stockCache[key];
+    if (c && (Date.now() - (c.t || 0)) < STOCK_TTL) { updateStockHeader(); return; }
+    if (stockRefBusy[code]) return;
+    stockRefBusy[code] = true;
+    var sym = yahooSymbol(code);
+    var url = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(sym) + "?range=5d&interval=1d";
+    fetchYahooChartUrl(url).then(function (res) {
+      stockRefBusy[code] = false;
+      var s = seriesFromYahooResult(res);
+      if (!s) throw new Error("empty");
+      var n = s.p.length, lastD = s.d[n - 1], pd = "", pc = NaN;
+      for (var k = n - 2; k >= 0; k--) { if (s.d[k] !== lastD) { pd = s.d[k]; pc = s.p[k]; break; } }
+      if (!(isFinite(pc) && pc > 0)) pc = s.b;
+      stockCache[key] = { t: Date.now(), pd: pd, pc: pc };
+      stockCacheSave();
+      if (stockCtx && codeForHolding(getActiveTab(), stockCtx.holding) === code) updateStockHeader();
+    }).catch(function () {
+      stockRefBusy[code] = false;
+    });
+  }
+  function updateStockHeader() {
+    if (!stockCtx) return;
+    var h = stockCtx.holding;
+    var tab = getActiveTab();
+    var code = codeForHolding(tab, h);
+    var c = calcHolding(h);
+    var d1 = code ? stockCache[code + "|1d"] : null;
+    var ref = code ? stockCache[code + "|ref"] : null;
+    var price = isFinite(c.cur) && c.cur > 0 ? c.cur : (d1 ? d1.last : NaN);
+    var prevClose = (ref && isFinite(ref.pc) && ref.pc > 0) ? ref.pc : (d1 ? d1.b : NaN);
+    document.getElementById("stock-title").textContent = h.name || "종목";
+    var priceEl = document.getElementById("stock-price");
+    var chgEl = document.getElementById("stock-change");
+    priceEl.textContent = (isFinite(price) && price > 0) ? fmt(price) + "원" : "—";
+    if (isFinite(price) && price > 0 && isFinite(prevClose) && prevClose > 0) {
+      var diff = price - prevClose, pct = diff / prevClose * 100;
+      var basis = (ref && ref.pd) ? formatMonthDay(ref.pd) + "보다 " : "전일보다 ";
+      chgEl.textContent = basis + fmtSigned(Math.round(diff)) + "원 (" + fmtPct(pct) + ")";
+      chgEl.className = "stock-change num " + cls(diff);
+    } else {
+      chgEl.textContent = "—";
+      chgEl.className = "stock-change num zero";
+    }
+  }
+  function updateStockTabsUI() {
+    if (!stockCtx) return;
+    Array.prototype.forEach.call(document.querySelectorAll("#stock-periods [data-stock-period]"), function (b) {
+      b.classList.toggle("active", b.getAttribute("data-stock-period") === stockCtx.period);
+    });
+    var ct = document.getElementById("stock-candle-toggle");
+    if (ct) {
+      ct.classList.toggle("active", !!stockCtx.candle);
+      ct.setAttribute("aria-pressed", stockCtx.candle ? "true" : "false");
+    }
+  }
+  function renderStockChart(data, candle) {
+    var wrap = document.getElementById("stock-chart-wrap");
+    if (!wrap) return;
+    if (!data || !data.p || data.p.length < 2) {
+      wrap.innerHTML = '<div class="stock-chart-msg">표시할 차트 데이터가 없어요.</div>';
+      return;
+    }
+    var W = 320, H = 210, padL = 8, padR = 10, padT = 26, padB = 26;
+    var plotW = W - padL - padR;
+    var base = data.b;
+    var last = (data.last != null) ? data.last : data.p[data.p.length - 1];
+    var color = last > base ? "#f04452" : (last < base ? "#3182f6" : "#8b95a1");
+    function labelsSvg(hiVal, loVal, hiX, loX, hiY, loY) {
+      var hiText = "최고 " + fmt(hiVal) + "원";
+      var loText = "최저 " + fmt(loVal) + "원";
+      var hiAnchor = hiX < 58 ? "start" : (hiX > W - 58 ? "end" : "middle");
+      var loAnchor = loX < 58 ? "start" : (loX > W - 58 ? "end" : "middle");
+      var hiLX = hiX < 58 ? padL : (hiX > W - 58 ? W - padR : hiX);
+      var loLX = loX < 58 ? padL : (loX > W - 58 ? W - padR : loX);
+      var hiLY = Math.max(12, hiY - 9);
+      var loLY = Math.min(H - 4, loY + 15);
+      return '<text x="' + hiLX.toFixed(1) + '" y="' + hiLY.toFixed(1) + '" text-anchor="' + hiAnchor + '" font-size="10.5" font-weight="700" fill="' + color + '">' + esc(hiText) + '</text>' +
+        '<text x="' + loLX.toFixed(1) + '" y="' + loLY.toFixed(1) + '" text-anchor="' + loAnchor + '" font-size="10.5" font-weight="700" fill="' + color + '">' + esc(loText) + '</text>';
+    }
+
+    if (candle) {
+      /* 실제 OHLC 배열 — open/high/low/close 중 하나라도 빈 봉은 skip(가짜 캔들 금지) */
+      var bo = [], bh = [], bl = [], bc = [];
+      for (var k = 0; k < data.p.length; k++) {
+        var ov = data.o ? data.o[k] : null, hv = data.h ? data.h[k] : null, lv = data.l ? data.l[k] : null, cv = data.p[k];
+        if (ov == null || hv == null || lv == null || cv == null) continue;
+        if (!isFinite(ov) || !isFinite(hv) || !isFinite(lv) || !isFinite(cv) || cv <= 0) continue;
+        bo.push(ov); bh.push(hv); bl.push(lv); bc.push(cv);
+      }
+      if (bo.length < 2) {
+        wrap.innerHTML = '<div class="stock-chart-msg">이 기간은 캔들(OHLC) 데이터가 없어요.<br>선 그래프로 확인해 주세요.</div>';
+        return;
+      }
+      if (bo.length > 70) {          /* 320px 폭에서 읽히도록 인접 봉을 실제 OHLC로 묶는다(1일 5분봉 65개는 그대로) */
+        var step = Math.ceil(bo.length / 70), go = [], gh = [], gl = [], gc = [];
+        for (var i0 = 0; i0 < bo.length; i0 += step) {
+          var i1 = Math.min(bo.length, i0 + step), hh = -Infinity, ll = Infinity;
+          for (var j0 = i0; j0 < i1; j0++) { if (bh[j0] > hh) hh = bh[j0]; if (bl[j0] < ll) ll = bl[j0]; }
+          go.push(bo[i0]); gh.push(hh); gl.push(ll); gc.push(bc[i1 - 1]);
+        }
+        bo = go; bh = gh; bl = gl; bc = gc;
+      }
+      var cHi = -Infinity, cLo = Infinity;
+      for (var m0 = 0; m0 < bh.length; m0++) { if (bh[m0] > cHi) cHi = bh[m0]; if (bl[m0] < cLo) cLo = bl[m0]; }
+      var hiV = Math.max(cHi, base), loV = Math.min(cLo, base);
+      if (hiV - loV < 1e-9) { hiV += Math.max(1, hiV * 0.001); loV -= Math.max(1, loV * 0.001); }
+      var padC = (hiV - loV) * 0.06; hiV += padC; loV -= padC;
+      var toY = function (v) { return padT + (H - padT - padB) * (1 - (v - loV) / (hiV - loV)); };
+      var cn = bc.length;
+      var slot = plotW / cn;
+      var bw = Math.max(1.6, Math.min(8, slot * 0.62));
+      var svgC = '<line x1="' + padL + '" y1="' + toY(base).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + toY(base).toFixed(1) + '" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="3 3"/>';
+      for (var c2 = 0; c2 < cn; c2++) {
+        var cx = padL + slot * (c2 + 0.5);
+        var col = bc[c2] >= bo[c2] ? "#f04452" : "#3182f6";
+        var yOpen = toY(bo[c2]), yClose = toY(bc[c2]), yHigh = toY(bh[c2]), yLow = toY(bl[c2]);
+        var bodyTop = Math.min(yOpen, yClose), bodyH = Math.max(1.2, Math.abs(yClose - yOpen));
+        svgC += '<line x1="' + cx.toFixed(2) + '" y1="' + yHigh.toFixed(2) + '" x2="' + cx.toFixed(2) + '" y2="' + yLow.toFixed(2) + '" stroke="' + col + '" stroke-width="1.1"/>' +
+          '<rect x="' + (cx - bw / 2).toFixed(2) + '" y="' + bodyTop.toFixed(2) + '" width="' + bw.toFixed(2) + '" height="' + bodyH.toFixed(2) + '" rx="0.6" fill="' + col + '"/>';
+      }
+      var maxCi = 0, minCi = 0;
+      for (var q2 = 1; q2 < bh.length; q2++) {
+        if (bh[q2] > bh[maxCi]) maxCi = q2;
+        if (bl[q2] < bl[minCi]) minCi = q2;
+      }
+      var hiCx = padL + slot * (maxCi + 0.5), loCx = padL + slot * (minCi + 0.5);
+      wrap.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="캔들 차트">' +
+        svgC + labelsSvg(cHi, cLo, hiCx, loCx, toY(cHi), toY(cLo)) + '</svg>';
+      return;
+    }
+
+    /* 선 그래프(line) */
+    var p = data.p.slice();
+    if (p.length > 140) {
+      var s2 = [], pn = p.length;
+      for (var x2 = 0; x2 < 140; x2++) s2.push(p[Math.round(x2 * (pn - 1) / 139)]);
+      p = s2;
+    }
+    var hiL = -Infinity, loL = Infinity;
+    for (var a2 = 0; a2 < p.length; a2++) { if (p[a2] > hiL) hiL = p[a2]; if (p[a2] < loL) loL = p[a2]; }
+    if (base > hiL) hiL = base;
+    if (base < loL) loL = base;
+    if (hiL - loL < 1e-9) { hiL += Math.max(1, hiL * 0.001); loL -= Math.max(1, loL * 0.001); }
+    var padL2 = (hiL - loL) * 0.06; hiL += padL2; loL -= padL2;
+    function X(i) { return padL + plotW * (i / (p.length - 1)); }
+    function Y(v) { return padT + (H - padT - padB) * (1 - (v - loL) / (hiL - loL)); }
+    var pts = p.map(function (v, i) { return X(i).toFixed(2) + " " + Y(v).toFixed(2); });
+    var lineD = "M" + pts.join(" L");
+    var maxIdx = 0, minIdx = 0;
+    for (var b2 = 1; b2 < p.length; b2++) {
+      if (p[b2] > p[maxIdx]) maxIdx = b2;
+      if (p[b2] < p[minIdx]) minIdx = b2;
+    }
+    var hiVal = p[maxIdx], loVal = p[minIdx];
+    var hiX = X(maxIdx), loX = X(minIdx), hiY = Y(hiVal), loY = Y(loVal);
+    var lastX = X(p.length - 1), lastY = Y(p[p.length - 1]);
+    wrap.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="선 차트">' +
+      '<line x1="' + padL + '" y1="' + Y(base).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + Y(base).toFixed(1) + '" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="3 3"/>' +
+      '<path d="' + lineD + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="' + hiX.toFixed(1) + '" cy="' + hiY.toFixed(1) + '" r="2" fill="' + color + '"/>' +
+      '<circle cx="' + loX.toFixed(1) + '" cy="' + loY.toFixed(1) + '" r="2" fill="' + color + '"/>' +
+      labelsSvg(hiVal, loVal, hiX, loX, hiY, loY) +
+      '<circle cx="' + lastX.toFixed(1) + '" cy="' + lastY.toFixed(1) + '" r="7" fill="' + color + '" fill-opacity="0.18"/>' +
+      '<circle cx="' + lastX.toFixed(1) + '" cy="' + lastY.toFixed(1) + '" r="3.4" fill="' + color + '"/>' +
+    '</svg>';
+  }
+  function loadStockChart(period) {
+    if (!stockCtx) return;
+    stockCtx.period = STOCK_RANGES[period] ? period : "1d";
+    var code = codeForHolding(getActiveTab(), stockCtx.holding);
+    updateStockTabsUI();
+    var wrap = document.getElementById("stock-chart-wrap");
+    if (!code) {
+      wrap.innerHTML = '<div class="stock-chart-msg">이 종목의 티커가 없어 차트를 표시할 수 없어요.</div>';
+      return;
+    }
+    var key = code + "|" + stockCtx.period;
+    var cached = stockCache[key];
+    if (cached && (Date.now() - (cached.t || 0)) < STOCK_TTL) {
+      renderStockChart(cached, !!stockCtx.candle);
+      return;
+    }
+    wrap.innerHTML = '<div class="stock-chart-msg">차트 불러오는 중...</div>';
+    var reqId = ++stockReqSeq;
+    var wantPeriod = stockCtx.period;
+    fetchYahooStockSeries(code, wantPeriod).then(function (data) {
+      if (!stockCtx || reqId !== stockReqSeq) return;
+      if (codeForHolding(getActiveTab(), stockCtx.holding) !== code || stockCtx.period !== wantPeriod) return;
+      stockCache[key] = data;
+      stockCacheSave();
+      renderStockChart(data, !!stockCtx.candle);
+    }).catch(function () {
+      if (!stockCtx || reqId !== stockReqSeq) return;
+      wrap.innerHTML = '<div class="stock-chart-msg">차트 데이터를 불러오지 못했어요.<br>잠시 후 다시 시도해 주세요.</div>';
+    });
+  }
+  function closeStockModal() {
+    modalCloseUI("stock-modal");
+  }
+  function openStockModal(acc, h) {
+    stockCtx = { acc: acc, holding: h, tab: "chart", period: "1d", candle: false };
+    stockReqSeq++;
+    document.getElementById("stock-title").textContent = h.name || "종목";
+    document.getElementById("stock-price").textContent = "—";
+    var chgEl = document.getElementById("stock-change");
+    chgEl.textContent = "—";
+    chgEl.className = "stock-change num zero";
+    document.getElementById("stock-chart-wrap").innerHTML = '<div class="stock-chart-msg">차트 불러오는 중...</div>';
+    updateStockHeader();
+    updateStockTabsUI();
+    modalOpenUI("stock-modal");
+    var code = codeForHolding(getActiveTab(), h);
+    ensureStockRef(code);
+    loadStockChart("1d");
+  }
+  document.getElementById("stock-close").addEventListener("click", closeStockModal);
+  document.getElementById("stock-candle-toggle").addEventListener("click", function () {
+    if (!stockCtx) return;
+    stockCtx.candle = !stockCtx.candle;
+    updateStockTabsUI();
+    var code = codeForHolding(getActiveTab(), stockCtx.holding);
+    var cData = code ? stockCache[code + "|" + stockCtx.period] : null;
+    if (cData) renderStockChart(cData, stockCtx.candle);
+  });
+  stockModal.addEventListener("click", function (e) {
+    if (e.target === stockModal) { closeStockModal(); return; }
+    var pb = e.target && e.target.closest ? e.target.closest("[data-stock-period]") : null;
+    if (pb && stockCtx) { loadStockChart(pb.getAttribute("data-stock-period")); return; }
+  });
 
   /* ---------- 매수 / 매도 팝업 (v50 · 기준액 체크 v51 · v52 수량 칩 진입) ---------- */
   var tradeCtx = null; // { acc, holding, mode: "buy" | "sell" }
@@ -4435,6 +5103,8 @@ window.__bootPensionViewApp = function () {
 
   try { window.addEventListener("popstate", navHandleMove); } catch (err) {}
   try { window.addEventListener("hashchange", navHandleMove); } catch (err) {}
+  sparkCacheLoad();
+  stockCacheLoad();
   render();
   save();
   syncPricesFromSheet(true);
