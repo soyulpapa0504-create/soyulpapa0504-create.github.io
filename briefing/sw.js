@@ -1,6 +1,6 @@
 /* ☀️ 아침 브리핑 — 서비스워커
-   v21-r2 · 2026-12-22
-   · 화면(HTML 탐색 요청)과 데이터(./market-1y.json·./car-eff.json)는 **네트워크 우선**: 온라인이면 항상 서버의 최신 파일을 받고(HTTP 캐시도 건너뜀),
+   v22-r2 · 2026-12-23
+   · 화면(HTML 탐색 요청)과 데이터(./market-1d.json·./car-eff.json)는 **네트워크 우선**: 온라인이면 항상 서버의 최신 파일을 받고(HTTP 캐시도 건너뜀),
      오프라인일 때만 마지막으로 받아 둔 화면·시세를 보여 줍니다.
    · 아이콘·manifest 같은 정적 파일만 캐시 우선(뒤에서 조용히 갱신)
    · 다른 출처(Apps Script JSONP 등)는 건드리지 않습니다.
@@ -16,12 +16,14 @@
            ‘📰 증시 & 보유 종목 기사’ 제목줄·1줄 요약 제거, 코스피(^KS11) 추가 6종 2×3 대칭 그리드(나스닥·코스피 / 금·인도 / 달러·엔),
            컴팩트 카드(이름+현재값 한 줄·우측 전일%, 그래프 높이 86 → 46으로 절반) — market-1y.json v20, 390×844 한 화면 여백 조정
    · v21: 6시 저장본 고정 — 실시간 liveEv·livePension 오버레이와 5분 자동 갱신·visibilitychange 재요청 제거,
-           각 날짜 아침_브리핑 저장본(d.ev, d.pension)만 표시 · 첫 로딩 stale 캐시 날짜(2026-12-18 등) 버그 수정(userPickedDate) */
-var VERSION = 'v21-r2-2026-12-22';
+           각 날짜 아침_브리핑 저장본(d.ev, d.pension)만 표시 · 첫 로딩 stale 캐시 날짜(2026-12-18 등) 버그 수정(userPickedDate)
+   · v22: 연금/주식 탭 주요증시 6종 그래프 1년 → 1일 기준(./market-1d.json — 1일 장중 points · 전일 종가 점선 기준선 ·
+           선/영역 색은 1일 changePct 기준 · 고/저는 1일 장중 최고/최저 · 좌측 하단 1년 수익률 유지 · 캡션 ‘1일 그래프’) */
+var VERSION = 'v22-r2-2026-12-23';
 var PREFIX = 'briefing-';
 var CACHE = PREFIX + VERSION;
 var LEGACY = [];
-var SHELL = ['index.html', 'market-1y.json', 'car-eff.json', 'manifest.json', 'icon-192.png', 'icon-512.png', '../gagebu/casper.png?v=47', '../gagebu/sorento.png?v=48'];
+var SHELL = ['index.html', 'market-1d.json', 'car-eff.json', 'manifest.json', 'icon-192.png', 'icon-512.png', '../gagebu/casper.png?v=47', '../gagebu/sorento.png?v=48'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
@@ -57,7 +59,7 @@ self.addEventListener('fetch', function (e) {
   if (url.origin !== self.location.origin) return;   /* 외부(Apps Script)는 그대로 통과 */
 
   var isHTML = req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') >= 0;
-  var isData = /\/market-1y\.json$/.test(url.pathname) || /\/car-eff\.json$/.test(url.pathname);
+  var isData = /\/market-1d\.json$/.test(url.pathname) || /\/market-1y\.json$/.test(url.pathname) || /\/car-eff\.json$/.test(url.pathname);
   if (isHTML || isData) {
     e.respondWith(
       fetch(new Request(req.url, { cache: 'no-store', credentials: 'same-origin' }))

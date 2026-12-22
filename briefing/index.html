@@ -312,8 +312,9 @@
   .p-days .chip { font-size: 10.5px; padding: 2px 5px; letter-spacing: -0.04em; }
 
   /* ---------- 7. 증시 ---------- */
-  /* v16 · 주요증시 2열 그리드 + 1년 라인 그래프(실제 고점·저점 점 + 원화 라벨)
-     v20 · 코스피 추가 6종(나스닥·코스피·금·인도·달러·엔) 2×3 대칭 · 컴팩트 카드(이름+현재값 한 줄, 그래프 높이 절반) */
+  /* v16 · 주요증시 2열 그리드 + 라인 그래프(실제 고점·저점 점 + 원화 라벨)
+     v20 · 코스피 추가 6종(나스닥·코스피·금·인도·달러·엔) 2×3 대칭 · 컴팩트 카드(이름+현재값 한 줄, 그래프 높이 절반)
+     v22 · 1일 기준 그래프(1일 장중 points + 전일 종가 점선 기준선, 선 색은 1일 등락률 기준, 좌측 하단 1년 수익률 유지) */
   .mkt-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
   .card.mkt-card { padding: 12px 13px 10px; }
   .mkt { background: #f7f8fa; border-radius: 13px; padding: 7px 9px 6px; min-width: 0; }
@@ -330,8 +331,8 @@
   .mkt-spark .mkt-lbl-lo { fill: #1b64da; }
   .mkt-f { display: flex; align-items: center; gap: 6px; margin-top: 0; font-size: 10.5px; font-weight: 700; line-height: 1.3; color: var(--muted); white-space: nowrap; }
   .mkt-f .mkt-y { font-weight: 800; }
-  .mkt-y.up { color: #d92d3a; }
-  .mkt-y.down { color: #1b64da; }
+  .mkt-y.up { color: #f04452; }
+  .mkt-y.down { color: #3182f6; }
   .news { margin-top: 10px; }
   .nw { padding: 9px 0; border-top: 1px solid var(--line); }
   .nw-t { font-size: 13.2px; font-weight: 800; line-height: 1.4; letter-spacing: -0.01em; }
@@ -454,7 +455,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v21 · 2026-12-22</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v22 · 2026-12-23</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -503,7 +504,7 @@
 
   var CACHE_KEY = 'briefing_cache_v1';
   var CHECK_PREFIX = 'briefing_check_v1_';
-  var state = { dates: [], items: [], idx: -1, selected: '', today: '', serverToday: '', fromCache: false, userPickedDate: false, market1y: null, carEff: null, tab: 'overview' };
+  var state = { dates: [], items: [], idx: -1, selected: '', today: '', serverToday: '', fromCache: false, userPickedDate: false, market1d: null, carEff: null, tab: 'overview' };
   var cbSeq = 0;
 
   var TABS = [
@@ -622,15 +623,16 @@
     render();
   }
 
-  /* v14 · 주요증시 1년 시세(./market-1y.json, v20 코스피 포함 6종) — 날짜별 브리핑과 별개로 최신 1년 그래프를 불러옴 */
-  function loadMarket1y() {
+  /* v14 · 주요증시 시세(코스피 포함 6종) — 날짜별 브리핑과 별개로 최신 그래프를 불러옴
+     v22 · 1년 → 1일 기준: ./market-1d.json(1일 장중 points + 전일 종가 + 1년 수익률 yearChangePct) */
+  function loadMarket1d() {
     if (!window.fetch) return;
-    fetch('./market-1y.json', { cache: 'no-store' }).then(function (r) {
+    fetch('./market-1d.json', { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error('http ' + r.status);
       return r.json();
     }).then(function (j) {
       if (!j || !j.indices || !j.indices.length) return;
-      state.market1y = j;
+      state.market1d = j;
       if (state.tab === 'pension' && state.items.length) render();
     }).catch(function () {});
   }
@@ -652,7 +654,7 @@
   function load(manual) {
     if (state.loading) return;
     state.loading = true;
-    loadMarket1y();
+    loadMarket1d();
     loadCarEff();
     if ($btnRefresh && manual) $btnRefresh.classList.add('spin');
     return jsonp({ action: 'get', days: 14 }, 20000).then(function (r) {
@@ -699,7 +701,7 @@
     var hhmm = gm ? ((gm[1].length < 2 ? '0' + gm[1] : gm[1]) + ':' + gm[2]) : '06:00';
     $syncInfo.textContent = (state.fromCache ? '저장본 · ' : '') + hhmm + ' 기준';
     var latest = state.dates[state.dates.length - 1] || '2026-12-22';
-    $verBadge.textContent = 'v21 · ' + latest;
+    $verBadge.textContent = 'v22 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -781,7 +783,7 @@
     for (var gi = 0; gi < gotos.length; gi++) {
       gotos[gi].addEventListener('click', function () { selectTab(this.getAttribute('data-goto')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v21 · 2026-12-22';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v22 · 2026-12-23';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -1135,9 +1137,10 @@
   }
 
   /* 7. 증시 */
-  /* v14 · 주요증시 1년 라인 그래프(나스닥·금·달러·엔·인도) → v20 · 코스피 추가 6종, 각각 1년 라인 그래프와 함께
+  /* v14 · 주요증시 라인 그래프(나스닥·금·달러·엔·인도) → v20 · 코스피 추가 6종
      배치(2×3 대칭): 나스닥·코스피 / 금·인도 / 달러·엔  (v16: 2열 그리드 · 고점·저점 점과 원화 라벨)
-     데이터: state.market1y(./market-1y.json), 시트 d.market.indices[]에 points가 있으면 그것을 우선. */
+     v22 · 1일 기준 그래프(1일 장중 points · 전일 종가 prevClose 점선 기준선 · 선/영역 색은 1일 changePct 기준 · 좌측 하단 1년 수익률)
+     데이터: state.market1d(./market-1d.json), 시트 d.market.indices[]에 points가 있으면 그것을 우선. */
   var MARKET_SIX = [
     { key: 'nasdaq', name: '나스닥', unit: '' },
     { key: 'kospi', name: '코스피', unit: '' },
@@ -1160,7 +1163,7 @@
     return null;
   }
   function marketList(m) {
-    var saved = (state.market1y && state.market1y.indices) || [];
+    var saved = (state.market1d && state.market1d.indices) || [];
     var byKey = {};
     saved.forEach(function (x) { var k = marketKeyOf(x); if (k) byKey[k] = x; });
     ((m && m.indices) || []).forEach(function (x) {
@@ -1172,7 +1175,7 @@
       var x = byKey[f.key];
       if (x) rows.push({ key: f.key, name: f.name, unit: f.unit, raw: x });
     });
-    return { rows: rows, asOf: (state.market1y && state.market1y.asOf) || '' };
+    return { rows: rows, asOf: (state.market1d && state.market1d.asOf) || '' };
   }
   function fmtDec(v, dec) {
     var n = Number(v);
@@ -1198,16 +1201,22 @@
   function marketSparkSvg(f, x, up) {
     var pts = x && x.points;
     if (!pts || pts.length < 2) return '';
-    /* v20 · 컴팩트 — 높이 86 → 46(약 절반), 고/저 점·라벨은 유지하되 위·아래 여백 확보(잘림 0) */
-    var w = 150, h = 46, padX = 5, padTop = 12, padBot = 13;
-    var n = pts.length, min = Infinity, max = -Infinity, maxIdx = 0, minIdx = 0;
+    /* v20 · 컴팩트 — 높이 86 → 46(약 절반), 고/저 점·라벨은 유지하되 위·아래 여백 확보(잘림 0)
+       v22 · 1일 기준 — y 범위는 points + prevClose(전일 종가) 모두 포함, 전일 종가 얇은 점선 기준선,
+              고/저 점·라벨은 1일 장중 points의 최고/최저 */
+    var w = 150, h = 46, padX = 5, padTop = 13, padBot = 16;
+    var n = pts.length, pMin = Infinity, pMax = -Infinity, maxIdx = 0, minIdx = 0;
     for (var i = 0; i < n; i++) {
       var v = Number(pts[i]);
       if (!isFinite(v)) continue;
-      if (v < min) { min = v; minIdx = i; }
-      if (v > max) { max = v; maxIdx = i; }
+      if (v < pMin) { pMin = v; minIdx = i; }
+      if (v > pMax) { pMax = v; maxIdx = i; }
     }
-    if (!isFinite(min) || !isFinite(max)) return '';
+    if (!isFinite(pMin) || !isFinite(pMax)) return '';
+    var prevClose = (x.prevClose !== undefined && x.prevClose !== null) ? Number(x.prevClose) : NaN;
+    var hasPrev = isFinite(prevClose) && prevClose > 0;
+    var min = hasPrev ? Math.min(pMin, prevClose) : pMin;
+    var max = hasPrev ? Math.max(pMax, prevClose) : pMax;
     var span = (max - min) || 1;
     var plotH = h - padTop - padBot;
     var step = (w - padX * 2) / (n - 1);
@@ -1220,14 +1229,18 @@
     }
     var col = up ? '#f04452' : '#3182f6';
     var gid = 'mktg-' + f.key;
-    var svg = '<svg class="mkt-spark" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + esc(f.name + ' 1년 그래프') + '">'
+    var svg = '<svg class="mkt-spark" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + esc(f.name + ' 1일 그래프') + '">'
       + '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">'
       + '<stop offset="0%" stop-color="' + col + '" stop-opacity="0.22"/>'
       + '<stop offset="100%" stop-color="' + col + '" stop-opacity="0"/>'
       + '</linearGradient></defs>'
-      + '<path d="' + d + ' L' + xs[n - 1].toFixed(1) + ' ' + h + ' L' + xs[0].toFixed(1) + ' ' + h + ' Z" fill="url(#' + gid + ')"/>'
-      + '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>';
-    /* v16 · points 배열의 실제 최고점·최저점에 점 + 라벨(위/아래 띄우고, SVG 경계에서는 좌/우 자동 정렬) */
+      + '<path d="' + d + ' L' + xs[n - 1].toFixed(1) + ' ' + h + ' L' + xs[0].toFixed(1) + ' ' + h + ' Z" fill="url(#' + gid + ')"/>';
+    if (hasPrev) {
+      var yPrev = padTop + plotH * (1 - (prevClose - min) / span);
+      svg += '<line x1="' + padX.toFixed(1) + '" y1="' + yPrev.toFixed(1) + '" x2="' + (w - padX).toFixed(1) + '" y2="' + yPrev.toFixed(1) + '" stroke="#8b95a1" stroke-width="0.9" stroke-dasharray="2.6 2.4" opacity="0.85"/>';
+    }
+    svg += '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>';
+    /* v16 · points 배열의 실제 최고점·최저점에 점 + 라벨(위/아래 띄우고, SVG 경계에서는 좌/우 자동 정렬) — v22 · 1일 장중 최고/최저 */
     if (maxIdx !== minIdx) {
       var fs = 8.2;
       function placeLbl(txt, cx, cy, cls) {
@@ -1238,9 +1251,9 @@
         return '<text class="' + cls + '" x="' + tx.toFixed(1) + '" y="' + cy.toFixed(1) + '" text-anchor="' + anchor + '" font-size="' + fs + '">' + esc(txt) + '</text>';
       }
       svg += '<circle cx="' + xs[maxIdx].toFixed(1) + '" cy="' + ys[maxIdx].toFixed(1) + '" r="2.2" fill="#f04452" stroke="#f7f8fa" stroke-width="1"/>';
-      svg += placeLbl('고 ' + marketExtLabel(f, max), xs[maxIdx], ys[maxIdx] - 3.6, 'mkt-lbl-hi');
+      svg += placeLbl('고 ' + marketExtLabel(f, pMax), xs[maxIdx], ys[maxIdx] - 3.6, 'mkt-lbl-hi');
       svg += '<circle cx="' + xs[minIdx].toFixed(1) + '" cy="' + ys[minIdx].toFixed(1) + '" r="2.2" fill="#3182f6" stroke="#f7f8fa" stroke-width="1"/>';
-      svg += placeLbl('저 ' + marketExtLabel(f, min), xs[minIdx], ys[minIdx] + 9.7, 'mkt-lbl-lo');
+      svg += placeLbl('저 ' + marketExtLabel(f, pMin), xs[minIdx], ys[minIdx] + 9.7, 'mkt-lbl-lo');
     }
     svg += '</svg>';
     return svg;
@@ -1269,9 +1282,9 @@
       + '<span class="mkt-v num' + (f.unit ? ' unit' : '') + '">' + esc(valTxt) + '</span>'
       + (hasChg ? '<span class="mkt-c num ' + dayCls + '">' + (chg > 0 ? '+' : '') + chg.toFixed(2) + '%</span>' : '')
       + '</div>';
-    if (x.points && x.points.length >= 2) h += marketSparkSvg(f, x, !hasYr || yr >= 0);
+    if (x.points && x.points.length >= 2) h += marketSparkSvg(f, x, !hasChg || chg >= 0);
     h += '<div class="mkt-f num">'
-      + (hasYr ? '<span class="mkt-y ' + yrCls + '">1년 ' + (yr > 0 ? '+' : '') + yr.toFixed(2) + '%</span>' : '')
+      + (hasYr ? '<span class="mkt-y ' + yrCls + '">1년 ' + (yr > 0 ? '+' : '') + yr.toFixed(2) + '%</span>' : '')   /* v22 · 1년 수익률 유지 */
       + '</div>';
     h += '</div>';
     return h;
@@ -1285,7 +1298,7 @@
       h += '<div class="mkt-list">';
       ml.rows.forEach(function (r) { h += renderMarketRow(r, r.raw); });
       h += '</div>';
-      if (ml.asOf) h += '<div class="small muted num" style="text-align:right;font-weight:600;margin-top:5px">1년 그래프 · ' + esc(String(ml.asOf).replace(/-/g, '.')) + ' 기준</div>';
+      if (ml.asOf) h += '<div class="small muted num" style="text-align:right;font-weight:600;margin-top:5px">1일 그래프 · ' + esc(String(ml.asOf).replace(/-/g, '.')) + ' 기준</div>';
     }
     if (m.news && m.news.length) {
       h += '<div class="news">';
