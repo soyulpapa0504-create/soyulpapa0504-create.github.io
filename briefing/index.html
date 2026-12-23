@@ -441,6 +441,25 @@
   .w-caution.blue { background: var(--blue-bg); color: #1b54b8; }
   .w-caution b { font-weight: 800; }
 
+  /* ---------- v23 · 🏘️ 계룡 탭 (🏡 하대실·부동산 / 📰 계룡 소식) ---------- */
+  .gy-sec-h { display: flex; align-items: center; gap: 5px; margin: 14px 2px 0; font-size: 13px; font-weight: 800; letter-spacing: -0.01em; color: #333d4b; }
+  .gy-sec-h:first-child { margin-top: 2px; }
+  .gy-sec-h .gy-n { margin-left: auto; font-size: 11px; font-weight: 800; color: var(--muted); }
+  .gy-list { display: flex; flex-direction: column; gap: 7px; margin-top: 7px; }
+  .gy-card { position: relative; display: block; background: var(--card); border-radius: 16px; padding: 11px 13px 10px; box-shadow: 0 1px 2px rgba(17,24,39,0.04); }
+  .gy-card:active { background: #fafbfc; }
+  .gy-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .gy-top .chip { flex: 0 0 auto; font-size: 10.5px; padding: 2px 7px; }
+  .gy-date { flex: 0 0 auto; font-size: 10.5px; font-weight: 700; color: var(--muted); }
+  .gy-src { flex: 0 1 auto; margin-left: auto; min-width: 0; font-size: 10.5px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gy-title { display: block; margin-top: 5px; font-size: 13.8px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.4; color: var(--text); word-break: keep-all; }
+  a.gy-title::after { content: ''; position: absolute; inset: 0; border-radius: 16px; }
+  .gy-title .gy-arrow { margin-left: 3px; font-size: 11px; font-weight: 700; color: var(--muted); }
+  .gy-sum { margin-top: 2px; font-size: 11.8px; color: var(--sub); line-height: 1.5; word-break: keep-all; }
+  .gy-links { display: flex; gap: 14px; margin-top: 11px; padding: 0 3px; }
+  .gy-links a { font-size: 11px; font-weight: 700; color: var(--orange-d); }
+  .gy-empty { background: var(--card); border-radius: 16px; padding: 13px 14px; margin-top: 7px; font-size: 12.5px; font-weight: 600; color: var(--muted); box-shadow: 0 1px 2px rgba(17,24,39,0.04); }
+
   /* ---------- 상태 ---------- */
   .state { padding: 38px 16px; text-align: center; color: var(--sub); font-size: 13.5px; font-weight: 600; }
   .state .big { font-size: 26px; margin-bottom: 6px; }
@@ -455,7 +474,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v22 · 2026-12-23</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v23 · 2026-12-23</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -475,6 +494,7 @@
         <button class="tab" role="tab" aria-selected="false" data-tab="car">🚗 자동차</button>
         <button class="tab" role="tab" aria-selected="false" data-tab="pension">📈 연금/주식</button>
         <button class="tab" role="tab" aria-selected="false" data-tab="ledger">💳 가계부</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="gyeryong">🏘️ 계룡</button>
         <button class="tab" role="tab" aria-selected="false" data-tab="etc">📦 기타</button>
       </div>
     </div>
@@ -514,6 +534,7 @@
     { id: 'car', icon: '🚗', title: '자동차', desc: '캐스퍼·쏘렌토' },
     { id: 'pension', icon: '📈', title: '연금/주식', desc: '실시간 평가액·뉴스' },
     { id: 'ledger', icon: '💳', title: '가계부', desc: '이번 달 예산·결제' },
+    { id: 'gyeryong', icon: '🏘️', title: '계룡', desc: '하대실·부동산 · 계룡 소식' },
     { id: 'etc', icon: '📦', title: '기타', desc: '택배·기타 알림' }
   ];
   var TAB_BY_ID = {};
@@ -701,7 +722,7 @@
     var hhmm = gm ? ((gm[1].length < 2 ? '0' + gm[1] : gm[1]) + ':' + gm[2]) : '06:00';
     $syncInfo.textContent = (state.fromCache ? '저장본 · ' : '') + hhmm + ' 기준';
     var latest = state.dates[state.dates.length - 1] || '2026-12-22';
-    $verBadge.textContent = 'v22 · ' + latest;
+    $verBadge.textContent = 'v23 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -783,7 +804,7 @@
     for (var gi = 0; gi < gotos.length; gi++) {
       gotos[gi].addEventListener('click', function () { selectTab(this.getAttribute('data-goto')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v22 · 2026-12-23';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v23 · 2026-12-23';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -1482,6 +1503,7 @@
       case 'car': return renderCarTab(ctx);
       case 'pension': return renderPensionTab(ctx);
       case 'ledger': return renderLedgerTab(ctx);
+      case 'gyeryong': return renderGyeryongTab(ctx);
       case 'etc': return renderEtcTab(ctx);
       default: return renderOverview(ctx);
     }
@@ -2131,6 +2153,49 @@
     if (ctx.checks.etc.length) h += renderHero(d, ctx.date, ctx.checks.etc, '기타 체크리스트');
     h += renderNotificationsCard(cls.etcNotif, '🔔 일반·기타 알림', '오늘은 해당 항목이 없어요');
     h += renderScheduleCard(cls.etcSched, '🗒️ 기타 일정·메모', undefined, '오늘은 해당 항목이 없어요');
+    return h;
+  }
+
+  /* ---------- 탭 8. 🏘️ 계룡 (v23) — 상단 🏡 하대실·부동산(d.realestate) / 하단 📰 계룡 소식(d.gyeryong) ---------- */
+  var GY_TAG_CLS = { '교통': 'c-blue', '공공기관': 'c-orange', '생활': 'c-green', '행정': 'c-purple', '행사': 'c-red', '하대실': 'c-green', '부동산': 'c-orange', '실거래': 'c-red', '대실': 'c-blue', '임대': 'c-purple' };
+  var GY_LINKS = [
+    { name: '계룡정보', url: 'https://m.cafe.naver.com/ca-fe/gyeryongsity?tc=article' },
+    { name: '계룡아고라', url: 'https://m.cafe.naver.com/ca-fe/gyeryongagora?tc=section_home_my_cafe' }
+  ];
+  function gyList(v) { return Array.isArray(v) ? v : ((v && v.items) || []); }
+  function gyCard(it) {
+    if (!it) return '';
+    var tag = String(it.tag || '');
+    var url = String(it.url || '');
+    var safeUrl = /^https?:\/\//i.test(url) ? esc(url) : '';
+    var h = '<div class="gy-card"><div class="gy-top">'
+      + '<span class="chip ' + (GY_TAG_CLS[tag] || 'c-gray') + '">' + esc(tag || '소식') + '</span>'
+      + (it.date ? '<span class="gy-date num">' + esc(it.date) + '</span>' : '')
+      + (it.source ? '<span class="gy-src">' + esc(it.source) + '</span>' : '')
+      + '</div>';
+    if (safeUrl) h += '<a class="gy-title" href="' + safeUrl + '" target="_blank" rel="noopener">' + esc(it.title || '') + '<span class="gy-arrow">↗</span></a>';
+    else h += '<div class="gy-title">' + esc(it.title || '') + '</div>';
+    if (it.summary) h += '<div class="gy-sum">' + esc(it.summary) + '</div>';
+    h += '</div>';
+    return h;
+  }
+  function gySection(icon, title, arr, emptyTxt) {
+    var h = '<div class="gy-sec-h">' + icon + ' ' + esc(title) + (arr.length ? '<span class="gy-n">' + arr.length + '건</span>' : '') + '</div>';
+    if (!arr.length) return h + '<div class="gy-empty">' + esc(emptyTxt) + '</div>';
+    h += '<div class="gy-list">';
+    arr.forEach(function (it) { h += gyCard(it); });
+    return h + '</div>';
+  }
+  function renderGyeryongTab(ctx) {
+    var d = ctx.d || {};
+    var re = gyList(d.realestate), gy = gyList(d.gyeryong);
+    if (!re.length && !gy.length) return '<div class="gy-empty">오늘 새 계룡 소식이 없어요</div>';
+    var h = '';
+    h += gySection('🏡', '하대실·부동산', re, '오늘 새 부동산 소식이 없어요');
+    h += gySection('📰', '계룡 소식', gy, '오늘 새 계룡 소식이 없어요');
+    h += '<div class="gy-links">';
+    GY_LINKS.forEach(function (l) { h += '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.name) + ' ↗</a>'; });
+    h += '</div>';
     return h;
   }
 
