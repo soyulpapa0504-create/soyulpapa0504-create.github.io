@@ -386,6 +386,10 @@
   .tab.on { background: var(--orange); color: #fff; border-color: var(--orange); box-shadow: 0 2px 6px rgba(255,138,0,0.30); }
   .tab .tab-badge { font-size: 9.5px; font-weight: 800; padding: 1px 5px; border-radius: 6px; background: var(--orange-bg); color: var(--orange-d); line-height: 1.35; }
   .tab.on .tab-badge { background: rgba(255,255,255,0.26); color: #fff; }
+  /* v25 · 🏘️ 계룡 탭 안 읽은 항목 점 */
+  .tab .tab-dot { display: none; width: 6px; height: 6px; border-radius: 50%; background: var(--red); flex: 0 0 auto; }
+  .tab .tab-dot.on { display: inline-block; }
+  .tab.on .tab-dot { background: #fff; }
   .tab-head { display: flex; align-items: center; gap: 7px; margin-top: 13px; padding: 0 3px; }
   .tab-head h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 6px; }
   .tab-head .tab-desc { margin-left: auto; font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; }
@@ -457,6 +461,8 @@
   .gy-src { flex: 0 1 auto; margin-left: auto; min-width: 0; font-size: 10.5px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .gy-title { display: block; margin-top: 5px; font-size: 13.8px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.4; color: var(--text); word-break: keep-all; }
   .gy-cam { margin-left: 4px; font-size: 11px; font-weight: 700; }
+  /* v25 · 계룡 NEW 배지 — 아직 안 열어 본 카드 제목 앞에만 */
+  .gy-new { display: inline-flex; align-items: center; justify-content: center; margin-right: 5px; padding: 1px 5px; border-radius: 999px; background: #f04452; color: #fff; font-size: 9.4px; font-weight: 900; letter-spacing: 0.03em; line-height: 1.35; vertical-align: 1.5px; }
   .gy-sum { margin-top: 2px; font-size: 11.8px; color: var(--sub); line-height: 1.5; word-break: keep-all; }
   .gy-links { display: flex; gap: 14px; margin-top: 11px; padding: 0 3px; }
   .gy-links a { font-size: 11px; font-weight: 700; color: var(--orange-d); }
@@ -475,6 +481,10 @@
   .gy-modal-detail { margin-top: 12px; font-size: 13.2px; line-height: 1.62; color: #333d4b; font-weight: 500; white-space: pre-line; word-break: keep-all; }
   .gy-modal-list { margin: 12px 0 0; padding-left: 17px; font-size: 13.2px; line-height: 1.62; color: #333d4b; font-weight: 500; word-break: keep-all; }
   .gy-modal-list li { margin: 0 0 5px; }
+  /* v25 · 핵심 요약(detail) 아래 코멘트 박스 — item.comment 있을 때만 */
+  .gy-comment { margin-top: 12px; padding: 11px 12px 10px; border-radius: 12px; background: #fff8f1; border: 1px solid #ffe3c2; }
+  .gy-comment-h { font-size: 11.5px; font-weight: 800; color: #b45309; letter-spacing: -0.01em; }
+  .gy-comment-b { margin-top: 5px; font-size: 13px; line-height: 1.58; color: #333d4b; font-weight: 600; white-space: pre-line; word-break: keep-all; }
   .gy-modal-foot { display: flex; gap: 8px; padding: 10px 16px 14px; border-top: 1px solid var(--line); background: #fff; }
   .gy-btn { flex: 1 1 0; height: 44px; border-radius: 12px; font-size: 13.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
   .gy-btn:active { opacity: 0.8; }
@@ -519,7 +529,7 @@
         <button class="tab" role="tab" aria-selected="false" data-tab="car">🚗 자동차</button>
         <button class="tab" role="tab" aria-selected="false" data-tab="pension">📈 연금/주식</button>
         <button class="tab" role="tab" aria-selected="false" data-tab="ledger">💳 가계부</button>
-        <button class="tab" role="tab" aria-selected="false" data-tab="gyeryong">🏘️ 계룡</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="gyeryong">🏘️ 계룡<span class="tab-dot" id="gyTabDot" aria-hidden="true"></span></button>
         <button class="tab" role="tab" aria-selected="false" data-tab="etc">📦 기타</button>
       </div>
     </div>
@@ -793,6 +803,7 @@
       btns[i].classList.toggle('on', on);
       btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
     }
+    updateGyTabDot();   /* v25 · 계룡 안 읽은 항목 점 */
   }
   function scrollTopSmooth() {
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
@@ -2243,6 +2254,42 @@
   ];
   function gyList(v) { return Array.isArray(v) ? v : ((v && v.items) || []); }
   var GY_CUR = { re: [], gy: [] };
+  /* v25 · 🏘️ 계룡 NEW — 아직 카드를 열어 보지 않은 항목 표시(localStorage briefing_gyeryong_read_v1)
+     키 = url|title — 카페 홈 링크·인용 기사처럼 여러 항목이 같은 url을 쓰는 경우가 있어 title을 함께 넣어 고유하게 구분 */
+  var GY_READ_KEY = 'briefing_gyeryong_read_v1';
+  function gyReadKey(it) {
+    var u = String((it && it.url) || '').trim(), t = String((it && it.title) || '').trim();
+    if (!u && !t) return '';
+    return (u ? u + '|' : '') + t;
+  }
+  function gyReadMap() {
+    try { var m = JSON.parse(localStorage.getItem(GY_READ_KEY) || '{}'); return (m && typeof m === 'object') ? m : {}; } catch (e) { return {}; }
+  }
+  function gyIsUnread(it) {
+    var k = gyReadKey(it);
+    if (!k) return false;
+    return !gyReadMap()[k];
+  }
+  function gyMarkRead(it) {
+    var k = gyReadKey(it);
+    if (!k) return;
+    var m = gyReadMap();
+    if (m[k]) return;
+    m[k] = Date.now();
+    try { localStorage.setItem(GY_READ_KEY, JSON.stringify(m)); } catch (e) {}
+  }
+  function gyUnreadCount(d) {
+    var n = 0;
+    gyList(d && d.realestate).forEach(function (it) { if (gyIsUnread(it)) n++; });
+    gyList(d && d.gyeryong).forEach(function (it) { if (gyIsUnread(it)) n++; });
+    return n;
+  }
+  function updateGyTabDot() {
+    var dot = document.getElementById('gyTabDot');
+    if (!dot) return;
+    var cur = currentItem();
+    dot.classList.toggle('on', !!(cur && gyUnreadCount(cur.data || {}) > 0));
+  }
   function gyImgs(it) {
     var out = [];
     if (it && Array.isArray(it.images)) {
@@ -2260,13 +2307,14 @@
     if (!it) return '';
     var tag = String(it.tag || '');
     var hasImg = gyImgs(it).length > 0;
+    var isNew = gyIsUnread(it);
     var h = '<button type="button" class="gy-card" data-gy="' + esc(key) + '" aria-haspopup="dialog">'
       + '<div class="gy-top">'
       + '<span class="chip ' + (GY_TAG_CLS[tag] || 'c-gray') + '">' + esc(tag || '소식') + '</span>'
       + (it.date ? '<span class="gy-date num">' + esc(it.date) + '</span>' : '')
       + (it.source ? '<span class="gy-src">' + esc(it.source) + '</span>' : '')
       + '</div>'
-      + '<span class="gy-title">' + esc(it.title || '') + (hasImg ? '<span class="gy-cam" aria-label="사진 있음">📷</span>' : '') + '</span>'
+      + '<span class="gy-title">' + (isNew ? '<span class="gy-new">NEW</span>' : '') + esc(it.title || '') + (hasImg ? '<span class="gy-cam" aria-label="사진 있음">📷</span>' : '') + '</span>'
       + (it.summary ? '<div class="gy-sum">' + esc(it.summary) + '</div>' : '')
       + '</button>';
     return h;
@@ -2315,6 +2363,14 @@
     var arr = p[0] === 're' ? GY_CUR.re : GY_CUR.gy;
     var it = arr[parseInt(p[1], 10)];
     if (!it || !$gyModal || !$gyModalBox) return;
+    /* v25 · 카드를 여는 순간 읽음 처리 → 이 카드의 NEW 배지·계룡 탭 점 즉시 제거 */
+    if (gyIsUnread(it)) {
+      gyMarkRead(it);
+      var ce = $app.querySelector('.gy-card[data-gy="' + key + '"]');
+      var nb = ce ? ce.querySelector('.gy-new') : null;
+      if (nb && nb.parentNode) nb.parentNode.removeChild(nb);
+      updateGyTabDot();
+    }
     var tag = String(it.tag || '');
     var url = String(it.url || '');
     var safeUrl = /^https?:\/\//i.test(url) ? url : '';
@@ -2332,6 +2388,11 @@
         + (im.caption ? '<div class="gy-modal-cap">' + esc(im.caption) + '</div>' : '');
     });
     h += gyDetailHtml(it);
+    /* v25 · 내 코멘트 박스(item.comment) — 비어 있으면 숨김 */
+    var cm = String((it && it.comment) || '').trim();
+    if (cm) {
+      h += '<div class="gy-comment"><div class="gy-comment-h">💬 코멘트 · 내게 미치는 영향</div><div class="gy-comment-b">' + esc(cm) + '</div></div>';
+    }
     h += '</div><div class="gy-modal-foot">'
       + (safeUrl ? '<a class="gy-btn gy-btn-sub" href="' + esc(safeUrl) + '" target="_blank" rel="noopener">원문 보기 ↗</a>' : '')
       + '<button type="button" class="gy-btn gy-btn-main" id="gyModalClose">닫기</button>'
