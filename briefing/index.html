@@ -446,19 +446,41 @@
   .gy-sec-h:first-child { margin-top: 2px; }
   .gy-sec-h .gy-n { margin-left: auto; font-size: 11px; font-weight: 800; color: var(--muted); }
   .gy-list { display: flex; flex-direction: column; gap: 7px; margin-top: 7px; }
-  .gy-card { position: relative; display: block; background: var(--card); border-radius: 16px; padding: 11px 13px 10px; box-shadow: 0 1px 2px rgba(17,24,39,0.04); }
+  .gy-card { width: 100%; position: relative; display: block; text-align: left; background: var(--card); border-radius: 16px; padding: 11px 13px 10px; box-shadow: 0 1px 2px rgba(17,24,39,0.04); }
   .gy-card:active { background: #fafbfc; }
   .gy-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .gy-top .chip { flex: 0 0 auto; font-size: 10.5px; padding: 2px 7px; }
   .gy-date { flex: 0 0 auto; font-size: 10.5px; font-weight: 700; color: var(--muted); }
   .gy-src { flex: 0 1 auto; margin-left: auto; min-width: 0; font-size: 10.5px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .gy-title { display: block; margin-top: 5px; font-size: 13.8px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.4; color: var(--text); word-break: keep-all; }
-  a.gy-title::after { content: ''; position: absolute; inset: 0; border-radius: 16px; }
-  .gy-title .gy-arrow { margin-left: 3px; font-size: 11px; font-weight: 700; color: var(--muted); }
+  .gy-cam { margin-left: 4px; font-size: 11px; font-weight: 700; }
   .gy-sum { margin-top: 2px; font-size: 11.8px; color: var(--sub); line-height: 1.5; word-break: keep-all; }
   .gy-links { display: flex; gap: 14px; margin-top: 11px; padding: 0 3px; }
   .gy-links a { font-size: 11px; font-weight: 700; color: var(--orange-d); }
   .gy-empty { background: var(--card); border-radius: 16px; padding: 13px 14px; margin-top: 7px; font-size: 12.5px; font-weight: 600; color: var(--muted); box-shadow: 0 1px 2px rgba(17,24,39,0.04); }
+
+  /* ---------- v24 · 계룡 카드 앱 내 중앙 팝업 ---------- */
+  .gy-modal { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(17,24,39,0.55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+  .gy-modal.open { display: flex; }
+  .gy-modal-box { width: 100%; max-width: 440px; max-height: 82vh; background: #fff; border-radius: 20px; box-shadow: 0 18px 50px rgba(0,0,0,0.28); position: relative; overflow: hidden; display: flex; flex-direction: column; }
+  .gy-modal-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 16px 16px 8px; }
+  .gy-modal-top { padding-right: 36px; }
+  .gy-modal-x { position: absolute; top: 11px; right: 11px; z-index: 2; width: 30px; height: 30px; border-radius: 50%; background: #f2f4f6; color: #4e5968; font-size: 14px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+  .gy-modal-title { margin: 9px 0 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.38; color: var(--text); word-break: keep-all; }
+  .gy-modal-img { display: block; width: 100%; height: auto; border-radius: 10px; margin-top: 12px; background: #f2f4f6; cursor: zoom-in; }
+  .gy-modal-cap { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-top: 4px; line-height: 1.4; word-break: keep-all; }
+  .gy-modal-detail { margin-top: 12px; font-size: 13.2px; line-height: 1.62; color: #333d4b; font-weight: 500; white-space: pre-line; word-break: keep-all; }
+  .gy-modal-list { margin: 12px 0 0; padding-left: 17px; font-size: 13.2px; line-height: 1.62; color: #333d4b; font-weight: 500; word-break: keep-all; }
+  .gy-modal-list li { margin: 0 0 5px; }
+  .gy-modal-foot { display: flex; gap: 8px; padding: 10px 16px 14px; border-top: 1px solid var(--line); background: #fff; }
+  .gy-btn { flex: 1 1 0; height: 44px; border-radius: 12px; font-size: 13.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+  .gy-btn:active { opacity: 0.8; }
+  .gy-btn-sub { background: #f2f4f6; color: #333d4b; }
+  .gy-btn-main { background: var(--orange); color: #fff; }
+  .gy-lightbox { position: fixed; inset: 0; z-index: 110; display: none; align-items: center; justify-content: center; padding: 12px; background: rgba(0,0,0,0.9); }
+  .gy-lightbox.open { display: flex; }
+  .gy-lightbox img { max-width: 100%; max-height: 86vh; border-radius: 8px; object-fit: contain; }
+  .gy-lightbox-cap { position: absolute; bottom: 16px; left: 16px; right: 16px; text-align: center; color: #d1d6db; font-size: 11.5px; font-weight: 600; line-height: 1.4; }
 
   /* ---------- 상태 ---------- */
   .state { padding: 38px 16px; text-align: center; color: var(--sub); font-size: 13.5px; font-weight: 600; }
@@ -474,7 +496,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v23 · 2026-12-23</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v24 · 2026-12-23</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -506,6 +528,8 @@
 </main>
 <div class="footer wrap" id="footer"></div>
 <div class="toast" id="toast"></div>
+<div class="gy-modal" id="gyModal" role="dialog" aria-modal="true" aria-labelledby="gyModalTitle"><div class="gy-modal-box" id="gyModalBox"></div></div>
+<div class="gy-lightbox" id="gyLightbox" role="dialog" aria-modal="true" aria-label="이미지 크게 보기"><img id="gyLightboxImg" src="" alt=""><div class="gy-lightbox-cap" id="gyLightboxCap"></div></div>
 
 <script>
 (function () {
@@ -722,7 +746,7 @@
     var hhmm = gm ? ((gm[1].length < 2 ? '0' + gm[1] : gm[1]) + ':' + gm[2]) : '06:00';
     $syncInfo.textContent = (state.fromCache ? '저장본 · ' : '') + hhmm + ' 기준';
     var latest = state.dates[state.dates.length - 1] || '2026-12-22';
-    $verBadge.textContent = 'v23 · ' + latest;
+    $verBadge.textContent = 'v24 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -785,6 +809,7 @@
   }
   function render() {
     updateTabBar();
+    closeGyModal(); closeGyLightbox();
     var item = currentItem();
     if (!item) {
       $app.innerHTML = '<div class="card state"><div class="big">☀️</div>이 날짜에는 저장된 브리핑이 없어요.<br><span class="small muted">날짜를 옮겨 보거나 오늘 버튼을 눌러 주세요.</span></div>';
@@ -804,7 +829,7 @@
     for (var gi = 0; gi < gotos.length; gi++) {
       gotos[gi].addEventListener('click', function () { selectTab(this.getAttribute('data-goto')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v23 · 2026-12-23';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v24 · 2026-12-23';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -2163,41 +2188,138 @@
     { name: '계룡아고라', url: 'https://m.cafe.naver.com/ca-fe/gyeryongagora?tc=section_home_my_cafe' }
   ];
   function gyList(v) { return Array.isArray(v) ? v : ((v && v.items) || []); }
-  function gyCard(it) {
+  var GY_CUR = { re: [], gy: [] };
+  function gyImgs(it) {
+    var out = [];
+    if (it && Array.isArray(it.images)) {
+      it.images.forEach(function (im) {
+        if (typeof im === 'string') { if (im) out.push({ src: im, caption: '' }); }
+        else if (im && im.src) out.push({ src: String(im.src), caption: String(im.caption || '') });
+      });
+    } else if (it && it.image) {
+      if (typeof it.image === 'string') out.push({ src: it.image, caption: '' });
+      else if (it.image.src) out.push({ src: String(it.image.src), caption: String(it.image.caption || '') });
+    }
+    return out.filter(function (x) { return /^(https?:\/\/|\/|\.\/|\.\.\/|img\/)/i.test(x.src); });
+  }
+  function gyCard(it, key) {
     if (!it) return '';
     var tag = String(it.tag || '');
-    var url = String(it.url || '');
-    var safeUrl = /^https?:\/\//i.test(url) ? esc(url) : '';
-    var h = '<div class="gy-card"><div class="gy-top">'
+    var hasImg = gyImgs(it).length > 0;
+    var h = '<button type="button" class="gy-card" data-gy="' + esc(key) + '" aria-haspopup="dialog">'
+      + '<div class="gy-top">'
       + '<span class="chip ' + (GY_TAG_CLS[tag] || 'c-gray') + '">' + esc(tag || '소식') + '</span>'
       + (it.date ? '<span class="gy-date num">' + esc(it.date) + '</span>' : '')
       + (it.source ? '<span class="gy-src">' + esc(it.source) + '</span>' : '')
-      + '</div>';
-    if (safeUrl) h += '<a class="gy-title" href="' + safeUrl + '" target="_blank" rel="noopener">' + esc(it.title || '') + '<span class="gy-arrow">↗</span></a>';
-    else h += '<div class="gy-title">' + esc(it.title || '') + '</div>';
-    if (it.summary) h += '<div class="gy-sum">' + esc(it.summary) + '</div>';
-    h += '</div>';
+      + '</div>'
+      + '<span class="gy-title">' + esc(it.title || '') + (hasImg ? '<span class="gy-cam" aria-label="사진 있음">📷</span>' : '') + '</span>'
+      + (it.summary ? '<div class="gy-sum">' + esc(it.summary) + '</div>' : '')
+      + '</button>';
     return h;
   }
-  function gySection(icon, title, arr, emptyTxt) {
+  function gySection(icon, title, arr, emptyTxt, prefix) {
     var h = '<div class="gy-sec-h">' + icon + ' ' + esc(title) + (arr.length ? '<span class="gy-n">' + arr.length + '건</span>' : '') + '</div>';
     if (!arr.length) return h + '<div class="gy-empty">' + esc(emptyTxt) + '</div>';
     h += '<div class="gy-list">';
-    arr.forEach(function (it) { h += gyCard(it); });
+    arr.forEach(function (it, i) { h += gyCard(it, prefix + ':' + i); });
     return h + '</div>';
   }
   function renderGyeryongTab(ctx) {
     var d = ctx.d || {};
     var re = gyList(d.realestate), gy = gyList(d.gyeryong);
+    GY_CUR = { re: re, gy: gy };
     if (!re.length && !gy.length) return '<div class="gy-empty">오늘 새 계룡 소식이 없어요</div>';
     var h = '';
-    h += gySection('🏡', '하대실·부동산', re, '오늘 새 부동산 소식이 없어요');
-    h += gySection('📰', '계룡 소식', gy, '오늘 새 계룡 소식이 없어요');
+    h += gySection('🏡', '하대실·부동산', re, '오늘 새 부동산 소식이 없어요', 're');
+    h += gySection('📰', '계룡 소식', gy, '오늘 새 계룡 소식이 없어요', 'gy');
     h += '<div class="gy-links">';
     GY_LINKS.forEach(function (l) { h += '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.name) + ' ↗</a>'; });
     h += '</div>';
     return h;
   }
+
+  /* v24 · 계룡 카드 클릭 → 앱 내 중앙 팝업(광고 없는 본문 + 핵심 이미지) */
+  var $gyModal = document.getElementById('gyModal');
+  var $gyModalBox = document.getElementById('gyModalBox');
+  var $gyLightbox = document.getElementById('gyLightbox');
+  var $gyLightboxImg = document.getElementById('gyLightboxImg');
+  var $gyLightboxCap = document.getElementById('gyLightboxCap');
+  function gyDetailHtml(it) {
+    var d = it && it.detail;
+    if (Array.isArray(d)) {
+      var lis = '';
+      d.forEach(function (x) { var t = String(x === null || x === undefined ? '' : x).trim(); if (t) lis += '<li>' + esc(t) + '</li>'; });
+      if (lis) return '<ul class="gy-modal-list">' + lis + '</ul>';
+    } else if (typeof d === 'string' && d.trim()) {
+      return '<div class="gy-modal-detail">' + esc(d.trim()) + '</div>';
+    }
+    if (it && it.summary) return '<div class="gy-modal-detail">' + esc(it.summary) + '</div>';
+    return '';
+  }
+  function openGyModal(key) {
+    var p = String(key || '').split(':');
+    var arr = p[0] === 're' ? GY_CUR.re : GY_CUR.gy;
+    var it = arr[parseInt(p[1], 10)];
+    if (!it || !$gyModal || !$gyModalBox) return;
+    var tag = String(it.tag || '');
+    var url = String(it.url || '');
+    var safeUrl = /^https?:\/\//i.test(url) ? url : '';
+    var imgs = gyImgs(it);
+    var h = '<button type="button" class="gy-modal-x" id="gyModalX" aria-label="닫기">✕</button>'
+      + '<div class="gy-modal-scroll">'
+      + '<div class="gy-top gy-modal-top">'
+      + '<span class="chip ' + (GY_TAG_CLS[tag] || 'c-gray') + '">' + esc(tag || '소식') + '</span>'
+      + (it.date ? '<span class="gy-date num">' + esc(it.date) + '</span>' : '')
+      + (it.source ? '<span class="gy-src">' + esc(it.source) + '</span>' : '')
+      + '</div>'
+      + '<h3 class="gy-modal-title" id="gyModalTitle">' + esc(it.title || '') + '</h3>';
+    imgs.forEach(function (im, i) {
+      h += '<img class="gy-modal-img" src="' + esc(im.src) + '" alt="' + esc(im.caption || it.title || '') + '" data-gyi="' + i + '">'
+        + (im.caption ? '<div class="gy-modal-cap">' + esc(im.caption) + '</div>' : '');
+    });
+    h += gyDetailHtml(it);
+    h += '</div><div class="gy-modal-foot">'
+      + (safeUrl ? '<a class="gy-btn gy-btn-sub" href="' + esc(safeUrl) + '" target="_blank" rel="noopener">원문 보기 ↗</a>' : '')
+      + '<button type="button" class="gy-btn gy-btn-main" id="gyModalClose">닫기</button>'
+      + '</div>';
+    $gyModalBox.innerHTML = h;
+    $gyModal.classList.add('open');
+    try { document.body.style.overflow = 'hidden'; } catch (e) {}
+    var xb = document.getElementById('gyModalX');
+    var cb = document.getElementById('gyModalClose');
+    if (xb) xb.addEventListener('click', closeGyModal);
+    if (cb) cb.addEventListener('click', closeGyModal);
+    var imgEls = $gyModalBox.querySelectorAll('.gy-modal-img');
+    for (var i = 0; i < imgEls.length; i++) {
+      imgEls[i].addEventListener('click', function () { openGyLightbox(imgs[parseInt(this.getAttribute('data-gyi'), 10)]); });
+    }
+    var sc = $gyModalBox.querySelector('.gy-modal-scroll');
+    if (sc) sc.scrollTop = 0;
+  }
+  function closeGyModal() {
+    if (!$gyModal) return;
+    $gyModal.classList.remove('open');
+    try { document.body.style.overflow = ''; } catch (e) {}
+  }
+  function openGyLightbox(im) {
+    if (!im || !$gyLightbox || !$gyLightboxImg) return;
+    $gyLightboxImg.src = im.src;
+    $gyLightboxImg.alt = im.caption || '';
+    $gyLightboxCap.textContent = im.caption || '';
+    $gyLightbox.classList.add('open');
+  }
+  function closeGyLightbox() { if ($gyLightbox) $gyLightbox.classList.remove('open'); }
+  if ($gyModal) {
+    $gyModal.addEventListener('click', function (e) { if (e.target === $gyModal) closeGyModal(); });
+  }
+  if ($gyLightbox) {
+    $gyLightbox.addEventListener('click', function () { closeGyLightbox(); });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' && e.key !== 'Esc') return;
+    if ($gyLightbox && $gyLightbox.classList.contains('open')) { closeGyLightbox(); return; }
+    if ($gyModal && $gyModal.classList.contains('open')) closeGyModal();
+  });
 
   /* ================= 이벤트 ================= */
   function stepDate(delta, viaSwipe) {
@@ -2223,6 +2345,12 @@
     updateBar(); render(); window.scrollTo(0, 0);
   });
   $btnRefresh.addEventListener('click', function () { load(true); });
+  if ($app) {
+    $app.addEventListener('click', function (e) {
+      var card = e.target && e.target.closest ? e.target.closest('.gy-card') : null;
+      if (card) openGyModal(card.getAttribute('data-gy'));
+    });
+  }
   if ($tabBar) {
     $tabBar.addEventListener('click', function (e) {
       var btn = e.target.closest ? e.target.closest('.tab') : null;
@@ -2251,6 +2379,7 @@
   var swipe2 = null;   /* 2핑거 추적: 시작 평균 좌표(x,y)와 마지막 평균 좌표(lastX,lastY) */
   function inSwipeZone(t) {
     if (!t || !t.closest) return true;
+    if (t.closest('.gy-modal') || t.closest('.gy-lightbox')) return false;   /* v24: 팝업 위에서는 탭/날짜 스와이프 차단 */
     return !t.closest('.topbar');   /* 상단 탭 바·상단 버튼 영역은 제스처 대상에서 제외 */
   }
   function twoAvg(e) {
