@@ -205,7 +205,10 @@
   .car-col { min-width: 0; display: flex; flex-direction: column; }
   .car-col.casper { padding-right: 7px; }
   .car-col.sorento { padding-left: 7px; border-left: 1px solid var(--line); }
-  .car-n { font-size: 13px; font-weight: 800; letter-spacing: -0.01em; color: #333d4b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .car-n { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 13px; font-weight: 800; letter-spacing: -0.01em; color: #333d4b; }
+  .car-n-t { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* v25 · 충전중/충전완료 배지 — 이름 줄 높이를 키우지 않게 작게 */
+  .car-n .chip { flex: 0 0 auto; font-size: 9.4px; padding: 1px 5px; border-radius: 6px; line-height: 1.3; letter-spacing: -0.03em; }
   .car-photo { height: 84px; margin: 3px 0 5px; display: flex; align-items: center; justify-content: center; background: transparent; border: none; box-shadow: none; padding: 0; overflow: visible; }
   .car-photo img { display: block; width: 100%; height: 100%; object-fit: contain; background: transparent; border: none; box-shadow: none; padding: 0; }
   /* v17 · 실제 불투명 차체 너비가 쏘렌토의 80%가 되도록 보정 — 캐스퍼 alpha>10 bbox 293×186/300×192, 쏘렌토 295×159/300×161.
@@ -496,7 +499,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v24 · 2026-12-23</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v25 · 2026-12-23</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -548,7 +551,7 @@
 
   var CACHE_KEY = 'briefing_cache_v1';
   var CHECK_PREFIX = 'briefing_check_v1_';
-  var state = { dates: [], items: [], idx: -1, selected: '', today: '', serverToday: '', fromCache: false, userPickedDate: false, market1d: null, carEff: null, tab: 'overview' };
+  var state = { dates: [], items: [], idx: -1, selected: '', today: '', serverToday: '', fromCache: false, userPickedDate: false, liveEv: null, liveDate: '', market1d: null, carEff: null, tab: 'overview' };
   var cbSeq = 0;
 
   var TABS = [
@@ -658,7 +661,19 @@
     state.serverToday = String(r && r.now ? r.now.slice(0, 10) : '') || todayStr();
     state.fromCache = !!fromCache;
     var latestItem = state.items.length ? state.items[state.items.length - 1] : null;
-    if (!fromCache) saveLastEv(latestItem && latestItem.data ? latestItem.data.ev : null, null);   /* v16 · 위젯 오독 순간에 대비해 마지막 정상 차량 저장값 — v21 · 6시 저장본 기준, 오독값은 저장하지 않음 */
+    /* v25 · 자동차 탭 전용 실시간 차량_상태 — 서버 응답(비캐시)의 liveEv만 메모리에 둔다(오프라인 캐시에는 저장하지 않음).
+       다른 탭은 v21~v24 그대로 각 날짜 06:00 저장본(d.ev·d.pension)만 쓴다. */
+    if (!fromCache) {
+      var snapEv = latestItem && latestItem.data ? latestItem.data.ev : null;
+      var le = (r && r.liveEv) ? r.liveEv : ((latestItem && latestItem.liveEv) ? latestItem.liveEv : null);
+      state.liveEv = (le && (le.casper || le.sorento)) ? le : null;
+      state.liveDate = state.liveEv ? String((r && r.liveDate) || (r && r.now ? r.now.slice(0, 10) : '') || '') : '';
+      /* v16/v19 · 위젯 오독 순간에 대비해 마지막 정상 차량 저장값 — 실시간 값(있으면)을 6시 저장본 기준으로 검증해 저장, 오독값은 저장하지 않음 */
+      saveLastEv(state.liveEv || snapEv, snapEv);
+      lastLiveAt = Date.now();
+    } else {
+      state.liveEv = null; state.liveDate = '';   /* 캐시 저장본만 보일 때는 실시간 값 없음 → 자동차 탭도 그 날짜 6시 저장본 */
+    }
     /* v21 · 사용자가 직접 날짜를 고르지 않았으면 캐시→서버 전환 때도 항상 오늘/최신 저장 날짜로 자동 전환 */
     if (!state.userPickedDate || state.dates.indexOf(state.selected) < 0) {
       state.selected = pickDefaultDate();
@@ -719,6 +734,26 @@
     });
   }
 
+  /* v25 · 🚗 자동차 탭 실시간 차량_상태 — 앱이 60초 이상 백그라운드였다가 다시 앞으로 올 때(앱을 다시 열 때) liveEv만 조용히 갱신.
+     다른 탭의 06:00 저장본(state.items·serverToday·selected)은 건드리지 않는다. 화면은 자동차 탭일 때만 다시 그림. */
+  var lastLiveAt = 0;
+  function refreshLiveEv() {
+    if (state.loading) return;
+    jsonp({ action: 'get', days: 1 }, 15000).then(function (r) {
+      var le = r && r.liveEv;
+      if (!le || (!le.casper && !le.sorento)) return;
+      state.liveEv = le;
+      state.liveDate = String((r && r.liveDate) || (r && r.now ? r.now.slice(0, 10) : '') || '');
+      lastLiveAt = Date.now();
+      if (state.tab === 'car') render();
+    }).catch(function () {});
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible') return;
+    if (Date.now() - lastLiveAt < 60 * 1000) return;
+    refreshLiveEv();
+  });
+
   function renderError(err) {
     if (state.items.length) return false;
     $app.innerHTML = '<div class="card state"><div class="big">☀️</div>브리핑을 불러오지 못했어요.<br><span class="small muted">' + esc(err && err.message ? err.message : 'network') + '</span><br><button id="btnRetry">다시 불러오기</button></div>';
@@ -746,7 +781,7 @@
     var hhmm = gm ? ((gm[1].length < 2 ? '0' + gm[1] : gm[1]) + ':' + gm[2]) : '06:00';
     $syncInfo.textContent = (state.fromCache ? '저장본 · ' : '') + hhmm + ' 기준';
     var latest = state.dates[state.dates.length - 1] || '2026-12-22';
-    $verBadge.textContent = 'v24 · ' + latest;
+    $verBadge.textContent = 'v25 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -807,6 +842,22 @@
     var ev = sanitizeEv(evRaw, d, isLatest, true);
     return { item: item, date: item.date, d: d, isLatest: isLatest, evRaw: evRaw, ev: ev, fromCache: state.fromCache, cls: classifyData(d), checks: classifyChecks(d.checklist) };
   }
+  /* v25 · 🚗 자동차 탭 전용 실시간 차량_상태 복원 — 오늘 날짜이고 서버가 준 실시간 값(liveEv · liveDate=오늘)이 있을 때만
+     06:00 저장본(d.ev) 대신 liveEv로 차량 상태를 보여 준다. 과거 날짜·오프라인 저장본·다른 탭은 v21~v24 그대로 6시 저장본 고정.
+     · odo(누적 주행거리)는 liveEv에 없으므로 computeOil이 d.ev의 odo(쏘렌토 84,918 · 캐스퍼 13,721)를 그대로 쓴다(중복 가산 없음)
+     · v19 오독 방어(sanitizeEv)는 실시간 값에도 적용 — 직전 정상값은 오늘 6시 저장본(d.ev) → 이전 날짜 → 마지막 정상값 순(skipSelf=false) */
+  function buildCarCtx(ctx) {
+    var liveOk = !!(state.liveEv && (state.liveEv.casper || state.liveEv.sorento) && ctx.item && ctx.item.date === state.serverToday && state.liveDate === state.serverToday);
+    if (!liveOk) return ctx;
+    var evRaw = state.liveEv;
+    var ev = sanitizeEv(evRaw, ctx.d, ctx.isLatest, false);
+    var out = {};
+    for (var k in ctx) if (Object.prototype.hasOwnProperty.call(ctx, k)) out[k] = ctx[k];
+    out.evRaw = evRaw;
+    out.ev = ev;
+    out.evLive = true;
+    return out;
+  }
   function render() {
     updateTabBar();
     closeGyModal(); closeGyLightbox();
@@ -829,7 +880,7 @@
     for (var gi = 0; gi < gotos.length; gi++) {
       gotos[gi].addEventListener('click', function () { selectTab(this.getAttribute('data-goto')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v24 · 2026-12-23';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v25 · 2026-12-23';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -1525,7 +1576,7 @@
     switch (state.tab) {
       case 'work': return renderWorkTab(ctx);
       case 'weather': return renderWeatherTab(ctx);
-      case 'car': return renderCarTab(ctx);
+      case 'car': return renderCarTab(buildCarCtx(ctx));
       case 'pension': return renderPensionTab(ctx);
       case 'ledger': return renderLedgerTab(ctx);
       case 'gyeryong': return renderGyeryongTab(ctx);
@@ -2016,9 +2067,10 @@
     var oil = computeOil(d, ctx.ev);
     var cLive = ev.casper || null, sLive = ev.sorento || null;
     var cSafe = safe.casper || {};
-    var cb = carField(ev, d, 'casper', 'battery', ctx.isLatest, true);
-    var ck = carField(ev, d, 'casper', 'rangeKm', ctx.isLatest, true);
-    var sk = carField(ev, d, 'sorento', 'rangeKm', ctx.isLatest, true);
+    var skipSelf = !ctx.evLive;   /* v25 · 실시간 값이면 오늘 6시 저장본(d.ev)을 직전 정상값으로 써서 오독 방어 */
+    var cb = carField(ev, d, 'casper', 'battery', ctx.isLatest, skipSelf);
+    var ck = carField(ev, d, 'casper', 'rangeKm', ctx.isLatest, skipSelf);
+    var sk = carField(ev, d, 'sorento', 'rangeKm', ctx.isLatest, skipSelf);
     var cObj = {
       name: (cLive && cLive.name) || '캐스퍼 Electric', battery: cb.val, rangeKm: ck.val,
       widgetTime: cLive && cLive.widgetTime, updatedAt: cLive && cLive.updatedAt,
@@ -2057,8 +2109,8 @@
     }
     h += '<div class="car-grid">';
     var effMonth = String(ctx.date || '').slice(0, 7);
-    h += renderCarCol('casper', cObj, oil, { battery: cb.val, rangeKm: ck.val, badZero: cb.badZero || ck.badZero, fromCache: ctx.fromCache, eff: carEffFor(effMonth, 'casper') });
-    h += renderCarCol('sorento', sObj, oil, { battery: null, rangeKm: sk.val, badZero: sk.badZero, fromCache: ctx.fromCache, eff: carEffFor(effMonth, 'sorento') });
+    h += renderCarCol('casper', cObj, oil, { battery: cb.val, rangeKm: ck.val, badZero: cb.badZero || ck.badZero, fromCache: ctx.fromCache, live: !!ctx.evLive, eff: carEffFor(effMonth, 'casper') });
+    h += renderCarCol('sorento', sObj, oil, { battery: null, rangeKm: sk.val, badZero: sk.badZero, fromCache: ctx.fromCache, live: !!ctx.evLive, eff: carEffFor(effMonth, 'sorento') });
     h += '</div>';
     if (oil.mentions.length) h += '<div class="tip" style="margin-top:10px">🔔 ' + esc(oil.mentions[0]) + '</div>';
     h += '</section>';
@@ -2089,13 +2141,15 @@
       bar = pct !== null ? '<div class="bar ev-bar"><i style="width:' + pct + '%"></i></div>' : '';
     }
     var meta = evMeta(obj);
+    if (st.live) meta = meta ? '실시간 · ' + meta : '실시간';   /* v25 · 오늘 자동차 탭 실시간 값(liveEv) 표시 */
     if (st.badZero) meta = meta ? meta + ' · 직전 정상값' : '직전 정상값';
     if (st.fromCache) meta = meta ? meta + ' · 저장본' : '저장본';
 
     var odo = isC ? oil.casperOdo : oil.odo;
     var isBase = isC ? oil.casperIsBase : oil.isBase;
+    var chgChip = isC ? evChargeChip(obj) : '';   /* v25 · 충전중/충전완료 배지(2열 카드에서 빠져 있던 상태 표시 복원) */
     var hs = '<div class="' + cls + '" data-car="' + key + '">';
-    hs += '<div class="car-n">' + esc(name) + '</div>';
+    hs += '<div class="car-n"><span class="car-n-t">' + esc(name) + '</span>' + chgChip + '</div>';
     hs += '<div class="car-photo"><img class="' + (isC ? 'c-casper' : 'c-sorento') + '" src="' + img + '" alt="" aria-hidden="true" decoding="async"></div>';
     hs += '<div class="car-now">' + now + '</div>' + bar;
     if (meta) hs += '<div class="car-meta num">' + esc(meta) + '</div>';
