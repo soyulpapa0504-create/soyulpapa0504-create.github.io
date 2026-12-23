@@ -2228,10 +2228,10 @@
     var d = ctx.d || {};
     var re = gyList(d.realestate), gy = gyList(d.gyeryong);
     GY_CUR = { re: re, gy: gy };
-    if (!re.length && !gy.length) return '<div class="gy-empty">오늘 새 계룡 소식이 없어요</div>';
+    if (!re.length && !gy.length) return '<div class="gy-empty">오늘 대실지구·단독주택 관련 새 소식이 없어요</div>';
     var h = '';
-    h += gySection('🏡', '하대실·부동산', re, '오늘 새 부동산 소식이 없어요', 're');
-    h += gySection('📰', '계룡 소식', gy, '오늘 새 계룡 소식이 없어요', 'gy');
+    h += gySection('🏡', '하대실·부동산', re, '오늘 새 소식이 없어요', 're');
+    h += gySection('📰', '계룡 소식', gy, '오늘 새 소식이 없어요', 'gy');
     h += '<div class="gy-links">';
     GY_LINKS.forEach(function (l) { h += '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.name) + ' ↗</a>'; });
     h += '</div>';
