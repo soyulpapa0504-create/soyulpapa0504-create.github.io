@@ -300,7 +300,7 @@
   <div class="tb-inner">
     <div class="tb-row1">
       <div class="brand">💳 지역화폐 잔액</div>
-      <span class="ver" id="verBadge">v14 · 2026-12-21</span>
+      <span class="ver" id="verBadge">v15 · 2026-12-26</span>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -426,7 +426,7 @@
   /* 캐시백 안내 — 공식 특별·평시 요율과 월 한도만 짧게 (부가 설명 없음) */
   var DEFAULT_NOTES = {
     '온통대전': '특별 11/16~12/31 13% (월 70만) · 평시 10% (월 30만)',
-    '온누리': '7% 선할인 (월 100만) · 평시 7% 선할인 (월 100만)',
+    '온누리': '7% 조기 종료 (12/24) · 1/1 5%+환급 개편',
     '안창 계룡': '특별 12/14~12/31 13% (월 40만) · 평시 10% (월 40만)',
     '권영 계룡': '특별 12/14~12/31 13% (월 40만) · 평시 10% (월 40만)'
   };
@@ -526,8 +526,8 @@
     var v = Math.round((Number(r) || 0) * 100) / 100;
     return String(v);
   }
-  /* 요율 표시 전용 — 온누리는 후캐시백 0%(내부 계산은 그대로 0)지만 7% 선할인으로 보여 준다 */
-  var RATE_TEXT = { '온누리': '7% 선할인' };
+  /* 요율 표시 전용 — 온누리는 후캐시백 0%(내부 계산은 그대로 0), 7% 할인판매는 12/24 조기 종료 */
+  var RATE_TEXT = { '온누리': '할인 종료' };
   function rateLabel(acc) {
     if (RATE_TEXT[acc]) return RATE_TEXT[acc];
     return fmtRate(rateOf(acc)) + '%';
