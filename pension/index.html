@@ -64,7 +64,12 @@
      v63: 2중 안전 삭제 잠금 — 앱 안 모든 삭제 버튼(계정(탭) 삭제·계좌 삭제·종목 삭제(신규/구형)·배당 내역 삭제·전체 초기화 지우기)에
      '1.2초 길게 누르기(pointer hold)' 적용: 누르는 동안 버튼 안 빨간 진행 바가 0→100% 차오르고 중간에 떼면 즉시 취소,
      짧게 누르기(클릭)로는 절대 삭제되지 않음. 1.2초를 채워도 바로 지우지 않고 '정말 「{이름}」을(를) 삭제할까요?'
-     재확인 팝업(취소 / 빨간 삭제)에서 삭제를 눌렀을 때만 실행. 버튼 라벨은 '길게 눌러 삭제'로 표기. */
+     재확인 팝업(취소 / 빨간 삭제)에서 삭제를 눌렀을 때만 실행. 버튼 라벨은 '길게 눌러 삭제'로 표기.
+     v64: 메인 화면 좌우 스와이프 = 계정(탭) 순환 전환 — 왼쪽 스와이프 = 다음 계정, 오른쪽 = 이전 계정.
+     계정 목록 순서 그대로(안&권연금 → 엄마연금 → 처가집연금 → 안&권연금 …) 끝에서 멈추지 않고 순환합니다.
+     한 손가락 · |dx| ≥ 50px · |dx| > |dy| × 1.4 일 때만(세로 스크롤과 충돌 없음), { passive: true } 리스너.
+     계좌 상세·팝업 열림·navStack 적재 중·PIN 잠금·입력칸·가로 스크롤 요소 위에서는 발동하지 않습니다.
+     전환은 기존 계정 변경 로직(activeTabId·저장·렌더·맨 위 스크롤) 그대로 + 아주 짧은 좌우 슬라이드·토스트. */
   html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
@@ -85,6 +90,12 @@
   .zero { color: var(--sub); }
 
   .wrap { max-width: 680px; margin: 0 auto; padding: 0 14px 40px; }
+  /* v64: 메인 좌우 스와이프 계정 전환 시 아주 짧은 슬라이드 인 (움직임 최소화 설정이면 끔) */
+  @keyframes acctInRight { from { opacity: .35; transform: translateX(22px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes acctInLeft { from { opacity: .35; transform: translateX(-22px); } to { opacity: 1; transform: translateX(0); } }
+  .acct-in-right { animation: acctInRight .18s ease-out; }
+  .acct-in-left { animation: acctInLeft .18s ease-out; }
+  @media (prefers-reduced-motion: reduce) { .acct-in-right, .acct-in-left { animation: none; } }
   .sticky-top { position: sticky; top: 0; z-index: 10; background: var(--bg); padding: 4px 0 2px; }
   .sticky-top .card { padding: 11px 14px; margin-bottom: 6px; }
 
@@ -756,7 +767,7 @@
     <header class="topbar">
       <div class="brand" id="topbar-left">
         <h1>연금 · 주식</h1>
-        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v63 · 2026-12-21</span></span>
+        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v64 · 2026-12-28</span></span>
       </div>
       <div class="top-actions">
         <button type="button" class="pill-btn yellow" id="btn-open-div">
@@ -1296,7 +1307,7 @@ window.__bootPensionApp = function () {
   var heroGroup = "ALL";
   var selectedAccId = null;
   var holdValueMode = "eval";   /* v62: 계좌 상세 보유 종목 금액 표시 — 'eval'(평가금, 기본) | 'price'(현재가) */
-  var VERSION = "v63 · 2026-12-21";
+  var VERSION = "v64 · 2026-12-28";
   var syncText = "시세 자동연동 · 5분 주기 · " + VERSION;
 
   /* ---------- v54 · 폰 시스템 뒤로가기: 팝업 → 계좌 상세 → 메인 ----------
@@ -3245,6 +3256,29 @@ window.__bootPensionApp = function () {
     tab.accounts.forEach(function (acc) { sum += calcAccount(acc).total; });
     return sum;
   }
+  /* v64: 계정(탭) 전환 공통 로직 — 계정 변경 팝업의 선택과 메인 화면 좌우 스와이프가 함께 사용.
+     dir > 0 이면 다음 계정(오른쪽에서 슬라이드 인), dir < 0 이면 이전 계정(왼쪽에서 슬라이드 인), 0 이면 애니메이션 없음 */
+  function accountSlideIn(dir) {
+    var cls = dir > 0 ? "acct-in-right" : "acct-in-left";
+    [document.getElementById("hero-card"), document.getElementById("view-home")].forEach(function (el) {
+      if (!el) return;
+      el.classList.remove("acct-in-right", "acct-in-left");
+      void el.offsetWidth;
+      el.classList.add(cls);
+    });
+  }
+  function activateAccountTab(tabId, dir) {
+    if (!state || !state.tabs || !state.tabs.length) return null;
+    var target = state.tabs.filter(function (t) { return t.id === tabId; })[0];
+    if (!target) return null;
+    state.activeTabId = target.id;
+    bootHomePending = false;
+    navResetDetail();
+    heroGroup = "ALL";
+    save(); render(); window.scrollTo(0, 0);
+    if (dir) accountSlideIn(dir);
+    return target;
+  }
   function openTabModal() {
     var cur = getActiveTab();
     var listEl = document.getElementById("tab-opt-list");
@@ -3285,12 +3319,8 @@ window.__bootPensionApp = function () {
     }
     var opt = e.target.closest("[data-pick-tab]");
     if (!opt) return;
-    state.activeTabId = opt.getAttribute("data-pick-tab");
-    bootHomePending = false;
-    navResetDetail();
-    heroGroup = "ALL";
+    activateAccountTab(opt.getAttribute("data-pick-tab"), 0);
     modalCloseUI("tab-modal");
-    save(); render(); window.scrollTo(0, 0);
   });
   document.getElementById("tab-modal-close").addEventListener("click", function () { modalCloseUI("tab-modal"); });
   tabModal.addEventListener("click", function (e) { if (e.target === tabModal) modalCloseUI("tab-modal"); });
@@ -5456,6 +5486,88 @@ window.__bootPensionApp = function () {
     modalCloseUI("del-confirm-modal");
     if (typeof cb === "function") cb();
   });
+
+  /* ---------- v64: 메인 화면 좌우 스와이프 = 계정(탭) 순환 전환 ----------
+     · 왼쪽(dx < 0) → 다음 계정, 오른쪽(dx > 0) → 이전 계정. state.tabs 순서 그대로
+       안&권연금 → 엄마연금 → 처가집연금 → 안&권연금 … 끝에서 멈추지 않고 순환(wrap-around).
+     · 한 손가락만, |dx| ≥ 50px 이고 |dx| > |dy| × 1.4 일 때만 — 세로 스크롤과 충돌하지 않음
+     · 계좌 상세 화면·팝업 열림·navStack 적재 중·PIN 잠금 화면·입력칸·가로 스크롤 영역 위에서는 발동하지 않음
+     · 리스너는 { passive: true } — 스크롤·탭·입력을 가로채지 않음(핀치 줌 차단은 v55 블록이 담당) */
+  var ACC_SWIPE = { x: 50, ratio: 1.4 };
+  var accSwipe = { active: false, fired: false, x0: 0, y0: 0, x1: 0, y1: 0 };
+  function accSwipeBlockedTarget(el) {
+    for (var n = el; n && n.nodeType === 1 && n !== document.body; n = n.parentElement) {
+      var tag = n.tagName ? n.tagName.toLowerCase() : "";
+      if (tag === "input" || tag === "textarea" || tag === "select" || n.isContentEditable) return true;
+      var ox = "";
+      try { ox = getComputedStyle(n).overflowX; } catch (e) { ox = ""; }
+      if ((ox === "auto" || ox === "scroll") && n.scrollWidth > n.clientWidth + 2) return true;
+    }
+    return false;
+  }
+  function accSwipeBlocked() {
+    try {
+      if (document.documentElement.classList.contains("pin-locked")) return true;
+      if (document.querySelector(".modal-bg.open")) return true;
+      if (getSelectedAcc()) return true;
+      var homeEl = document.getElementById("view-home");
+      if (homeEl && homeEl.style.display === "none") return true;
+      for (var i = 0; i < navStack.length; i++) if (!navStack[i].closed) return true;
+    } catch (e) { return true; }
+    return false;
+  }
+  function accSwipeRun(dx) {
+    if (!state || !state.tabs || state.tabs.length < 2) return;
+    if (accSwipeBlocked()) return;
+    var cur = getActiveTab();
+    var i = -1;
+    for (var k = 0; k < state.tabs.length; k++) if (state.tabs[k].id === cur.id) { i = k; break; }
+    if (i < 0) return;
+    var len = state.tabs.length;
+    var dir = dx < 0 ? 1 : -1;                   /* 왼쪽 스와이프 = 다음(+1), 오른쪽 = 이전(-1) */
+    var next = state.tabs[(i + dir + len) % len]; /* 순환: 끝에서 반대쪽으로 이어짐 */
+    if (!next || next.id === cur.id) return;
+    var target = activateAccountTab(next.id, dir);
+    if (target) toast(target.name);
+  }
+  function accSwipeCheck() {
+    if (!accSwipe.active || accSwipe.fired) return false;
+    if (accSwipeBlocked()) { accSwipe.active = false; return false; }
+    var dx = accSwipe.x1 - accSwipe.x0;
+    var dy = accSwipe.y1 - accSwipe.y0;
+    if (Math.abs(dx) < ACC_SWIPE.x) return false;
+    if (Math.abs(dx) <= Math.abs(dy) * ACC_SWIPE.ratio) return false;
+    accSwipe.fired = true;
+    accSwipeRun(dx);
+    return true;
+  }
+  document.addEventListener("touchstart", function (ev) {
+    var t = ev.touches || [];
+    if (t.length !== 1) { accSwipe.active = false; accSwipe.fired = false; return; }
+    accSwipe.active = !(accSwipeBlocked() || accSwipeBlockedTarget(ev.target));
+    accSwipe.fired = false;
+    accSwipe.x0 = t[0].clientX; accSwipe.y0 = t[0].clientY;
+    accSwipe.x1 = accSwipe.x0; accSwipe.y1 = accSwipe.y0;
+  }, { passive: true });
+  document.addEventListener("touchmove", function (ev) {
+    var t = ev.touches || [];
+    if (t.length !== 1) { accSwipe.active = false; return; }
+    if (!accSwipe.active || accSwipe.fired) return;
+    accSwipe.x1 = t[0].clientX; accSwipe.y1 = t[0].clientY;
+    accSwipeCheck();
+  }, { passive: true });
+  document.addEventListener("touchend", function (ev) {
+    if (accSwipe.active && !accSwipe.fired) {
+      var t = ev.changedTouches && ev.changedTouches[0];
+      if (t) { accSwipe.x1 = t.clientX; accSwipe.y1 = t.clientY; }
+      accSwipeCheck();
+    }
+    accSwipe.active = false;   /* 멀티터치로 남은 손가락이 있어도 이번 제스처는 끝 */
+  }, { passive: true });
+  document.addEventListener("touchcancel", function () {
+    if (accSwipe.active && !accSwipe.fired) accSwipeCheck();
+    accSwipe.active = false;
+  }, { passive: true });
 
   try { window.addEventListener("popstate", navHandleMove); } catch (err) {}
   try { window.addEventListener("hashchange", navHandleMove); } catch (err) {}
