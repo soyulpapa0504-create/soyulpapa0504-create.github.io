@@ -513,25 +513,23 @@
   .maint-chk.sm .mc-lb { display: none; }
   .car-tire-row .maint-chk { margin-left: auto; }
 
-  /* ---------- v27 · 업무 탭 금일 기준 3블록 (금일 근무 / 금일업무 / 서명, 교육) ---------- */
-  .wk-block + .wk-block { margin-top: 10px; padding-top: 9px; border-top: 1px solid #eceff2; }
-  .wk-h { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 11.5px; font-weight: 800; color: #4e5968; letter-spacing: -0.01em; margin-bottom: 4px; }
-  .wk-h .wk-time { font-size: 10px; font-weight: 700; color: var(--muted); }
+  /* ---------- v28 · 업무 탭 금일·익일 양식 (야간근무·휴가자·업무 번호목록) ---------- */
+  .wk-block + .wk-block { margin-top: 9px; padding-top: 8px; border-top: 1px solid #eceff2; }
+  .wk-h { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 11.5px; font-weight: 800; color: #4e5968; letter-spacing: -0.01em; margin-bottom: 3px; }
+  .wk-h .wk-time { font-size: 10.5px; font-weight: 700; color: var(--muted); }
   .wk-h .chip { font-size: 9px; padding: 1px 5px; }
-  .wk-row { display: flex; align-items: baseline; gap: 7px; font-size: 13.5px; font-weight: 700; color: #191f28; line-height: 1.55; }
-  .wk-row + .wk-row { margin-top: 2px; }
-  .wk-k { flex: 0 0 42px; font-size: 10.5px; font-weight: 800; color: #6b7684; }
-  .wk-v { min-width: 0; word-break: keep-all; }
-  .wk-list { margin: 0; padding: 0; list-style: none; }
-  .wk-list li { position: relative; padding-left: 11px; font-size: 13.5px; font-weight: 700; color: #191f28; line-height: 1.55; word-break: keep-all; }
-  .wk-list li::before { content: '•'; position: absolute; left: 1px; top: 0; color: #b0b8c1; }
+  .wk-names { font-size: 14px; font-weight: 800; color: #191f28; line-height: 1.5; word-break: keep-all; }
+  .wk-numlist { margin: 0; padding: 0; list-style: none; }
+  .wk-numlist li { font-size: 13.5px; font-weight: 700; color: #191f28; line-height: 1.6; word-break: keep-all; }
+  .wk-numlist .wk-n { display: inline-block; min-width: 13px; margin-right: 2px; font-weight: 800; color: #8b95a1; font-variant-numeric: tabular-nums; }
+  .card.work-tomorrow { margin-top: 12px; }
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v27 · 2026-12-28</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v28 · 2026-12-28</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -813,7 +811,7 @@
     var hhmm = gm ? ((gm[1].length < 2 ? '0' + gm[1] : gm[1]) + ':' + gm[2]) : '06:00';
     $syncInfo.textContent = (state.fromCache ? '저장본 · ' : '') + hhmm + ' 기준';
     var latest = state.dates[state.dates.length - 1] || '2026-12-22';
-    $verBadge.textContent = 'v27 · ' + latest;
+    $verBadge.textContent = 'v28 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -918,7 +916,7 @@
     for (var mi = 0; mi < mchs.length; mi++) {
       mchs[mi].addEventListener('click', function (e) { e.stopPropagation(); toggleMaint(this.getAttribute('data-maint')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v27 · 2026-12-28';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v28 · 2026-12-28';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -1664,7 +1662,15 @@
     (ctx.checks.work || []).forEach(function (c) { push({ title: c.text, detail: '', when: '체크', kind: '체크' }); });
     return out;
   }
-  /* ---------- v27 · 업무(순수 회사 업무) — 금일 기준 3블록: 금일 근무 / 금일업무 / 서명, 교육 ---------- */
+  /* ---------- v28 · 업무(순수 회사 업무) — 금일·익일 양식: 야간근무 · 휴가자 · 업무(번호목록) · 서명, 교육 ---------- */
+  function normWorkTime(s) {
+    return String(s || '').replace(/\s+/g, '').replace(/[~–—]/g, '-');
+  }
+  function isNightDuty(d) {
+    var t = String((d && d.time) || '').match(/(\d{1,2}):(\d{2})/);
+    if (t && Number(t[1]) >= 18) return true;
+    return /시간외|야간/.test(String((d && d.label) || '') + ' ' + String((d && d.detail) || ''));
+  }
   function isTodayWhen(when, date) {
     var w = String(when || '');
     var key = mdKey(date);
@@ -1690,14 +1696,14 @@
     var out = null;
     if (tw && (tw.workers || tw.leaves || tw.time || tw.label || tw.place)) {
       out = {
-        label: tw.label || '금일 근무', time: tw.time || '', place: tw.place || '',
+        label: tw.label || '금일 근무', time: normWorkTime(tw.time || ''), place: tw.place || '',
         workers: (tw.workers || []).slice(), leaves: (tw.leaves || []).slice(), maknae: !!tw.maknae
       };
     } else if (t && t.working === true) {
       var txt = String(t.label || '') + ' ' + String(t.detail || '');
-      var maknae = /막내/.test(txt) && !/막내\s*아님/.test(txt);
-      var time = t.time || '';
-      if (!time) { var tm = String(t.label || '').match(/\d{1,2}:\d{2}\s*[~\-–]\s*\d{1,2}:\d{2}/); if (tm) time = tm[0].replace(/\s+/g, ''); }
+      var maknae = typeof t.maknae === 'boolean' ? t.maknae : (/막내/.test(txt) && !/막내\s*아님/.test(txt));
+      var time = normWorkTime(t.time || '');
+      if (!time) { var tm = String(t.label || '').match(/\d{1,2}:\d{2}\s*[~\-–]\s*\d{1,2}:\d{2}/); if (tm) time = normWorkTime(tm[0]); }
       var place = t.place || '';
       if (!place) { var pm = String(t.detail || '').match(/(\d+캠퍼스[^·]*)/); if (pm) place = pm[1].trim(); }
       var workers = [], leaves = [];
@@ -1723,6 +1729,8 @@
   function parseWorkTasks(ctx) {
     var d = ctx.d || {};
     var w = d.work || {};
+    var t = w.today || {};
+    if (Array.isArray(t.tasks)) return t.tasks.map(String).filter(Boolean);
     if (Array.isArray(w.tasks)) return w.tasks.map(String).filter(Boolean);
     var out = [], seen = {};
     function add(t) {
@@ -1743,6 +1751,8 @@
   function parseWorkSignEdu(ctx) {
     var d = ctx.d || {};
     var w = d.work || {};
+    var t = w.today || {};
+    if (Array.isArray(t.signEdu)) return t.signEdu.map(String).filter(Boolean);
     if (Array.isArray(w.signEdu)) return w.signEdu.map(String).filter(Boolean);
     var out = [], seen = {};
     function add(t) {
@@ -1763,6 +1773,23 @@
     var signEdu = parseWorkSignEdu(ctx);
     if (!duty && !tasks.length && !signEdu.length) return null;
     return { duty: duty, tasks: tasks, signEdu: signEdu };
+  }
+  /* v28 · 익일 블록 — work.tomorrow(금일과 같은 구조) 파싱. 없으면 null */
+  function parseWorkTomorrow(ctx) {
+    var w = (ctx.d || {}).work || {};
+    var t = w.tomorrow;
+    if (!t || typeof t !== 'object') return null;
+    var workers = Array.isArray(t.workers) ? t.workers.map(String).filter(Boolean) : [];
+    var leaves = Array.isArray(t.leaves) ? t.leaves.map(String).filter(Boolean) : [];
+    var time = normWorkTime(t.time || '');
+    if (!time) { var tm = String(t.label || '').match(/\d{1,2}:\d{2}\s*[~\-–]\s*\d{1,2}:\d{2}/); if (tm) time = normWorkTime(tm[0]); }
+    var working = t.working === true || (t.working !== false && !!(time || workers.length || t.label));
+    var duty = null;
+    if (working) duty = { label: t.label || '', detail: t.detail || '', time: time, place: t.place || '', workers: workers, leaves: leaves, maknae: !!t.maknae };
+    var tasks = Array.isArray(t.tasks) ? t.tasks.map(String).filter(Boolean) : [];
+    var signEdu = Array.isArray(t.signEdu) ? t.signEdu.map(String).filter(Boolean) : [];
+    if (!duty && !leaves.length && !tasks.length && !signEdu.length) return null;
+    return { duty: duty, leaves: leaves, tasks: tasks, signEdu: signEdu };
   }
   function sumWorkCheckpoint(ctx) {
     var b = buildWorkBlocks(ctx);
@@ -2150,33 +2177,40 @@
     if (wd === 0 || wd === 6) return !workingSignal;   /* 토·일: 근무 신호가 없으면 휴무 */
     return offWord && !workingSignal;                  /* 평일: 휴무 표시가 있고 근무 신호가 없으면 휴무 */
   }
+  /* v28 · 업무 탭 하루치 카드 — 없는 블록은 아예 출력하지 않는다 */
+  function renderWorkNumBlock(title, list) {
+    if (!list || !list.length) return '';
+    var h = '<div class="wk-block"><div class="wk-h">' + esc(title) + '</div><ol class="wk-numlist">';
+    list.forEach(function (t, i) {
+      h += '<li><span class="wk-n">' + (i + 1) + '.</span> <span class="wk-t">' + esc(t) + '</span></li>';
+    });
+    return h + '</ol></div>';
+  }
+  function renderWorkDayCard(cls, dayPrefix, duty, leaves, tasks, signEdu) {
+    var inner = '';
+    if (duty && (duty.time || (duty.workers && duty.workers.length) || duty.label)) {
+      inner += '<div class="wk-block"><div class="wk-h">' + esc(dayPrefix + (isNightDuty(duty) ? ' 야간근무' : ' 근무'))
+        + (duty.time ? ' <span class="wk-time num">' + esc(duty.time) + '</span>' : '')
+        + (duty.maknae ? ' <span class="chip c-orange">막내</span>' : '') + '</div>';
+      if (duty.workers && duty.workers.length) inner += '<div class="wk-names">' + esc(duty.workers.join(', ')) + '</div>';
+      inner += '</div>';
+    }
+    if (leaves && leaves.length) {
+      inner += '<div class="wk-block"><div class="wk-h">' + esc(dayPrefix + '휴가자') + '</div>'
+        + '<div class="wk-names">' + esc(leaves.join(', ')) + '</div></div>';
+    }
+    inner += renderWorkNumBlock(dayPrefix + '업무', tasks);
+    inner += renderWorkNumBlock(dayPrefix === '금일' ? '서명, 교육' : dayPrefix + ' 서명, 교육', signEdu);
+    return inner ? '<section class="card ' + cls + '">' + inner + '</section>' : '';
+  }
   function renderWorkTab(ctx) {
-    var d = ctx.d;
     if (isWorkOffDay(ctx)) return '';
     var b = buildWorkBlocks(ctx);
-    if (!b) return tabEmpty('🏢');
-    var h = '<section class="card work-today">';
-    if (b.duty) {
-      var du = b.duty;
-      h += '<div class="wk-block"><div class="wk-h">금일 근무'
-        + (du.time ? ' <span class="wk-time num">' + esc(du.time) + '</span>' : '')
-        + (du.place ? ' <span class="wk-time">' + esc(du.place) + '</span>' : '')
-        + (du.maknae ? ' <span class="chip c-orange">막내</span>' : '') + '</div>';
-      if (du.workers.length) h += '<div class="wk-row"><span class="wk-k">근무자</span><span class="wk-v">' + esc(du.workers.join(', ')) + '</span></div>';
-      if (du.leaves.length) h += '<div class="wk-row"><span class="wk-k">휴가자</span><span class="wk-v">' + esc(du.leaves.join(', ')) + '</span></div>';
-      h += '</div>';
-    }
-    if (b.tasks.length) {
-      h += '<div class="wk-block"><div class="wk-h">금일업무</div><ul class="wk-list">';
-      b.tasks.forEach(function (t) { h += '<li>' + esc(t) + '</li>'; });
-      h += '</ul></div>';
-    }
-    if (b.signEdu.length) {
-      h += '<div class="wk-block"><div class="wk-h">서명, 교육</div><ul class="wk-list">';
-      b.signEdu.forEach(function (t) { h += '<li>' + esc(t) + '</li>'; });
-      h += '</ul></div>';
-    }
-    h += '</section>';
+    var tm = parseWorkTomorrow(ctx);
+    var h = '';
+    if (b) h += renderWorkDayCard('work-today', '금일', b.duty, b.duty ? b.duty.leaves : [], b.tasks, b.signEdu);
+    if (tm) h += renderWorkDayCard('work-tomorrow', '익일', tm.duty, tm.leaves, tm.tasks, tm.signEdu);
+    if (!h) return tabEmpty('🏢');
     return h;
   }
   /* ---------- 탭 3. 날씨 ---------- */
