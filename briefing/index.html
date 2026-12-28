@@ -468,6 +468,32 @@
   .gy-links a { font-size: 11px; font-weight: 700; color: var(--orange-d); }
   .gy-empty { background: var(--card); border-radius: 16px; padding: 13px 14px; margin-top: 7px; font-size: 12.5px; font-weight: 600; color: var(--muted); box-shadow: 0 1px 2px rgba(17,24,39,0.04); }
 
+  /* ---------- v29 · 연금/주식 4카드 · 기타 4카드 · 날씨 7일 카드 ---------- */
+  .card-h + .p-acc { border-top: none; padding-top: 2px; }
+  .dv-sub { margin: 2px 1px 6px; font-size: 12.5px; font-weight: 800; color: #333d4b; letter-spacing: -0.01em; }
+  .dv-sub.dv-gap { margin-top: 12px; }
+  .div-card .news { margin-top: 2px; }
+  .news .nw:first-child { border-top: none; padding-top: 2px; }
+  .div-card .check-list { margin-top: 4px; }
+  .div-card .dv-srows { margin-top: 4px; }
+  .etc-card .check-list { margin-top: 4px; }
+  .etc-card .etc-rows { margin-top: 4px; }
+  .etc-card .etc-rows + .etc-rows { margin-top: 8px; }
+  .parcel-block { padding-bottom: 2px; }
+  .w-today .w-sum { margin-top: 10px; font-size: 12.8px; font-weight: 700; line-height: 1.5; color: #333d4b; }
+  .w-today .w-detail { margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--sub); line-height: 1.45; }
+  .w-day { padding: 12px 14px; }
+  .w-day-top { display: flex; align-items: center; gap: 11px; }
+  .w-day-ico { flex: 0 0 auto; font-size: 30px; line-height: 1; }
+  .w-day-mid { min-width: 0; flex: 1 1 auto; }
+  .w-day-l { font-size: 13.5px; font-weight: 800; letter-spacing: -0.01em; }
+  .w-day-d { font-size: 11.5px; font-weight: 600; color: var(--muted); margin-left: 2px; }
+  .w-day-c { font-size: 12.8px; font-weight: 700; color: var(--sub); margin-top: 1px; }
+  .w-day-temp { flex: 0 0 auto; white-space: nowrap; font-size: 13px; font-weight: 700; }
+  .w-day-temp b { color: #d92d3a; font-weight: 800; }
+  .w-day-temp span { color: #1b64da; margin-left: 4px; }
+  .w-day-line { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--line); font-size: 11.8px; font-weight: 600; color: var(--sub); }
+
   /* ---------- v24 · 계룡 카드 앱 내 중앙 팝업 ---------- */
   .gy-modal { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(17,24,39,0.55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
   .gy-modal.open { display: flex; }
@@ -529,7 +555,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v28 · 2026-12-28</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v29 · 2026-12-28</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -811,7 +837,7 @@
     var hhmm = gm ? ((gm[1].length < 2 ? '0' + gm[1] : gm[1]) + ':' + gm[2]) : '06:00';
     $syncInfo.textContent = (state.fromCache ? '저장본 · ' : '') + hhmm + ' 기준';
     var latest = state.dates[state.dates.length - 1] || '2026-12-22';
-    $verBadge.textContent = 'v28 · ' + latest;
+    $verBadge.textContent = 'v29 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -916,7 +942,7 @@
     for (var mi = 0; mi < mchs.length; mi++) {
       mchs[mi].addEventListener('click', function (e) { e.stopPropagation(); toggleMaint(this.getAttribute('data-maint')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v28 · 2026-12-28';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v29 · 2026-12-28';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -932,13 +958,12 @@
   function renderHeadline(d, date) {
     return '<section class="card hero"><div class="hero-top"><span class="hero-sun">☀️</span><div><div class="hero-kicker">' + esc(d.title || fmtDate(date)) + '</div><div class="hero-title">' + esc(d.headline || '') + '</div></div></div></section>';
   }
-  function renderHero(d, date, list, title) {
-    list = list || [];
+  /* v29 · 체크리스트 HTML — 히어로 카드(가계부·기타·자동차)와 연금/주식 배당 카드가 같은 스타일·동작을 쓴다 */
+  function renderCheckListHtml(date, list) {
+    list = (list || []).filter(Boolean);
     if (!list.length) return '';
     var done = getChecks(date);
-    var h = '<section class="card hero">';
-    h += '<div class="hero-top"><span class="hero-sun">☀️</span><div><div class="hero-kicker">' + esc(title || d.title || fmtDate(date)) + '</div></div></div>';
-    h += '<div class="check-list" id="checkList">';
+    var h = '<div class="check-list">';
     list.forEach(function (it) {
       var on = done.indexOf(it.id) >= 0;
       h += '<button class="check-item' + (on ? ' done' : '') + '" data-id="' + esc(it.id) + '">'
@@ -950,26 +975,39 @@
     h += '</div>';
     var doneCount = 0;
     list.forEach(function (it) { if (done.indexOf(it.id) >= 0) doneCount++; });
-    h += '<div class="check-foot"><span>오늘의 체크리스트</span><span class="num" id="checkCount">' + doneCount + '/' + list.length + ' 완료</span></div>';
+    h += '<div class="check-foot"><span>오늘의 체크리스트</span><span class="num check-count">' + doneCount + '/' + list.length + ' 완료</span></div>';
+    return h;
+  }
+  function renderHero(d, date, list, title) {
+    list = list || [];
+    if (!list.length) return '';
+    var h = '<section class="card hero">';
+    h += '<div class="hero-top"><span class="hero-sun">☀️</span><div><div class="hero-kicker">' + esc(title || d.title || fmtDate(date)) + '</div></div></div>';
+    h += renderCheckListHtml(date, list);
     h += '</section>';
     return h;
   }
+  /* v29 · 화면에 여러 체크리스트(히어로 카드 + 연금/주식 배당 카드)가 있어도 각각 동작하도록 모든 .check-list에 바인딩 */
   function bindHero(date) {
-    var box = document.getElementById('checkList');
-    if (!box) return;
-    box.addEventListener('click', function (e) {
-      var btn = e.target.closest ? e.target.closest('.check-item') : null;
-      if (!btn) return;
-      var id = btn.getAttribute('data-id');
-      var arr = getChecks(date);
-      var i = arr.indexOf(id);
-      if (i >= 0) arr.splice(i, 1); else arr.push(id);
-      setChecks(date, arr);
-      btn.classList.toggle('done', arr.indexOf(id) >= 0);
-      var total = box.querySelectorAll('.check-item').length;
-      var cnt = document.getElementById('checkCount');
-      if (cnt) cnt.textContent = arr.filter(function (x) { return !!box.querySelector('.check-item[data-id="' + x + '"]'); }).length + '/' + total + ' 완료';
-    });
+    var boxes = document.querySelectorAll('.check-list');
+    for (var bi = 0; bi < boxes.length; bi++) {
+      (function (box) {
+        box.addEventListener('click', function (e) {
+          var btn = e.target.closest ? e.target.closest('.check-item') : null;
+          if (!btn) return;
+          var id = btn.getAttribute('data-id');
+          var arr = getChecks(date);
+          var i = arr.indexOf(id);
+          if (i >= 0) arr.splice(i, 1); else arr.push(id);
+          setChecks(date, arr);
+          btn.classList.toggle('done', arr.indexOf(id) >= 0);
+          var total = box.querySelectorAll('.check-item').length;
+          var card = box.parentNode || box;
+          var cnt = card.querySelector('.check-count');
+          if (cnt) cnt.textContent = arr.filter(function (x) { return !!box.querySelector('.check-item[data-id="' + x + '"]'); }).length + '/' + total + ' 완료';
+        });
+      })(boxes[bi]);
+    }
   }
 
   /* 2. 날씨 */
@@ -1095,28 +1133,61 @@
     var colds = fc.filter(function (f) { return Number(f.low) <= 0; });
     return { bad: bad, colds: colds };
   }
-  function renderWeather(w) {
+  /* ---------- v29 · 날씨 탭 — 하루 1카드 총 7일(오늘 자세히 + 2~7일차 대략) ---------- */
+  function wIcon(cond) {
+    var c = String(cond || '');
+    if (/진눈깨비/.test(c)) return '🌨️';
+    if (/눈/.test(c)) return '❄️';
+    if (/비|소나기/.test(c)) return '🌧️';
+    if (/대체로\s*맑음/.test(c)) return '🌤️';
+    if (/맑음|clear/i.test(c)) return '☀️';
+    if (/흐림|cloudy/i.test(c)) return '☁️';
+    return '🌡️';
+  }
+  /* 2~7일차 한 줄 요약 — 실제 forecast 값(상태·강수확률·최저기온)만으로 만든다 */
+  function fcOneLine(f) {
+    var cond = String((f && f.cond) || '');
+    var rain = Number(f && f.rain) || 0;
+    var low = Number(f && f.low);
+    var parts = [];
+    if (/진눈깨비/.test(cond)) parts.push('진눈깨비 ' + rain + '%');
+    else if (/눈/.test(cond)) parts.push('눈 ' + rain + '%');
+    else if (/비|소나기/.test(cond)) parts.push('비 ' + rain + '%');
+    else parts.push(rain >= 30 ? '강수 가능성 ' + rain + '%' : '비·눈 가능성 낮음');
+    if (isFinite(low) && low <= 0) parts.push('아침 영하권(' + low + '°)');
+    return parts.join(' · ');
+  }
+  function renderWeatherDayCard(f) {
+    if (!f) return '';
+    var cond = String(f.cond || '');
+    var h = '<section class="card w-day">'
+      + '<div class="w-day-top">'
+      + '<span class="w-day-ico" aria-hidden="true">' + wIcon(cond) + '</span>'
+      + '<div class="w-day-mid">'
+      + '<div class="w-day-l">' + esc(f.label || '') + ' <span class="w-day-d num">' + esc(f.date || '') + '</span></div>'
+      + '<div class="w-day-c">' + esc(cond) + '</div>'
+      + '</div>'
+      + '<div class="w-day-temp num"><b>최고 ' + esc(f.high) + '°</b> <span>최저 ' + esc(f.low) + '°</span></div>'
+      + '</div>'
+      + '<div class="w-day-line num">💧 강수 ' + esc(f.rain) + '% · ' + esc(fcOneLine(f)) + '</div>'
+      + '</section>';
+    return h;
+  }
+  function renderWeatherTodayCard(w) {
     w = w || {};
     var now = w.now || {};
-    var h = '<section class="card">';
-    /* v16 · ‘☀️ 날씨’ 제목줄 삭제 — 지역명만 작게 우측 상단에 */
-    if (w.place) h += '<div class="card-aside">' + esc(w.place) + '</div>';
+    var fc = w.forecast || [];
+    var today = fc[0] || {};
+    var h = '<section class="card w-today">';
+    h += '<div class="card-h"><h2>오늘' + (today.date ? ' · ' + esc(today.date) : '') + '</h2>' + (w.place ? '<span class="card-sub">' + esc(w.place) + '</span>' : '') + '</div>';
     h += '<div class="w-top">'
-      + '<div class="w-temp num">' + esc(now.temp !== undefined ? now.temp + '°' : '') + '</div>'
-      + '<div><div class="w-cond">' + esc(now.cond || '') + (now.feels !== undefined ? ' · 체감 ' + esc(now.feels) + '°' : '') + '</div>'
-      + '<div class="w-range num">최저 ' + esc(w.low) + '° / 최고 ' + esc(w.high) + '° · 강수 ' + esc(w.rain) + '%</div></div>'
+      + '<div class="w-temp num">' + esc(now.temp !== undefined && now.temp !== null ? now.temp + '°' : '') + '</div>'
+      + '<div><div class="w-cond">' + esc(now.cond || '') + (now.feels !== undefined && now.feels !== null ? ' · 체감 ' + esc(now.feels) + '°' : '') + '</div>'
+      + '<div class="w-range num">최저 ' + esc(w.low) + '° / 최고 ' + esc(w.high) + '° · 강수 ' + esc(w.rain) + '%' + (today.cond ? ' · ' + esc(today.cond) : '') + '</div></div>'
       + '<div class="w-chips"><span class="chip c-blue">💧 강수 ' + esc(w.rain) + '%</span><span class="chip c-green">🍃 미세먼지 ' + esc(w.dust || '-') + '</span></div>'
       + '</div>';
-    if (w.forecast && w.forecast.length) {
-      h += '<div class="forecast">';
-      w.forecast.forEach(function (f) {
-        var snow = /눈/.test(String(f.cond || ''));
-        h += '<div class="fc"><div class="fc-l">' + esc(f.label) + '</div><div class="fc-d">' + esc(f.date) + '</div><div class="fc-c">' + esc(f.cond) + '</div>'
-          + '<div class="fc-t num"><b>' + esc(f.high) + '°</b> <span>' + esc(f.low) + '°</span></div>'
-          + '<div class="fc-r">' + (snow ? '눈 ' : '비 ') + esc(f.rain) + '%</div></div>';
-      });
-      h += '</div>';
-    }
+    if (w.summary) h += '<div class="w-sum">' + esc(w.summary) + '</div>';
+    if (w.dustDetail) h += '<div class="w-detail">🍃 ' + esc(w.dustDetail) + '</div>';
     var al = weatherAlerts(w);
     if (al.bad.length) {
       h += '<div class="w-caution warn"><b>☔ 비·눈 주의</b> · ' + esc(al.bad.map(function (f) { return f.label + '(' + f.date + ') ' + f.cond + ' · 강수 ' + f.rain + '%'; }).join(' / ')) + '</div>';
@@ -1130,8 +1201,17 @@
       var minLow = Math.min.apply(null, al.colds.map(function (f) { return Number(f.low); }));
       h += '<div class="tip">🧥 아침 영하권 추위 — 최저 ' + esc(minLow) + '°C까지 내려가요</div>';
     }
+    if (w.evTip) h += '<div class="tip">🚗 ' + esc(w.evTip) + '</div>';
+    if (w.source) h += '<div class="attr">자료: ' + esc(w.source) + '</div>';
     if (w.attribution) h += '<div class="attr">' + mdLinks(w.attribution) + '</div>';
     h += '</section>';
+    return h;
+  }
+  function renderWeather(w, date) {
+    w = w || {};
+    var fc = (w.forecast || []).slice(1);
+    var h = renderWeatherTodayCard(w);
+    fc.forEach(function (f) { h += renderWeatherDayCard(f); });
     return h;
   }
 
@@ -1222,35 +1302,52 @@
     return n > 0 ? 'up' : n < 0 ? 'down' : '';
   }
   /* v21 · 6시 저장본 고정 — 실시간 livePension 오버레이 없이 아침_브리핑 저장본(data.pension)만 사용.
-     저장본의 dayChange를 그대로 쓰고, dayPct는 dayChange/(value-dayChange)*100로 계산한다. */
+     저장본의 dayChange를 그대로 쓰고, dayPct는 dayChange/(value-dayChange)*100로 계산한다.
+     v29 · 무조건 직전 장마감 기준 — 5일 연휴 뒤에도 0원으로 떨어지지 않게, dayChange가 0/누락이면
+            저장분의 직전 장마감 비교값(prevCloseChange·prevCloseTotal·계좌 prevCloseValue)으로 계산한다. */
   function calcDayPct(change, value) {
     var dc = Number(change) || 0;
     var prev = (Number(value) || 0) - dc;
     return prev > 0 ? (dc / prev) * 100 : 0;
   }
+  function hasNum(v) { return v !== undefined && v !== null && v !== '' && isFinite(Number(v)); }
   function pensionView(p) {
     p = p || {};
+    var total = hasNum(p.total) ? Number(p.total) : null;
     var storedDc = Number(p.dayChange) || 0;
-    var total = (p.total !== undefined && p.total !== null && isFinite(Number(p.total))) ? Number(p.total) : null;
+    if (storedDc === 0) {
+      if (hasNum(p.prevCloseChange)) storedDc = Number(p.prevCloseChange);
+      else if (hasNum(p.prevCloseTotal) && total !== null) storedDc = total - Number(p.prevCloseTotal);
+    }
     var dayPct = storedDc === 0 ? (Number(p.dayPct) || 0) : calcDayPct(storedDc, total);
     var accounts = (p.accounts || []).map(function (a) {
       var dc = Number(a.dayChange) || 0;
+      if (dc === 0) {
+        if (hasNum(a.prevCloseChange)) dc = Number(a.prevCloseChange);
+        else if (hasNum(a.prevCloseValue)) dc = (Number(a.value) || 0) - Number(a.prevCloseValue);
+      }
       var dp = dc === 0 ? (Number(a.dayPct) || 0) : calcDayPct(dc, a.value);
       return { name: a.name, value: a.value, dayChange: dc, dayPct: dp, mtdPct: a.mtdPct, ytdPct: a.ytdPct };
     });
-    return { total: total, dayChange: storedDc, dayPct: dayPct, accounts: accounts, holdings: p.holdings || [] };
+    return { total: total, dayChange: storedDc, dayPct: dayPct, accounts: accounts, holdings: p.holdings || [], prevCloseDate: p.prevCloseDate || '' };
+  }
+  function mdDowLabel(ds) {
+    var m = String(ds || '').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (!m) return String(ds || '');
+    var dt = parseDate(ds);
+    var dow = ['일', '월', '화', '수', '목', '금', '토'][dt.getDay()];
+    return (+m[2]) + '/' + (+m[3]) + '(' + dow + ')';
   }
   function renderPension(p) {
     p = p || {};
     var pv = pensionView(p);
     var asOfRaw = String(p.asOf || '').replace(/\s+$/, '');
     var asOfTxt = asOfRaw ? (/기준/.test(asOfRaw) ? asOfRaw : asOfRaw + ' 기준') : '';
-    /* v20 · 계좌 배지 라벨 ‘전일 대비’ → ‘DAY’ (짧아서 DAY·MTD·YTD 세 배지가 한 줄에 들어감) */
+    /* v29 · 카드 1 ‘계좌 주가’ — 기준일(직전 장마감) 표시, 계좌 배지 DAY·MTD·YTD 한 줄 */
+    var baseLbl = pv.prevCloseDate ? mdDowLabel(pv.prevCloseDate) + ' 마감 기준' : '';
     var accLbl = 'DAY ';
     var h = '<section class="card p-card">';
-    /* v16 · ‘📈 연금·주식 기준 현황’ 제목줄 삭제 — ‘⚡ 실시간 21:50 기준’만 작게 우측 상단에 */
-    h += '<div class="card-aside num">' + esc(asOfTxt) + '</div>';
-    /* v20 · 맨 위 합계 줄(368,405,260원 · 전일 대비 +3,080,985원) 삭제 */
+    h += '<div class="card-h"><h2>계좌 주가</h2>' + (baseLbl ? '<span class="card-sub num">' + esc(baseLbl) + '</span>' : '') + '</div>';
     pv.accounts.forEach(function (a) {
       var dc = Number(a.dayChange) || 0;
       var dp = Number(a.dayPct);
@@ -1264,7 +1361,7 @@
         + (a.ytdPct !== undefined && a.ytdPct !== null ? '<span class="chip ' + (a.ytdPct > 0 ? 'c-red' : a.ytdPct < 0 ? 'c-blue' : 'c-gray') + ' num">YTD ' + pctText(a.ytdPct) + '</span>' : '')
         + '</div></div>';
     });
-    /* v12 · 처가집 내역과 증시·보유 종목 기사 사이의 보유 종목 설명줄 제거 */
+    if (asOfTxt) h += '<div class="small muted num" style="text-align:right;font-weight:600;margin-top:5px">' + esc(asOfTxt) + '</div>';
     h += '</section>';
     return h;
   }
@@ -1422,53 +1519,107 @@
     h += '</div>';
     return h;
   }
-  function renderMarket(m) {
-    m = m || {};
-    /* v20 · ‘📰 증시 & 보유 종목 기사’ 제목줄과 1줄 요약 제거 — 증시 그리드만 바로 표시(개별 뉴스 링크 카드는 유지) */
-    var h = '<section class="card mkt-card">';
-    var ml = marketList(m);
-    if (ml.rows.length) {
-      h += '<div class="mkt-list">';
-      ml.rows.forEach(function (r) { h += renderMarketRow(r, r.raw); });
-      h += '</div>';
-      if (ml.asOf) h += '<div class="small muted num" style="text-align:right;font-weight:600;margin-top:5px">1일 그래프 · ' + esc(String(ml.asOf).replace(/-/g, '.')) + ' 기준</div>';
+  /* v29 · 연금/주식 탭 4구획 카드 — ②지수 ③뉴스 ④배당(배당·증시 일정 + 배당·분배 기사) */
+  /* 배당·분배·SCHD·양도세·증시 폐장 관련 기사는 ④배당 카드로, 나머지 증시·반도체·거시 기사는 ③뉴스 카드로 분리 */
+  var DIV_NEWS_RE = /배당|분배|배당락|양도세|SCHD|증시\s*폐장|연말\s*폐장/;
+  function splitMarketNews(m) {
+    var div = [], news = [];
+    ((m && m.news) || []).forEach(function (n) {
+      var t = String((n && n.title) || '');
+      if (DIV_NEWS_RE.test(t)) div.push(n); else news.push(n);
+    });
+    return { div: div, news: news };
+  }
+  /* v29 · NEW 배지 — isNew/badge 플래그 또는 브리핑 날짜(YYYY-MM-DD의 MM/DD)와 일치하는 신규 항목만 */
+  function itemMd(it) {
+    var dt = String((it && (it.date || it.published || it.pubDate)) || '').trim();
+    if (dt) {
+      var iso = dt.match(/^\d{4}[-.\/](\d{1,2})[-.\/](\d{1,2})/);
+      if (iso) return [+iso[1], +iso[2]];
+      var md = dt.match(/(\d{1,2})\s*[\/.\-]\s*(\d{1,2})/);
+      if (md) return [+md[1], +md[2]];
     }
-    if (m.news && m.news.length) {
-      h += '<div class="news">';
-      m.news.forEach(function (n) {
-        h += '<div class="nw"><div class="nw-t">' + esc(n.title) + '</div>'
-          + (n.body ? '<div class="nw-b">' + esc(n.body) + '</div>' : '')
-          + (n.url ? '<div class="nw-s"><a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + esc(n.source || '기사 보기') + ' ↗</a></div>' : '')
-          + '</div>';
-      });
-      h += '</div>';
+    var t = String((it && it.title) || '');
+    var t2 = t.match(/(\d{1,2})\s*\/\s*(\d{1,2})/);
+    if (t2) return [+t2[1], +t2[2]];
+    return null;
+  }
+  function isFreshItem(it, date) {
+    if (!it) return false;
+    if (it.isNew === true || it.new === true) return true;
+    if (String(it.badge || '').trim().toUpperCase() === 'NEW') return true;
+    var dm = String(date || '').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (!dm) return false;
+    var got = itemMd(it);
+    return !!(got && got[0] === +dm[2] && got[1] === +dm[3]);
+  }
+  function newsRowsHtml(list, date) {
+    var h = '';
+    (list || []).forEach(function (n) {
+      var fresh = isFreshItem(n, date);
+      h += '<div class="nw"><div class="nw-t">' + (fresh ? '<span class="gy-new">NEW</span>' : '') + esc(n.title || '') + '</div>'
+        + (n.body ? '<div class="nw-b">' + esc(n.body) + '</div>' : '')
+        + (n.url ? '<div class="nw-s"><a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + esc(n.source || '기사 보기') + ' ↗</a></div>' : '')
+        + '</div>';
+    });
+    return h;
+  }
+  function renderMarketIndices(m) {
+    m = m || {};
+    var ml = marketList(m);
+    if (!ml.rows.length) return '';
+    var h = '<section class="card mkt-card"><div class="card-h"><h2>지수</h2></div>';
+    h += '<div class="mkt-list">';
+    ml.rows.forEach(function (r) { h += renderMarketRow(r, r.raw); });
+    h += '</div>';
+    if (ml.asOf) h += '<div class="small muted num" style="text-align:right;font-weight:600;margin-top:5px">1일 그래프 · ' + esc(String(ml.asOf).replace(/-/g, '.')) + ' 기준</div>';
+    h += '</section>';
+    return h;
+  }
+  function renderNewsCard(list, date) {
+    if (!list || !list.length) return '';
+    return '<section class="card news-card"><div class="card-h"><h2>뉴스</h2><span class="card-sub">' + list.length + '건</span></div>'
+      + '<div class="news">' + newsRowsHtml(list, date) + '</div></section>';
+  }
+  function renderDividendCard(ctx, m) {
+    var date = ctx.date;
+    var pc = (ctx.checks && ctx.checks.pension) || [];
+    var ps = (ctx.cls && ctx.cls.pensionSched) || [];
+    var dn = splitMarketNews(m).div;
+    var schedN = pc.length + ps.length;
+    if (!schedN && !dn.length) return '';
+    var sub = (schedN ? '일정 ' + schedN + '건' : '') + (schedN && dn.length ? ' · ' : '') + (dn.length ? '기사 ' + dn.length + '건' : '');
+    var h = '<section class="card div-card"><div class="card-h"><h2>배당</h2><span class="card-sub">' + esc(sub) + '</span></div>';
+    if (schedN) {
+      h += '<div class="dv-sub">📅 배당·증시 일정</div>';
+      if (pc.length) h += renderCheckListHtml(date, pc);
+      if (ps.length) h += '<div class="dv-srows">' + scheduleRowsHtml(ps) + '</div>';
+    }
+    if (dn.length) {
+      h += '<div class="dv-sub' + (schedN ? ' dv-gap' : '') + '">📰 배당·분배 기사</div>';
+      h += '<div class="news">' + newsRowsHtml(dn, date) + '</div>';
     }
     h += '</section>';
     return h;
   }
 
   /* 8. 택배 */
-  function renderParcels(p) {
-    p = p || {};
-    var active = p.active || [];
-    var recent = p.recent || [];
-    var h = '<section class="card">';
-    h += '<div class="card-h"><h2>📦 진행 중인 택배</h2></div>';
-    if (!active.length) {
-      h += '<div class="parcel-none">진행 중인 택배 없음</div>';
-    } else {
-      active.forEach(function (x) {
-        h += '<div class="pr"><b>' + esc(x.name || '') + '</b><span>' + esc(x.courier || '') + (x.status ? ' · ' + esc(x.status) : '') + '</span></div>';
-      });
-    }
+  function parcelRowHtml(x) {
+    return '<div class="pr"><b>' + esc(x.name || '') + '</b><span>' + esc(x.courier || '') + (x.status ? ' · ' + esc(x.status) : '') + '</span></div>';
+  }
+  function parcelRowsHtml(p) {
+    var active = (p && p.active) || [];
+    var recent = (p && p.recent) || [];
+    if (!active.length && !recent.length) return '';
+    var h = '<div class="parcel-block">';
+    if (!active.length) h += '<div class="parcel-none">진행 중인 택배 없음</div>';
+    else active.forEach(function (x) { h += parcelRowHtml(x); });
     if (recent.length) {
       h += '<div class="parcel-recent">';
-      recent.forEach(function (x) {
-        h += '<div class="pr"><b>' + esc(x.name || '') + '</b><span>' + esc(x.courier || '') + (x.status ? ' · ' + esc(x.status) : '') + '</span></div>';
-      });
+      recent.forEach(function (x) { h += parcelRowHtml(x); });
       h += '</div>';
     }
-    h += '</section>';
+    h += '</div>';
     return h;
   }
 
@@ -1564,15 +1715,28 @@
   var CAR_WORK_RE = /캐스퍼|쏘렌토|캐롯|자동차|엔진오일|주유|세차|탑승\s*알림|주행가능|배터리|충전\s*(중|완료|필요|권장)/;
   /* v27 · 업무는 순수 회사 업무만 — 배당·계룡·이벤트 등 비업무 키워드가 제목에 있으면 업무로 보내지 않는다 */
   var NONWORK_RE = /배당|배당락|양도세|증시|코스피|코스닥|ETF|연금|주식|분배금|계룡|광역교통|하대실|대실지구|분양|아파트|정책소통|당첨|이벤트|응모|상품권|온누리|온통대전|지역화폐|복지비|스케일링|전세임대|FOMC|어식백세/;
+  /* v29 · 라우팅 전면 정리 — 탭 하나에만 정확히 귀속 */
+  /* 배당·배당락·분배·양도세·증시·폐장·FOMC·주식·연금·ETF·국장/미장 → 연금/주식 탭 (가계부·업무에 절대 표시하지 않음) */
+  var PENSION_RE = /배당|분배|양도세|증시|폐장|FOMC|주식|연금|ETF|국장|미장|코스피|코스닥/;
+  /* 상품권·지역화폐 캐시백/할인 종료 → 기타 탭 (가계부 금융 항목보다 먼저) */
+  var COUPON_RE = /온통대전|계룡\s*사랑상품권|계룡\s*상품권|온누리|상품권|지역화폐|캐시백|캐쉬백|할인\s*종료/;
+  /* 국민연금·어식백세·건강보험·스케일링·전세임대 같은 공공 복지 일정 → 기타 (연금 투자도 가계부도 아님) */
+  var WELFARE_RE = /국민연금|어식백세|건강보험|스케일링|전세임대/;
+  /* 회사 업무 전용 키워드 — 업무 탭에만 */
+  var WORK_ONLY_RE = /단전|물탱크|시간외|근무|수리|센서/;
   function routeSchedule(s) {
     var tag = String((s && s.tag) || '');
     var title = String((s && s.title) || '');
     var txt = title + ' ' + String((s && s.detail) || '');
-    var workTag = /^(근무|업무|회사|마감|노조)$/.test(tag);
+    var workTag = /^(근무|업무|회사|노조)$/.test(tag);
+    if (COUPON_RE.test(txt)) return 'etc';
+    if (WELFARE_RE.test(txt)) return 'etc';
+    if (PENSION_RE.test(txt)) return 'pension';
+    if (workTag || WORK_ONLY_RE.test(txt)) return 'work';
     if (/^(금융|보험|카드)$/.test(tag) || FIN_RE.test(txt)) return 'ledger';
     if (CAR_WORK_RE.test(txt)) return 'etc';
     if (NONWORK_RE.test(title) && !/^(근무|업무|회사)$/.test(tag)) return 'etc';
-    if (workTag || WORK_RE.test(txt)) return 'work';
+    if (WORK_RE.test(txt)) return 'work';
     return 'etc';
   }
   function routeNotif(n) {
@@ -1586,7 +1750,7 @@
     return 'etc';
   }
   function classifyData(d) {
-    var out = { workSched: [], ledgerSched: [], etcSched: [], workNotif: [], ledgerNotif: [], etcNotif: [] };
+    var out = { workSched: [], ledgerSched: [], etcSched: [], pensionSched: [], workNotif: [], ledgerNotif: [], etcNotif: [] };
     ((d && d.schedule) || []).forEach(function (s) { out[routeSchedule(s) + 'Sched'].push(s); });
     ((d && d.notifications) || []).forEach(function (n) { out[routeNotif(n) + 'Notif'].push(n); });
     return out;
@@ -1594,6 +1758,10 @@
   function routeChecklist(it) {
     var tag = String((it && it.tag) || '');
     var txt = String((it && it.text) || '');
+    if (COUPON_RE.test(txt)) return 'etc';
+    if (WELFARE_RE.test(txt)) return 'etc';
+    if (PENSION_RE.test(txt)) return 'pension';
+    if (/^(근무|업무|회사|노조)$/.test(tag) || WORK_ONLY_RE.test(txt)) return 'work';
     if (/보험|금융|카드|결제|청구|납부/.test(tag) || /보험료|결제|청구|납부|이체|출금|입금/.test(txt)) return 'ledger';
     if (/충전|주유|세차|정비|엔진오일/.test(tag) || /캐스퍼|쏘렌토|충전|주유|엔진오일/.test(txt)) return 'car';
     if (/배송|택배|우편/.test(tag) || /택배|배송|우편함/.test(txt)) return 'etc';
@@ -2217,7 +2385,7 @@
   function renderWeatherTab(ctx) {
     var w = ctx.d.weather;
     if (!w || (!w.now && !(w.forecast && w.forecast.length) && w.low === undefined)) return tabEmpty('☀️');
-    return renderWeather(w);
+    return renderWeather(w, ctx.date);
   }
 
   /* ---------- 탭 4. 자동차 ---------- */
@@ -2524,15 +2692,18 @@
     return h;
   }
 
-  /* ---------- 탭 5. 연금/주식 ---------- */
+  /* ---------- 탭 5. 연금/주식 (v29 · 카드 4구획: 계좌 주가 · 지수 · 뉴스 · 배당) ---------- */
   function renderPensionTab(ctx) {
     var d = ctx.d, p = d.pension || null, m = d.market || null;
-    if (!p && !m) return tabEmpty('📈');
+    var pc = (ctx.checks && ctx.checks.pension) || [];
+    var ps = (ctx.cls && ctx.cls.pensionSched) || [];
+    var sp = splitMarketNews(m);
+    if (!p && !m && !pc.length && !ps.length && !sp.div.length) return tabEmpty('📈');
     var h = '';
     if (p) h += renderPension(p);
-    else h += '<section class="card">' + emptyMsg() + '</section>';
-    if (m) h += renderMarket(m);
-    else h += '<section class="card">' + emptyMsg() + '</section>';
+    if (m) h += renderMarketIndices(m);
+    h += renderNewsCard(sp.news, ctx.date);
+    h += renderDividendCard(ctx, m);
     return h;
   }
 
@@ -2548,29 +2719,74 @@
     return h;
   }
 
-  /* ---------- 탭 7. 기타 ---------- */
-  function renderEtcTab(ctx) {
-    var d = ctx.d, cls = ctx.cls;
-    var parcels = d.parcels || null;
-    var hasParcel = !!(parcels && ((parcels.active && parcels.active.length) || (parcels.recent && parcels.recent.length)));
-    if (!hasParcel && !cls.etcNotif.length && !cls.etcSched.length && !ctx.checks.etc.length) return tabEmpty('📦');
+  /* ---------- 탭 7. 기타 (v29 · 카드 4구획: 돈되는알림 · 보안알림 · 택배/우편 · 기타알림) ---------- */
+  var ETC_MONEY_RE = /상품권|지역화폐|온통대전|온누리|계룡\s*사랑|캐시백|캐쉬백|할인|이벤트|응모|당첨|발표|포인트|페이|적립|쿠폰|환급|혜택|무료/;
+  var ETC_SEC_RE = /보안|로그인|새\s*기기|신용등급|간편인증|본인\s*인증|비밀번호|OTP|2단계|해킹|계정/;
+  var ETC_PARCEL_RE = /택배|배송|우편|운송장|출고/;
+  function etcBucket(it, kind) {
+    var tag = String((it && it.tag) || '');
+    var txt = String((it && (it.text || it.title)) || '') + ' ' + String((it && (it.detail || '')) || '');
+    if (tag === '보안' || ETC_SEC_RE.test(tag) || ETC_SEC_RE.test(txt)) return 'sec';
+    if (ETC_PARCEL_RE.test(tag) || ETC_PARCEL_RE.test(txt)) return 'parcel';
+    if (ETC_MONEY_RE.test(tag) || ETC_MONEY_RE.test(txt)) return 'money';
+    return 'other';
+  }
+  function notifRowsHtml(list) {
     var h = '';
-    if (parcels) h += renderParcels(parcels);
-    if (ctx.checks.etc.length) h += renderHero(d, ctx.date, ctx.checks.etc, '기타 체크리스트');
-    h += renderNotificationsCard(cls.etcNotif, '🔔 일반·기타 알림', '오늘은 해당 항목이 없어요');
-    h += renderScheduleCard(cls.etcSched, '🗒️ 기타 일정·메모', undefined, '오늘은 해당 항목이 없어요');
+    (list || []).forEach(function (n) {
+      h += '<div class="nrow">'
+        + '<span class="chip ntag ' + tagClass(n.tag) + '">' + esc(n.tag || '알림') + '</span>'
+        + '<div class="grow"><div class="ntitle">' + esc(n.title || '') + '</div>'
+        + (n.detail ? '<div class="ndetail">' + esc(n.detail) + '</div>' : '') + '</div></div>';
+    });
+    return h;
+  }
+  function etcCardHtml(title, count, inner) {
+    if (!inner) return '';
+    return '<section class="card etc-card"><div class="card-h"><h2>' + esc(title) + '</h2><span class="card-sub">' + count + '건</span></div>' + inner + '</section>';
+  }
+  function renderEtcTab(ctx) {
+    var d = ctx.d, cls = ctx.cls, date = ctx.date;
+    var parcels = d.parcels || null;
+    var activeP = (parcels && parcels.active) || [];
+    var recentP = (parcels && parcels.recent) || [];
+    var b = { money: { checks: [], sched: [], notif: [] }, sec: { checks: [], sched: [], notif: [] }, parcel: { checks: [], sched: [], notif: [] }, other: { checks: [], sched: [], notif: [] } };
+    (ctx.checks.etc || []).forEach(function (it) { b[etcBucket(it, 'check')].checks.push(it); });
+    (cls.etcSched || []).forEach(function (it) { b[etcBucket(it, 'sched')].sched.push(it); });
+    (cls.etcNotif || []).forEach(function (it) { b[etcBucket(it, 'notif')].notif.push(it); });
+    var parcelN = activeP.length + recentP.length;
+    var totalN = parcelN + (ctx.checks.etc || []).length + (cls.etcSched || []).length + (cls.etcNotif || []).length;
+    if (!totalN) return tabEmpty('📦');
+    function inner(x) {
+      var h = '';
+      if (x.checks.length) h += renderCheckListHtml(date, x.checks);
+      if (x.sched.length) h += '<div class="etc-rows">' + scheduleRowsHtml(x.sched) + '</div>';
+      if (x.notif.length) h += '<div class="etc-rows">' + notifRowsHtml(x.notif) + '</div>';
+      return h;
+    }
+    function cnt(x) { return x.checks.length + x.sched.length + x.notif.length; }
+    var h = '';
+    /* 1. 돈되는알림 — 상품권·지역화폐 캐시백/할인 종료, 이벤트 응모·당첨 발표, 할인정보 */
+    if (cnt(b.money)) h += etcCardHtml('돈되는알림', cnt(b.money), inner(b.money));
+    /* 2. 보안알림 — 로그인·새 기기·신용등급·간편인증 */
+    if (cnt(b.sec)) h += etcCardHtml('보안알림', cnt(b.sec), inner(b.sec));
+    /* 3. 택배/우편 — parcels + 배송·우편 관련 항목 */
+    var pHtml = parcelRowsHtml(parcels);
+    if (parcelN || cnt(b.parcel)) h += etcCardHtml('택배/우편', parcelN + cnt(b.parcel), pHtml + inner(b.parcel));
+    /* 4. 기타알림 — 그 외 알아야 할 알림·일정 */
+    if (cnt(b.other)) h += etcCardHtml('기타알림', cnt(b.other), inner(b.other));
     return h;
   }
 
-  /* ---------- 탭 8. 🏘️ 계룡 (v23) — 상단 🏡 하대실·부동산(d.realestate) / 하단 📰 계룡 소식(d.gyeryong) ---------- */
+  /* ---------- 탭 8. 🏘️ 계룡 (v23) — v29 · 3구획: 대실(하대실) 소식 / 계룡 소식 / 대실(하대실) 부동산 ---------- */
   var GY_TAG_CLS = { '교통': 'c-blue', '공공기관': 'c-orange', '생활': 'c-green', '행정': 'c-purple', '행사': 'c-red', '하대실': 'c-green', '부동산': 'c-orange', '실거래': 'c-red', '대실': 'c-blue', '임대': 'c-purple' };
   var GY_LINKS = [
     { name: '계룡정보', url: 'https://m.cafe.naver.com/ca-fe/gyeryongsity?tc=article' },
     { name: '계룡아고라', url: 'https://m.cafe.naver.com/ca-fe/gyeryongagora?tc=section_home_my_cafe' }
   ];
   function gyList(v) { return Array.isArray(v) ? v : ((v && v.items) || []); }
-  var GY_CUR = { re: [], gy: [] };
-  /* v25 · 🏘️ 계룡 NEW — 아직 카드를 열어 보지 않은 항목 표시(localStorage briefing_gyeryong_read_v1)
+  var GY_CUR = { dae: [], gy: [], re: [] };
+  /* v25 · 읽음 처리(localStorage briefing_gyeryong_read_v1) — v29 · NEW는 오늘 날짜·isNew·badge인 신규 항목에만
      키 = url|title — 카페 홈 링크·인용 기사처럼 여러 항목이 같은 url을 쓰는 경우가 있어 title을 함께 넣어 고유하게 구분 */
   var GY_READ_KEY = 'briefing_gyeryong_read_v1';
   function gyReadKey(it) {
@@ -2581,11 +2797,6 @@
   function gyReadMap() {
     try { var m = JSON.parse(localStorage.getItem(GY_READ_KEY) || '{}'); return (m && typeof m === 'object') ? m : {}; } catch (e) { return {}; }
   }
-  function gyIsUnread(it) {
-    var k = gyReadKey(it);
-    if (!k) return false;
-    return !gyReadMap()[k];
-  }
   function gyMarkRead(it) {
     var k = gyReadKey(it);
     if (!k) return;
@@ -2594,17 +2805,33 @@
     m[k] = Date.now();
     try { localStorage.setItem(GY_READ_KEY, JSON.stringify(m)); } catch (e) {}
   }
-  function gyUnreadCount(d) {
+  /* v29 · 3구획 분류 — 중복 없이 한 곳에만: 실거래·매물 → 대실(하대실) 부동산 / 하대실·대실·계룡대로·계룡역·환승센터 → 대실(하대실) 소식 / 나머지 → 계룡 소식 */
+  var GY_REALTY_TAG_RE = /^(실거래|매물|시세|부동산|분양가)$/;
+  var GY_DHAESIL_RE = /하대실|대실지구|대실역|계룡대로|국도\s*1\s*호선|계룡역|환승센터|광역도로|광역철도/;
+  function gyBucket(it) {
+    var tag = String((it && it.tag) || '');
+    var title = String((it && it.title) || '');
+    if (GY_REALTY_TAG_RE.test(tag)) return 're';
+    if (/^(하대실|대실)$/.test(tag) || GY_DHAESIL_RE.test(title)) return 'dae';
+    return 'gy';
+  }
+  function gyAllItems(d) { return gyList(d && d.realestate).concat(gyList(d && d.gyeryong)).filter(Boolean); }
+  function gyIsNew(it, date) {
+    if (!isFreshItem(it, date)) return false;
+    var k = gyReadKey(it);
+    return !(k && gyReadMap()[k]);
+  }
+  function gyNewCount(d, date) {
     var n = 0;
-    gyList(d && d.realestate).forEach(function (it) { if (gyIsUnread(it)) n++; });
-    gyList(d && d.gyeryong).forEach(function (it) { if (gyIsUnread(it)) n++; });
+    gyAllItems(d).forEach(function (it) { if (gyIsNew(it, date)) n++; });
     return n;
   }
   function updateGyTabDot() {
     var dot = document.getElementById('gyTabDot');
     if (!dot) return;
     var cur = currentItem();
-    dot.classList.toggle('on', !!(cur && gyUnreadCount(cur.data || {}) > 0));
+    var dt = (cur && (cur.date || (cur.data && cur.data.date))) || '';
+    dot.classList.toggle('on', !!(cur && gyNewCount(cur.data || {}, dt) > 0));
   }
   function gyImgs(it) {
     var out = [];
@@ -2619,11 +2846,11 @@
     }
     return out.filter(function (x) { return /^(https?:\/\/|\/|\.\/|\.\.\/|img\/)/i.test(x.src); });
   }
-  function gyCard(it, key) {
+  function gyCard(it, key, date) {
     if (!it) return '';
     var tag = String(it.tag || '');
     var hasImg = gyImgs(it).length > 0;
-    var isNew = gyIsUnread(it);
+    var isNew = gyIsNew(it, date);
     var h = '<button type="button" class="gy-card" data-gy="' + esc(key) + '" aria-haspopup="dialog">'
       + '<div class="gy-top">'
       + '<span class="chip ' + (GY_TAG_CLS[tag] || 'c-gray') + '">' + esc(tag || '소식') + '</span>'
@@ -2635,21 +2862,24 @@
       + '</button>';
     return h;
   }
-  function gySection(icon, title, arr, emptyTxt, prefix) {
-    var h = '<div class="gy-sec-h">' + icon + ' ' + esc(title) + (arr.length ? '<span class="gy-n">' + arr.length + '건</span>' : '') + '</div>';
-    if (!arr.length) return h + '<div class="gy-empty">' + esc(emptyTxt) + '</div>';
+  function gySection(icon, title, arr, prefix, date) {
+    if (!arr.length) return '';
+    var h = '<div class="gy-sec-h">' + icon + ' ' + esc(title) + '<span class="gy-n">' + arr.length + '건</span></div>';
     h += '<div class="gy-list">';
-    arr.forEach(function (it, i) { h += gyCard(it, prefix + ':' + i); });
+    arr.forEach(function (it, i) { h += gyCard(it, prefix + ':' + i, date); });
     return h + '</div>';
   }
   function renderGyeryongTab(ctx) {
-    var d = ctx.d || {};
-    var re = gyList(d.realestate), gy = gyList(d.gyeryong);
-    GY_CUR = { re: re, gy: gy };
-    if (!re.length && !gy.length) return '<div class="gy-empty">오늘 대실지구·단독주택 관련 새 소식이 없어요</div>';
+    var d = ctx.d || {}, date = ctx.date;
+    var all = gyAllItems(d);
+    var b = { dae: [], gy: [], re: [] };
+    all.forEach(function (it) { b[gyBucket(it)].push(it); });
+    GY_CUR = b;
+    if (!all.length) return '<div class="gy-empty">오늘 대실지구·단독주택용지 관련 새 소식이 없어요</div>';
     var h = '';
-    h += gySection('🏡', '하대실·부동산', re, '오늘 새 소식이 없어요', 're');
-    h += gySection('📰', '계룡 소식', gy, '오늘 새 소식이 없어요', 'gy');
+    h += gySection('🏘️', '대실(하대실) 소식', b.dae, 'dae', date);
+    h += gySection('📰', '계룡 소식', b.gy, 'gy', date);
+    h += gySection('🏡', '대실(하대실) 부동산', b.re, 're', date);
     h += '<div class="gy-links">';
     GY_LINKS.forEach(function (l) { h += '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.name) + ' ↗</a>'; });
     h += '</div>';
@@ -2676,11 +2906,12 @@
   }
   function openGyModal(key) {
     var p = String(key || '').split(':');
-    var arr = p[0] === 're' ? GY_CUR.re : GY_CUR.gy;
+    var arr = GY_CUR[p[0]] || [];
     var it = arr[parseInt(p[1], 10)];
     if (!it || !$gyModal || !$gyModalBox) return;
-    /* v25 · 카드를 여는 순간 읽음 처리 → 이 카드의 NEW 배지·계룡 탭 점 즉시 제거 */
-    if (gyIsUnread(it)) {
+    /* v29 · NEW 항목을 여는 순간 읽음 처리 → 이 카드의 NEW 배지·계룡 탭 점 즉시 제거 */
+    var curDate = state.selected || '';
+    if (gyIsNew(it, curDate)) {
       gyMarkRead(it);
       var ce = $app.querySelector('.gy-card[data-gy="' + key + '"]');
       var nb = ce ? ce.querySelector('.gy-new') : null;
