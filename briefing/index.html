@@ -538,6 +538,15 @@
   .dv-chg.down { color: #1b64da; }
   .dv-chg.same { color: var(--muted); }
   .dv-note { margin-top: 9px; font-size: 10.5px; font-weight: 600; color: var(--muted); line-height: 1.45; word-break: keep-all; }
+  /* v31 · 배당 2열 미니 카드 — 가장 가까운 한 달만, 총액·총 주수 없이 종목명 · 배당일 · 주당 배당금+등락 */
+  .dv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 1px; }
+  .dv-mini { background: #f7f8fa; border: 1px solid #eef0f3; border-radius: 13px; padding: 9px 10px 9px; min-width: 0; display: flex; flex-direction: column; }
+  .dv-cname { font-size: 12.2px; font-weight: 800; color: #191f28; line-height: 1.32; letter-spacing: -0.02em; word-break: keep-all; overflow-wrap: anywhere; min-height: 2.64em; }
+  .dv-cday { margin-top: 3px; font-size: 11px; font-weight: 700; color: var(--sub); line-height: 1.3; white-space: nowrap; }
+  .dv-c3 { margin-top: 5px; padding-top: 5px; border-top: 1px solid #e9ecf0; display: flex; align-items: baseline; gap: 4px; font-size: 11.5px; font-weight: 700; color: #4e5968; white-space: nowrap; letter-spacing: -0.02em; }
+  .dv-dps b { font-weight: 800; color: #191f28; }
+  .dv-sep { color: var(--muted); }
+  .dv-c3 .dv-chg { font-weight: 800; }
   .news-card .check-list { margin-top: 4px; }
   .news-card .news { margin-top: 2px; }
   .news-card .dv-srows { margin-top: 4px; }
@@ -1743,36 +1752,36 @@
     return h;
   }
   function wonNum(v) { return Math.round(Number(v) || 0).toLocaleString('ko-KR'); }
-  /* v30 · 배당 카드 — 보유 종목의 월별 예상 배당(pension.dividends)만 한 줄씩. 전달대비 증감은 주당 배당금 기준 */
+  /* v31 · 배당 카드 — 가장 가까운 다가오는 한 달(months[0])만 2열 미니 카드로: 종목명 · 배당일(확인된 지급일, 없으면 'N월 배당 예정') · 주당 배당금+등락.
+     월별 합계·종목별 총액·총 주수는 표시하지 않는다(데이터에는 호환용으로 남아 있음) */
   function renderDividendCard(ctx) {
     var p = (ctx && ctx.d && ctx.d.pension) || {};
     var dv = p.dividends || null;
     if (!dv || !Array.isArray(dv.months)) return '';
     var months = dv.months.filter(function (m) { return m && Array.isArray(m.rows) && m.rows.length; });
     if (!months.length) return '';
-    var names = {};
-    months.forEach(function (m) { m.rows.forEach(function (r) { if (r && r.name) names[r.name] = 1; }); });
-    var nameN = Object.keys(names).length;
-    var h = '<section class="card div-card"><div class="card-h"><h2>배당</h2><span class="card-sub">' + nameN + '종목</span></div>';
-    months.forEach(function (m) {
-      var ml = m.label || ((m.month || '') + '월');
-      var rows = m.rows.slice().sort(function (a, b) { return (Number(b.amount) || 0) - (Number(a.amount) || 0); });
-      h += '<div class="dv-month"><div class="dv-mh"><span class="dv-ml">' + esc(ml) + ' 배당</span><span class="dv-me">예상</span>'
-        + '<span class="dv-mt num">' + wonNum(m.total) + '원</span></div>';
-      rows.forEach(function (r) {
-        var d = numOrNull(r.deltaDps);
-        var chg = '';
-        if (d !== null) {
-          if (d > 0) chg = '<span class="dv-chg up num">전달대비 ↑' + wonNum(d) + '원</span>';
-          else if (d < 0) chg = '<span class="dv-chg down num">전달대비 ↓' + wonNum(-d) + '원</span>';
-          else chg = '<span class="dv-chg same num">전달 동일</span>';
-        }
-        var subParts = [ml, wonNum(r.qty) + '주', '주당 ' + wonNum(r.dps) + '원'];
-        h += '<div class="dv-row"><div class="dv-top"><span class="dv-name">' + esc(r.name || '') + '</span><span class="dv-amt num">' + wonNum(r.amount) + '원</span></div>'
-          + '<div class="dv-sub num">' + esc(subParts.join(' · ')) + (chg ? ' · ' + chg : '') + '</div></div>';
-      });
-      h += '</div>';
+    var m = months[0];
+    var ml = m.label || ((m.month || '') + '월');
+    var rows = m.rows.slice().sort(function (a, b) { return (Number(b.amount) || 0) - (Number(a.amount) || 0); });
+    var h = '<section class="card div-card"><div class="card-h"><h2>배당</h2><span class="card-sub">' + esc(ml) + ' 배당 · ' + rows.length + '종목</span></div>';
+    h += '<div class="dv-grid">';
+    rows.forEach(function (r) {
+      var d = numOrNull(r.deltaDps);
+      var chg = '';
+      if (d !== null) {
+        if (d > 0) chg = '<span class="dv-chg up num">↑' + wonNum(d) + '원</span>';
+        else if (d < 0) chg = '<span class="dv-chg down num">↓' + wonNum(-d) + '원</span>';
+        else chg = '<span class="dv-chg same num">전달 동일</span>';
+      }
+      var pay = String(r.payDate || '').replace(/^\s+|\s+$/g, '');
+      var dayLine = pay ? ('배당일 ' + pay) : (ml + ' 배당 예정');
+      h += '<div class="dv-mini">'
+        + '<div class="dv-cname">' + esc(r.name || '') + '</div>'
+        + '<div class="dv-cday num">' + esc(dayLine) + '</div>'
+        + '<div class="dv-c3 num"><span class="dv-dps">주당 <b>' + wonNum(r.dps) + '원</b></span>' + (chg ? '<span class="dv-sep">·</span>' + chg : '') + '</div>'
+        + '</div>';
     });
+    h += '</div>';
     if (dv.note) h += '<div class="dv-note">' + esc(dv.note) + '</div>';
     h += '</section>';
     return h;

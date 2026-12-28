@@ -52,7 +52,9 @@
            + 계룡·광역교통 일정(관보 고시)은 계룡 탭 대실(하대실) 소식으로 라우팅
    · v31: ☀️ 날씨 탭 2지역 전환 — 맨 위 세그먼트 ‘🏠 계룡 두마면 | 🏢 대전 대화동’(기본 계룡 두마면),
            선택 지역의 오늘 상세 + 7일 카드로 즉시 교체 · 캐스퍼 충전 칩은 어느 지역에서든 ‘대전 대화동 기준’(weather.evTip),
-           weather.locations(duma·daehwa) 없으면 기존 단일 weather 구조로 폴백 · 오늘 격자에 바람·습도 셀 추가 */
+           weather.locations(duma·daehwa) 없으면 기존 단일 weather 구조로 폴백 · 오늘 격자에 바람·습도 셀 추가
+           + 연금/주식 ‘배당’ 카드 = 가장 가까운 한 달만 2열 미니 카드(종목명 · 배당일(payDate, 없으면 N월 배당 예정) · 주당 배당금+등락),
+           월별 합계·종목별 총액·총 주수·둘째 달은 표시하지 않음 */
 var VERSION = 'v31-2026-12-28';
 var PREFIX = 'briefing-';
 var CACHE = PREFIX + VERSION;
