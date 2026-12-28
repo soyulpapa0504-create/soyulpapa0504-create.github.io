@@ -494,6 +494,49 @@
   .w-day-temp span { color: #1b64da; margin-left: 4px; }
   .w-day-line { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--line); font-size: 11.8px; font-weight: 600; color: var(--sub); }
 
+  /* ---------- v30 · 오늘 날씨 카드 — 줄글 요약 제거, 2×2 정보격자 + 한 줄 하이라이트 칩 ---------- */
+  .w-today .w-top { align-items: flex-start; }
+  .w-main { min-width: 0; flex: 1 1 auto; }
+  .w-today .w-cond { font-size: 14.5px; line-height: 1.3; }
+  .w-today .w-range { font-size: 12.6px; margin-top: 3px; }
+  .w-today .w-chips { flex-direction: column; align-items: flex-end; flex-wrap: nowrap; gap: 4px; }
+  .w-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+  .w-cell { background: #f7f8fa; border-radius: 12px; padding: 8px 10px 9px; min-width: 0; }
+  .w-k { font-size: 10.5px; font-weight: 800; color: var(--muted); letter-spacing: 0.01em; line-height: 1.2; }
+  .w-v { margin-top: 3px; font-size: 12.6px; font-weight: 800; color: var(--text); line-height: 1.38; letter-spacing: -0.015em; word-break: keep-all; }
+  .w-v .w-nw { white-space: nowrap; }
+  .w-hls { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+  .w-hl-c { display: flex; align-items: center; gap: 5px; padding: 7px 10px; border-radius: 11px; font-size: 11.8px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.35; word-break: keep-all; }
+  .w-hl-c.rain { background: #eaf2ff; color: #1b54b8; }
+  .w-hl-c.dry { background: var(--green-bg); color: #007a4d; }
+  .w-hl-c.ev { background: #e7f8ef; color: #00754a; }
+  .w-hl-c.ev.need { background: var(--orange-bg); color: #8a4b00; }
+  .w-hl-c.ev.off { background: #f2f4f6; color: #4e5968; }
+  .w-hl-ico { flex: 0 0 auto; }
+  .w-hl-tx { min-width: 0; }
+  .w-hl-tx b { font-weight: 800; }
+
+  /* ---------- v30 · 배당 카드 — 보유 종목 월별 예상 배당 + 전달대비 증감 ---------- */
+  .dv-month + .dv-month { margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .dv-mh { display: flex; align-items: center; gap: 5px; margin-bottom: 3px; }
+  .dv-ml { font-size: 13px; font-weight: 800; color: #333d4b; letter-spacing: -0.01em; }
+  .dv-me { font-size: 9.5px; font-weight: 800; color: var(--muted); background: #f2f4f6; border-radius: 999px; padding: 1px 6px; line-height: 1.4; }
+  .dv-mt { margin-left: auto; font-size: 13.5px; font-weight: 800; }
+  .dv-row { padding: 8px 0; border-top: 1px solid var(--line); }
+  .dv-mh + .dv-row { border-top: none; padding-top: 1px; }
+  .dv-top { display: flex; align-items: baseline; gap: 8px; }
+  .dv-name { font-size: 13.4px; font-weight: 800; letter-spacing: -0.01em; word-break: keep-all; }
+  .dv-amt { margin-left: auto; flex: 0 0 auto; font-size: 14px; font-weight: 800; white-space: nowrap; }
+  .dv-sub { margin-top: 2px; font-size: 11.3px; font-weight: 600; color: var(--sub); }
+  .dv-chg { font-weight: 800; }
+  .dv-chg.up { color: #d92d3a; }
+  .dv-chg.down { color: #1b64da; }
+  .dv-chg.same { color: var(--muted); }
+  .dv-note { margin-top: 9px; font-size: 10.5px; font-weight: 600; color: var(--muted); line-height: 1.45; word-break: keep-all; }
+  .news-card .check-list { margin-top: 4px; }
+  .news-card .news { margin-top: 2px; }
+  .news-card .dv-srows { margin-top: 4px; }
+
   /* ---------- v24 · 계룡 카드 앱 내 중앙 팝업 ---------- */
   .gy-modal { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(17,24,39,0.55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
   .gy-modal.open { display: flex; }
@@ -555,7 +598,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v29 · 2026-12-28</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v30 · 2026-12-28</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -837,7 +880,7 @@
     var hhmm = gm ? ((gm[1].length < 2 ? '0' + gm[1] : gm[1]) + ':' + gm[2]) : '06:00';
     $syncInfo.textContent = (state.fromCache ? '저장본 · ' : '') + hhmm + ' 기준';
     var latest = state.dates[state.dates.length - 1] || '2026-12-22';
-    $verBadge.textContent = 'v29 · ' + latest;
+    $verBadge.textContent = 'v30 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -942,7 +985,7 @@
     for (var mi = 0; mi < mchs.length; mi++) {
       mchs[mi].addEventListener('click', function (e) { e.stopPropagation(); toggleMaint(this.getAttribute('data-maint')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v29 · 2026-12-28';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v30 · 2026-12-28';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -1173,44 +1216,127 @@
       + '</section>';
     return h;
   }
-  function renderWeatherTodayCard(w) {
+  /* ---------- v30 · 오늘 날씨 카드 — 줄글 요약을 2×2 정보격자 + 한 줄 하이라이트 칩으로 ---------- */
+  function wParenSpace(s) {
+    return String(s || '').replace(/\s+/g, ' ').replace(/\s*\(/g, ' (').replace(/\s+\)/g, ')').replace(/^\s+|\s+$/g, '');
+  }
+  function weatherDetails(w) {
+    w = w || {};
+    var segs = String(w.summary || '').split(/\s+·\s+/).map(function (s) { return String(s || '').trim(); }).filter(Boolean);
+    var out = { rain: '', temp: '', dust: '', alert: '' };
+    segs.forEach(function (s) {
+      if (!s || /미세먼지/.test(s)) return;                       /* 미세먼지는 dustDetail로 따로 표시 */
+      if (/주의보|경보|특보/.test(s)) {
+        out.alert = wParenSpace(s.replace(/\s*-?\d+(?:\.\d+)?\s*~\s*-?\d+(?:\.\d+)?\s*°C.*$/, ''));
+        return;
+      }
+      if (/기상청/.test(s)) {
+        var m = s.match(/기상청[^()]*/);
+        out.temp = wParenSpace(m ? m[0] : s);
+        return;
+      }
+      if (/비|눈|소나기|진눈깨비|적설/.test(s)) { out.rain = wParenSpace(s); return; }
+    });
+    /* 미세먼지 — "PM10 38 보통 · PM2.5 16 보통 (엄사면 05:00 관측)" → "PM10 38 · PM2.5 16 (엄사면)" */
+    var dd = String(w.dustDetail || '');
+    var p10 = dd.match(/PM10\s*([0-9]+)/), p25 = dd.match(/PM2\.5\s*([0-9]+)/);
+    if (p10 && p25) {
+      var lm = dd.match(/\(([^)]+)\)/);
+      var loc = lm ? String(lm[1]).split(/\s+/)[0] : '';
+      out.dust = 'PM10 ' + p10[1] + ' · PM2.5 ' + p25[1] + (loc ? ' (' + loc + ')' : '');
+    } else if (dd) {
+      out.dust = wParenSpace(dd);
+    }
+    return out;
+  }
+  /* 주간 비·눈 예정 — 오늘 제외 6일 중 강수 30% 이상 또는 비·눈 상태인 날만, 확률 높은 순 */
+  function weatherRainLine(w) {
+    var fc = ((w && w.forecast) || []).slice(1);
+    var hit = [];
+    fc.forEach(function (f) {
+      var rain = Number(f && f.rain) || 0;
+      var cond = String((f && f.cond) || '');
+      if (rain >= 30 || /비|눈|소나기|진눈깨비/.test(cond)) hit.push({ label: String((f && f.label) || ''), rain: rain });
+    });
+    hit.sort(function (a, b) { return b.rain - a.rain; });
+    return hit.map(function (x) { return x.label + '(' + x.rain + '%)'; }).join(' · ');
+  }
+  /* 캐스퍼 충전 한 줄 — 저장된 ev 수치 + evTip의 충전 판단만. 정비(필터·엔진오일) 문구는 자동차 탭 전용 */
+  function weatherEvChip(w, ev, d) {
+    w = w || {};
+    var c = (ev && ev.casper) || null;
+    var tip = String(w.evTip || '');
+    var b = c ? numOrNull(c.battery) : null;
+    var km = c ? numOrNull(c.rangeKm) : null;
+    if (b === null) { var mb = tip.match(/캐스퍼\s*(\d+)\s*%/); if (mb) b = Number(mb[1]); }
+    if (km === null) { var mk = tip.match(/캐스퍼[^·]*?(\d{2,4})\s*km/); if (mk) km = Number(mk[1]); }
+    if (b === null) return '';
+    var verdict = '';
+    if (/충전\s*패스/.test(tip)) verdict = '오늘 충전 패스 가능';
+    else if (/미리\s*충전|충전\s*권장/.test(tip)) verdict = '오늘 미리 충전 권장';
+    else if (/충전\s*필요/.test(tip)) verdict = '오늘 충전 필요';
+    else if (/출근일\s*아님|휴무|휴일/.test(tip)) verdict = '오늘은 출근일 아님';
+    if (!verdict) {
+      var vd = casperVerdict(ev, d);
+      if (vd) {
+        if (/출근일\s*아님/.test(vd.title)) verdict = '오늘은 출근일 아님';
+        else if (/미리\s*충전/.test(vd.title)) verdict = '오늘 미리 충전 권장';
+        else if (vd.tone === 'ok') verdict = '오늘 충전 패스 가능';
+        else verdict = '오늘 충전 필요';
+      }
+    }
+    var cls = /패스/.test(verdict) ? '' : (/아님/.test(verdict) ? ' off' : ' need');
+    return '<div class="w-hl-c ev' + cls + '"><span class="w-hl-ico">⚡</span><span class="w-hl-tx"><b>캐스퍼 ' + esc(Math.round(b)) + '%'
+      + (km !== null ? '(' + esc(Math.round(km)) + 'km)' : '') + '</b>' + (verdict ? ' · ' + esc(verdict) : '') + '</span></div>';
+  }
+  /* v30 · 셀 값은 괄호 묶음(예: (63%), (12/27 10:00))을 한 덩어리로 유지해 어색한 줄바꿈을 막는다 */
+  function wCellVal(s) {
+    return esc(s).replace(/\s*\(([^()]*)\)/g, ' <span class="w-nw">($1)</span>');
+  }
+  function renderWeatherTodayCard(w, ev, d) {
     w = w || {};
     var now = w.now || {};
     var fc = w.forecast || [];
     var today = fc[0] || {};
+    var det = weatherDetails(w);
+    var cells = [];
+    if (det.rain) cells.push(['💧 강수', det.rain]);
+    if (det.temp) cells.push(['🌡️ 기온', det.temp]);
+    if (det.dust) cells.push(['🍃 미세먼지', det.dust]);
+    if (det.alert) cells.push(['📢 특보', det.alert]);
     var h = '<section class="card w-today">';
     h += '<div class="card-h"><h2>오늘' + (today.date ? ' · ' + esc(today.date) : '') + '</h2>' + (w.place ? '<span class="card-sub">' + esc(w.place) + '</span>' : '') + '</div>';
     h += '<div class="w-top">'
       + '<div class="w-temp num">' + esc(now.temp !== undefined && now.temp !== null ? now.temp + '°' : '') + '</div>'
-      + '<div><div class="w-cond">' + esc(now.cond || '') + (now.feels !== undefined && now.feels !== null ? ' · 체감 ' + esc(now.feels) + '°' : '') + '</div>'
-      + '<div class="w-range num">최저 ' + esc(w.low) + '° / 최고 ' + esc(w.high) + '° · 강수 ' + esc(w.rain) + '%' + (today.cond ? ' · ' + esc(today.cond) : '') + '</div></div>'
+      + '<div class="w-main"><div class="w-cond">' + esc(now.cond || '') + (now.feels !== undefined && now.feels !== null ? ' · 체감 ' + esc(now.feels) + '°' : '') + '</div>'
+      + '<div class="w-range num">최고 ' + esc(w.high) + '° · 최저 ' + esc(w.low) + '°</div></div>'
       + '<div class="w-chips"><span class="chip c-blue">💧 강수 ' + esc(w.rain) + '%</span><span class="chip c-green">🍃 미세먼지 ' + esc(w.dust || '-') + '</span></div>'
       + '</div>';
-    if (w.summary) h += '<div class="w-sum">' + esc(w.summary) + '</div>';
-    if (w.dustDetail) h += '<div class="w-detail">🍃 ' + esc(w.dustDetail) + '</div>';
-    var al = weatherAlerts(w);
-    if (al.bad.length) {
-      h += '<div class="w-caution warn"><b>☔ 비·눈 주의</b> · ' + esc(al.bad.map(function (f) { return f.label + '(' + f.date + ') ' + f.cond + ' · 강수 ' + f.rain + '%'; }).join(' / ')) + '</div>';
-    } else if (w.rainNote) {
-      h += '<div class="w-caution ok"><b>☀️ 비·눈 예보 없음</b> · ' + esc(w.rainNote) + '</div>';
-    } else {
-      h += '<div class="w-caution ok"><b>☀️ 비·눈 주의 없음</b></div>';
+    if (cells.length) {
+      h += '<div class="w-grid">';
+      cells.forEach(function (c) { h += '<div class="w-cell"><div class="w-k">' + c[0] + '</div><div class="w-v">' + wCellVal(c[1]) + '</div></div>'; });
+      h += '</div>';
+    } else if (w.summary) {
+      h += '<div class="w-sum">' + esc(w.summary) + '</div>';
     }
-    if (al.bad.length && w.rainNote) h += '<div class="small sub" style="margin-top:7px;font-weight:700">☔ ' + esc(w.rainNote) + '</div>';
-    if (al.colds.length) {
-      var minLow = Math.min.apply(null, al.colds.map(function (f) { return Number(f.low); }));
-      h += '<div class="tip">🧥 아침 영하권 추위 — 최저 ' + esc(minLow) + '°C까지 내려가요</div>';
+    var rainLine = weatherRainLine(w);
+    var evChip = weatherEvChip(w, ev, d);
+    if (rainLine || evChip) {
+      h += '<div class="w-hls">';
+      if (rainLine) h += '<div class="w-hl-c rain"><span class="w-hl-ico">☔</span><span class="w-hl-tx"><b>비·눈 예정:</b> ' + esc(rainLine) + '</span></div>';
+      else h += '<div class="w-hl-c dry"><span class="w-hl-ico">☀️</span><span class="w-hl-tx"><b>비·눈 예정 없음</b>' + (w.rainNote ? ' · ' + esc(w.rainNote) : '') + '</span></div>';
+      h += evChip;
+      h += '</div>';
     }
-    if (w.evTip) h += '<div class="tip">🚗 ' + esc(w.evTip) + '</div>';
     if (w.source) h += '<div class="attr">자료: ' + esc(w.source) + '</div>';
     if (w.attribution) h += '<div class="attr">' + mdLinks(w.attribution) + '</div>';
     h += '</section>';
     return h;
   }
-  function renderWeather(w, date) {
+  function renderWeather(w, date, ev, d) {
     w = w || {};
     var fc = (w.forecast || []).slice(1);
-    var h = renderWeatherTodayCard(w);
+    var h = renderWeatherTodayCard(w, ev, d);
     fc.forEach(function (f) { h += renderWeatherDayCard(f); });
     return h;
   }
@@ -1576,29 +1702,57 @@
     h += '</section>';
     return h;
   }
-  function renderNewsCard(list, date) {
-    if (!list || !list.length) return '';
-    return '<section class="card news-card"><div class="card-h"><h2>뉴스</h2><span class="card-sub">' + list.length + '건</span></div>'
-      + '<div class="news">' + newsRowsHtml(list, date) + '</div></section>';
-  }
-  function renderDividendCard(ctx, m) {
-    var date = ctx.date;
-    var pc = (ctx.checks && ctx.checks.pension) || [];
-    var ps = (ctx.cls && ctx.cls.pensionSched) || [];
-    var dn = splitMarketNews(m).div;
-    var schedN = pc.length + ps.length;
-    if (!schedN && !dn.length) return '';
-    var sub = (schedN ? '일정 ' + schedN + '건' : '') + (schedN && dn.length ? ' · ' : '') + (dn.length ? '기사 ' + dn.length + '건' : '');
-    var h = '<section class="card div-card"><div class="card-h"><h2>배당</h2><span class="card-sub">' + esc(sub) + '</span></div>';
+  /* v30 · 뉴스 카드 — 증시·배당 일정(체크리스트 + 일정)과 모든 증시·배당 기사를 한곳에 */
+  function renderNewsCard(list, date, checks, sched) {
+    var pc = checks || [], ps = sched || [];
+    var newsN = (list || []).length, schedN = pc.length + ps.length;
+    if (!newsN && !schedN) return '';
+    var sub = (schedN ? '일정 ' + schedN + '건' : '') + (schedN && newsN ? ' · ' : '') + (newsN ? '기사 ' + newsN + '건' : '');
+    var h = '<section class="card news-card"><div class="card-h"><h2>뉴스</h2><span class="card-sub">' + esc(sub) + '</span></div>';
     if (schedN) {
-      h += '<div class="dv-sub">📅 배당·증시 일정</div>';
+      h += '<div class="dv-sub">📅 증시·배당 일정</div>';
       if (pc.length) h += renderCheckListHtml(date, pc);
       if (ps.length) h += '<div class="dv-srows">' + scheduleRowsHtml(ps) + '</div>';
     }
-    if (dn.length) {
-      h += '<div class="dv-sub' + (schedN ? ' dv-gap' : '') + '">📰 배당·분배 기사</div>';
-      h += '<div class="news">' + newsRowsHtml(dn, date) + '</div>';
+    if (newsN) {
+      h += '<div class="dv-sub' + (schedN ? ' dv-gap' : '') + '">📰 증시·배당 기사</div>';
+      h += '<div class="news">' + newsRowsHtml(list, date) + '</div>';
     }
+    h += '</section>';
+    return h;
+  }
+  function wonNum(v) { return Math.round(Number(v) || 0).toLocaleString('ko-KR'); }
+  /* v30 · 배당 카드 — 보유 종목의 월별 예상 배당(pension.dividends)만 한 줄씩. 전달대비 증감은 주당 배당금 기준 */
+  function renderDividendCard(ctx) {
+    var p = (ctx && ctx.d && ctx.d.pension) || {};
+    var dv = p.dividends || null;
+    if (!dv || !Array.isArray(dv.months)) return '';
+    var months = dv.months.filter(function (m) { return m && Array.isArray(m.rows) && m.rows.length; });
+    if (!months.length) return '';
+    var names = {};
+    months.forEach(function (m) { m.rows.forEach(function (r) { if (r && r.name) names[r.name] = 1; }); });
+    var nameN = Object.keys(names).length;
+    var h = '<section class="card div-card"><div class="card-h"><h2>배당</h2><span class="card-sub">' + nameN + '종목</span></div>';
+    months.forEach(function (m) {
+      var ml = m.label || ((m.month || '') + '월');
+      var rows = m.rows.slice().sort(function (a, b) { return (Number(b.amount) || 0) - (Number(a.amount) || 0); });
+      h += '<div class="dv-month"><div class="dv-mh"><span class="dv-ml">' + esc(ml) + ' 배당</span><span class="dv-me">예상</span>'
+        + '<span class="dv-mt num">' + wonNum(m.total) + '원</span></div>';
+      rows.forEach(function (r) {
+        var d = numOrNull(r.deltaDps);
+        var chg = '';
+        if (d !== null) {
+          if (d > 0) chg = '<span class="dv-chg up num">전달대비 ↑' + wonNum(d) + '원</span>';
+          else if (d < 0) chg = '<span class="dv-chg down num">전달대비 ↓' + wonNum(-d) + '원</span>';
+          else chg = '<span class="dv-chg same num">전달 동일</span>';
+        }
+        var subParts = [ml, wonNum(r.qty) + '주', '주당 ' + wonNum(r.dps) + '원'];
+        h += '<div class="dv-row"><div class="dv-top"><span class="dv-name">' + esc(r.name || '') + '</span><span class="dv-amt num">' + wonNum(r.amount) + '원</span></div>'
+          + '<div class="dv-sub num">' + esc(subParts.join(' · ')) + (chg ? ' · ' + chg : '') + '</div></div>';
+      });
+      h += '</div>';
+    });
+    if (dv.note) h += '<div class="dv-note">' + esc(dv.note) + '</div>';
     h += '</section>';
     return h;
   }
@@ -1722,6 +1876,8 @@
   var COUPON_RE = /온통대전|계룡\s*사랑상품권|계룡\s*상품권|온누리|상품권|지역화폐|캐시백|캐쉬백|할인\s*종료/;
   /* 국민연금·어식백세·건강보험·스케일링·전세임대 같은 공공 복지 일정 → 기타 (연금 투자도 가계부도 아님) */
   var WELFARE_RE = /국민연금|어식백세|건강보험|스케일링|전세임대/;
+  /* v30 · 계룡·광역교통 일정(관보 고시·개통·환승센터 등) → 계룡 탭 대실(하대실) 소식 */
+  var GY_ROUTE_RE = /광역교통|계룡대로|계룡역|환승센터|하대실|대실지구/;
   /* 회사 업무 전용 키워드 — 업무 탭에만 */
   var WORK_ONLY_RE = /단전|물탱크|시간외|근무|수리|센서/;
   function routeSchedule(s) {
@@ -1731,6 +1887,7 @@
     var workTag = /^(근무|업무|회사|노조)$/.test(tag);
     if (COUPON_RE.test(txt)) return 'etc';
     if (WELFARE_RE.test(txt)) return 'etc';
+    if (GY_ROUTE_RE.test(txt)) return 'gyeryong';
     if (PENSION_RE.test(txt)) return 'pension';
     if (workTag || WORK_ONLY_RE.test(txt)) return 'work';
     if (/^(금융|보험|카드)$/.test(tag) || FIN_RE.test(txt)) return 'ledger';
@@ -1750,7 +1907,7 @@
     return 'etc';
   }
   function classifyData(d) {
-    var out = { workSched: [], ledgerSched: [], etcSched: [], pensionSched: [], workNotif: [], ledgerNotif: [], etcNotif: [] };
+    var out = { workSched: [], ledgerSched: [], etcSched: [], pensionSched: [], gyeryongSched: [], workNotif: [], ledgerNotif: [], etcNotif: [] };
     ((d && d.schedule) || []).forEach(function (s) { out[routeSchedule(s) + 'Sched'].push(s); });
     ((d && d.notifications) || []).forEach(function (n) { out[routeNotif(n) + 'Notif'].push(n); });
     return out;
@@ -2385,7 +2542,7 @@
   function renderWeatherTab(ctx) {
     var w = ctx.d.weather;
     if (!w || (!w.now && !(w.forecast && w.forecast.length) && w.low === undefined)) return tabEmpty('☀️');
-    return renderWeather(w, ctx.date);
+    return renderWeather(w, ctx.date, ctx.ev, ctx.d);
   }
 
   /* ---------- 탭 4. 자동차 ---------- */
@@ -2692,18 +2849,18 @@
     return h;
   }
 
-  /* ---------- 탭 5. 연금/주식 (v29 · 카드 4구획: 계좌 주가 · 지수 · 뉴스 · 배당) ---------- */
+  /* ---------- 탭 5. 연금/주식 (v29 · 카드 4구획: 계좌 주가 · 지수 · 뉴스 · 배당 / v30 · 배당은 보유 종목 예상 배당, 일정·기사는 뉴스로) ---------- */
   function renderPensionTab(ctx) {
     var d = ctx.d, p = d.pension || null, m = d.market || null;
     var pc = (ctx.checks && ctx.checks.pension) || [];
     var ps = (ctx.cls && ctx.cls.pensionSched) || [];
-    var sp = splitMarketNews(m);
-    if (!p && !m && !pc.length && !ps.length && !sp.div.length) return tabEmpty('📈');
+    var news = (m && m.news) || [];
+    if (!p && !m && !pc.length && !ps.length) return tabEmpty('📈');
     var h = '';
     if (p) h += renderPension(p);
     if (m) h += renderMarketIndices(m);
-    h += renderNewsCard(sp.news, ctx.date);
-    h += renderDividendCard(ctx, m);
+    h += renderNewsCard(news, ctx.date, pc, ps);
+    h += renderDividendCard(ctx);
     return h;
   }
 
@@ -2869,13 +3026,25 @@
     arr.forEach(function (it, i) { h += gyCard(it, prefix + ':' + i, date); });
     return h + '</div>';
   }
+  /* v30 · 계룡·광역교통 일정(관보 고시 등)을 계룡 카드로 — 대실(하대실) 소식 맨 위에 */
+  function gySchedItems(list) {
+    var out = [];
+    (list || []).forEach(function (s) {
+      if (!s) return;
+      out.push({ tag: String(s.tag || '계룡'), date: String(s.when || ''), title: String(s.title || ''),
+        summary: String(s.detail || ''), detail: String(s.detail || ''), _sched: true });
+    });
+    return out;
+  }
   function renderGyeryongTab(ctx) {
     var d = ctx.d || {}, date = ctx.date;
     var all = gyAllItems(d);
     var b = { dae: [], gy: [], re: [] };
     all.forEach(function (it) { b[gyBucket(it)].push(it); });
+    var gs = gySchedItems((ctx.cls && ctx.cls.gyeryongSched) || []);
+    if (gs.length) b.dae = gs.concat(b.dae);
     GY_CUR = b;
-    if (!all.length) return '<div class="gy-empty">오늘 대실지구·단독주택용지 관련 새 소식이 없어요</div>';
+    if (!all.length && !gs.length) return '<div class="gy-empty">오늘 대실지구·단독주택용지 관련 새 소식이 없어요</div>';
     var h = '';
     h += gySection('🏘️', '대실(하대실) 소식', b.dae, 'dae', date);
     h += gySection('📰', '계룡 소식', b.gy, 'gy', date);
