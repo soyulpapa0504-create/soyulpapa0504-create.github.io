@@ -516,10 +516,39 @@
   .w-hl-tx { min-width: 0; }
   .w-hl-tx b { font-weight: 800; }
 
-  /* ---------- v31 · 날씨 탭 2지역 전환 세그먼트(🏠 계룡 두마면 | 🏢 대전 대화동) ---------- */
-  .w-seg { display: flex; gap: 4px; padding: 4px; margin: 0 0 10px; background: #e9edf1; border-radius: 14px; }
-  .w-seg button { flex: 1 1 0; min-width: 0; height: 38px; padding: 0 8px; border-radius: 11px; background: transparent; color: #4e5968; font-size: 13px; font-weight: 800; letter-spacing: -0.02em; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; transition: background .15s, color .15s, box-shadow .15s; }
-  .w-seg button.on { background: #fff; color: #191f28; box-shadow: 0 1px 3px rgba(17,24,39,0.14); }
+  /* ---------- v32 · ☀️ 날씨 2열 비교(좌 계룡 두마면 | 우 대전 대화동) + 💬 오늘의 코멘트 + 6일 2열 ---------- */
+  .w-today2 .w-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 2px; }
+  .w-col { min-width: 0; background: #f7f8fa; border-radius: 14px; padding: 9px 9px 9px; display: flex; flex-direction: column; }
+  .w-col-h { display: flex; align-items: center; gap: 3px; font-size: 12.6px; font-weight: 800; color: #191f28; letter-spacing: -0.03em; white-space: nowrap; }
+  .w-col-now { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 5px; margin-top: 3px; }
+  .w-col-temp { font-size: 30px; font-weight: 800; letter-spacing: -0.05em; line-height: 1.05; }
+  .w-col-cond { font-size: 11.3px; font-weight: 700; color: #4e5968; line-height: 1.3; word-break: keep-all; }
+  .w-col-range { margin-top: 2px; font-size: 11.2px; font-weight: 700; white-space: nowrap; }
+  .w-col-range b { color: #d92d3a; font-weight: 800; }
+  .w-col-range i { color: #1b64da; font-style: normal; font-weight: 800; margin-left: 4px; }
+  .w-col-chips { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 5px; }
+  .w-col-chips .chip { font-size: 9.8px; padding: 2px 5px; letter-spacing: -0.04em; }
+  .w-col-rows { margin-top: 6px; padding-top: 6px; border-top: 1px solid #e9ecf0; display: flex; flex-direction: column; gap: 3px; }
+  .w-col-row { display: flex; align-items: flex-start; gap: 3px; font-size: 10.6px; font-weight: 700; color: #333d4b; line-height: 1.36; letter-spacing: -0.01em; }
+  .w-col-row .w-ri { flex: 0 0 auto; line-height: 1.36; }
+  .w-col-row .w-rt { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+  .w-cmt { padding: 12px 14px 12px; }
+  .w-cmt-list { display: flex; flex-direction: column; gap: 6px; margin-top: 3px; }
+  .w-cmt-row { display: flex; align-items: flex-start; gap: 6px; font-size: 12.2px; font-weight: 700; color: #333d4b; line-height: 1.42; letter-spacing: -0.015em; word-break: keep-all; }
+  .w-cmt-ico { flex: 0 0 auto; }
+  .w-cmt-tx { min-width: 0; }
+  .w-d2 { padding: 11px 13px 11px; }
+  .w-d2-h { display: flex; align-items: baseline; gap: 3px; font-size: 13.4px; font-weight: 800; letter-spacing: -0.01em; }
+  .w-d2-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 7px; }
+  .w-d2-col { min-width: 0; background: #f7f8fa; border-radius: 12px; padding: 7px 9px 7px; }
+  .w-d2-l { font-size: 10.5px; font-weight: 800; color: var(--sub); letter-spacing: -0.01em; white-space: nowrap; }
+  .w-d2-main { display: flex; align-items: center; gap: 5px; margin-top: 2px; min-width: 0; }
+  .w-d2-ico { flex: 0 0 auto; font-size: 21px; line-height: 1; }
+  .w-d2-cond { min-width: 0; font-size: 12.2px; font-weight: 800; color: #333d4b; letter-spacing: -0.02em; word-break: keep-all; line-height: 1.3; }
+  .w-d2-temp { margin-top: 4px; font-size: 11.6px; font-weight: 700; white-space: nowrap; letter-spacing: -0.02em; }
+  .w-d2-temp b { color: #d92d3a; font-weight: 800; }
+  .w-d2-temp span { color: #1b64da; margin-left: 3px; }
+  .w-d2-rain { margin-top: 2px; font-size: 11px; font-weight: 700; color: var(--sub); white-space: nowrap; }
 
   /* ---------- v30 · 배당 카드 — 보유 종목 월별 예상 배당 + 전달대비 증감 ---------- */
   .dv-month + .dv-month { margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--line); }
@@ -612,7 +641,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v31 · 2026-12-28</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v32 · 2026-12-28</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -894,7 +923,7 @@
     var hhmm = gm ? ((gm[1].length < 2 ? '0' + gm[1] : gm[1]) + ':' + gm[2]) : '06:00';
     $syncInfo.textContent = (state.fromCache ? '저장본 · ' : '') + hhmm + ' 기준';
     var latest = state.dates[state.dates.length - 1] || '2026-12-22';
-    $verBadge.textContent = 'v31 · ' + latest;
+    $verBadge.textContent = 'v32 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -994,21 +1023,12 @@
     for (var gi = 0; gi < gotos.length; gi++) {
       gotos[gi].addEventListener('click', function () { selectTab(this.getAttribute('data-goto')); });
     }
-    /* v31 · 날씨 지역 세그먼트(계룡 두마면 ↔ 대전 대화동) — 같은 날짜 데이터 안에서 7장 카드를 즉시 교체 */
-    var wsegs = $app.querySelectorAll('.w-seg button[data-wloc]');
-    for (var wi = 0; wi < wsegs.length; wi++) {
-      wsegs[wi].addEventListener('click', function (e) {
-        e.stopPropagation();
-        var k = this.getAttribute('data-wloc');
-        if (k && k !== weatherLoc) { weatherLoc = k; render(); }
-      });
-    }
     /* v27 · 소모품 교체 완료 체크 토글 */
     var mchs = $app.querySelectorAll('[data-maint]');
     for (var mi = 0; mi < mchs.length; mi++) {
       mchs[mi].addEventListener('click', function (e) { e.stopPropagation(); toggleMaint(this.getAttribute('data-maint')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v31 · 2026-12-28';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v32 · 2026-12-28';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -1287,17 +1307,16 @@
     hit.sort(function (a, b) { return b.rain - a.rain; });
     return hit.map(function (x) { return x.label + '(' + x.rain + '%)'; }).join(' · ');
   }
-  /* 캐스퍼 충전 한 줄 — 저장된 ev 수치 + evTip의 충전 판단만. 정비(필터·엔진오일) 문구는 자동차 탭 전용 */
-  function weatherEvChip(w, ev, d, evBase) {
+  /* 캐스퍼 충전 판단 — 저장된 ev 수치 + evTip의 충전 판단만. 정비(필터·엔진오일) 문구는 자동차 탭 전용 */
+  function weatherEvVerdict(w, ev, d) {
     w = w || {};
     var c = (ev && ev.casper) || null;
-    var tip = String((evBase && evBase.evTip) || w.evTip || '');
-    var baseTag = (evBase && evBase.label) ? evBase.label + ' 기준 ' : '';
+    var tip = String(w.evTip || '');
     var b = c ? numOrNull(c.battery) : null;
     var km = c ? numOrNull(c.rangeKm) : null;
     if (b === null) { var mb = tip.match(/캐스퍼\s*(\d+)\s*%/); if (mb) b = Number(mb[1]); }
     if (km === null) { var mk = tip.match(/캐스퍼[^·]*?(\d{2,4})\s*km/); if (mk) km = Number(mk[1]); }
-    if (b === null) return '';
+    if (b === null) return null;
     var verdict = '';
     if (/충전\s*패스/.test(tip)) verdict = '오늘 충전 패스 가능';
     else if (/미리\s*충전|충전\s*권장/.test(tip)) verdict = '오늘 미리 충전 권장';
@@ -1312,6 +1331,15 @@
         else verdict = '오늘 충전 필요';
       }
     }
+    return { b: b, km: km, verdict: verdict };
+  }
+  function weatherEvChip(w, ev, d, evBase) {
+    w = w || {};
+    var tip = String((evBase && evBase.evTip) || w.evTip || '');
+    var baseTag = (evBase && evBase.label) ? evBase.label + ' 기준 ' : '';
+    var v = weatherEvVerdict({ evTip: tip }, ev, d);
+    if (!v) return '';
+    var b = v.b, km = v.km, verdict = v.verdict;
     var cls = /패스/.test(verdict) ? '' : (/아님/.test(verdict) ? ' off' : ' need');
     return '<div class="w-hl-c ev' + cls + '"><span class="w-hl-ico">⚡</span><span class="w-hl-tx"><b>캐스퍼 ' + esc(Math.round(b)) + '%'
       + (km !== null ? '(' + esc(Math.round(km)) + 'km)' : '') + '</b>' + (verdict ? ' · ' + esc(baseTag + verdict) : '') + '</span></div>';
@@ -2568,34 +2596,131 @@
     if (!h) return tabEmpty('🏢');
     return h;
   }
-  /* ---------- 탭 3. 날씨 (v31 · 계룡 두마면 ↔ 대전 대화동 2지역 전환 · 충전 칩은 대전 대화동 기준) ---------- */
-  var weatherLoc = 'duma';
-  function weatherLocList(w) {
-    var L = w && w.locations;
-    if (!L) return null;
+  /* ---------- 탭 3. 날씨 (v32 · 좌 계룡 두마면 | 우 대전 대화동 2열 비교 · 💬 오늘의 코멘트 · 6일 2열 · 충전은 대전 대화동 기준) ---------- */
+  function wDustLevel(s) {
+    s = String(s || '');
+    if (/매우\s*나쁨/.test(s)) return 4;
+    if (/나쁨/.test(s)) return 3;
+    if (/보통/.test(s)) return 2;
+    if (/좋음/.test(s)) return 1;
+    return 0;
+  }
+  /* 💬 오늘의 코멘트 — 두 지역 실제 수치만으로 생성(우산·마스크·캐스퍼 충전·옷차림). 추측 문구 없음 */
+  function weatherComments(w, ev, d) {
+    var L = (w && w.locations) || {};
+    var a = L.duma, b = L.daehwa;
+    if (!a || !b) return [];
     var out = [];
-    [['duma', '🏠'], ['daehwa', '🏢']].forEach(function (k) {
-      if (L[k[0]]) out.push({ key: k[0], ico: k[1], loc: L[k[0]] });
-    });
-    return out.length ? out : null;
+    var fa = (a.forecast || [])[0] || {}, fb = (b.forecast || [])[0] || {};
+    function wet(f) { return (Number(f.rain) || 0) >= 30 || /비|눈|소나기|진눈깨비/.test(String(f.cond || '')); }
+    /* ☂ 우산 */
+    var wa = wet(fa), wb = wet(fb);
+    if (wa || wb) {
+      var ca = String(fa.cond || ''), cb = String(fb.cond || '');
+      var word = (ca === cb && /비|눈|소나기|진눈깨비/.test(ca)) ? ca
+        : (/눈|진눈깨비/.test(ca + ' ' + cb) ? (/비|소나기/.test(ca + ' ' + cb) ? '눈·비' : '눈') : '비');
+      var ra = Number(fa.rain) || 0, rb = Number(fb.rain) || 0;
+      var body;
+      if (wa && wb) body = '오늘 ' + word + ' 예보(계룡 ' + ra + '% · 대전 ' + rb + '%)';
+      else if (wa) body = '오늘 계룡만 ' + word + ' 예보(' + ra + '%)';
+      else body = '오늘 대전만 ' + word + ' 예보(' + rb + '%)';
+      out.push({ i: '☂', t: body + ' → 우산 챙기세요' });
+    } else {
+      out.push({ i: '☂', t: '오늘 비·눈 예보 없음(계룡 ' + (Number(fa.rain) || 0) + '% · 대전 ' + (Number(fb.rain) || 0) + '%) → 우산 필요 없어요' });
+    }
+    /* 😷 마스크 */
+    var da = wDustLevel(a.dust), db = wDustLevel(b.dust), dl = Math.max(da, db);
+    var dTxt = '계룡 ' + (a.dust || '-') + ' · 대전 ' + (b.dust || '-');
+    if (dl >= 4) out.push({ i: '😷', t: '미세먼지 매우 나쁨(' + dTxt + ') → 마스크 꼭 챙기세요' });
+    else if (dl === 3) out.push({ i: '😷', t: '미세먼지 나쁨(' + dTxt + ') → 마스크 챙기세요' });
+    else if (dl >= 1) out.push({ i: '😷', t: '미세먼지 ' + (dl === 2 ? '보통' : '좋음') + '(' + dTxt + ') → 마스크 자유' });
+    /* ⚡ 캐스퍼 충전 — 대전 대화동 날씨 기준 */
+    var v = weatherEvVerdict({ evTip: w.evTip }, ev, d);
+    if (v) out.push({ i: '⚡', t: '캐스퍼 ' + Math.round(v.b) + '%' + (v.km !== null ? '(' + Math.round(v.km) + 'km)' : '') + ' · 대전 대화동 기준 ' + (v.verdict || '충전 판단 없음') });
+    /* 🧥 옷차림/추위 — 체감·최저 기준(있을 때만) */
+    var feA = numOrNull(a.now && a.now.feels), feB = numOrNull(b.now && b.now.feels);
+    var loA = numOrNull(a.low), loB = numOrNull(b.low);
+    var hiA = numOrNull(a.high), hiB = numOrNull(b.high);
+    var minFe = Math.min(feA === null ? 99 : feA, feB === null ? 99 : feB);
+    var minLo = Math.min(loA === null ? 99 : loA, loB === null ? 99 : loB);
+    var maxFe = Math.max(feA === null ? -99 : feA, feB === null ? -99 : feB);
+    var maxHi = Math.max(hiA === null ? -99 : hiA, hiB === null ? -99 : hiB);
+    var tParts = [];
+    if (feA !== null || feB !== null) tParts.push('체감 ' + (feA === null ? '-' : feA + '°') + '/' + (feB === null ? '-' : feB + '°'));
+    if (loA !== null || loB !== null) tParts.push('최저 ' + (loA === null ? '-' : loA + '°') + '/' + (loB === null ? '-' : loB + '°'));
+    if (tParts.length && (minFe <= 0 || minLo <= 0)) out.push({ i: '🧥', t: tParts.join(' · ') + '(계룡/대전) → 영하권 추위, 따뜻하게 입으세요' });
+    else if (tParts.length && (maxFe >= 28 || maxHi >= 33)) out.push({ i: '🧥', t: tParts.join(' · ') + '(계룡/대전) → 더위 주의, 시원하게 입으세요' });
+    return out;
+  }
+  function renderWeatherCol(ico, loc) {
+    loc = loc || {};
+    var now = loc.now || {};
+    var det = weatherDetails(loc);
+    var h = '<div class="w-col">';
+    h += '<div class="w-col-h"><span>' + ico + '</span><span>' + esc(loc.label || loc.place || '') + '</span></div>';
+    h += '<div class="w-col-now"><span class="w-col-temp num">' + esc(now.temp !== undefined && now.temp !== null ? now.temp + '°' : '') + '</span>'
+      + '<span class="w-col-cond">' + esc(now.cond || '') + (now.feels !== undefined && now.feels !== null ? ' · 체감 ' + esc(now.feels) + '°' : '') + '</span></div>';
+    h += '<div class="w-col-range num"><b>최고 ' + esc(loc.high) + '°</b><i>최저 ' + esc(loc.low) + '°</i></div>';
+    h += '<div class="w-col-chips"><span class="chip c-blue">💧 강수 ' + esc(loc.rain) + '%</span><span class="chip c-green">🍃 ' + esc(loc.dust || '-') + '</span></div>';
+    var rows = [];
+    if (det.rain) rows.push(['💧', det.rain]);
+    if (det.alert) rows.push(['📢', det.alert]);
+    if (det.dust) rows.push(['🍃', det.dust]);
+    if (det.wind) rows.push(['💨', det.wind]);
+    if (rows.length) {
+      h += '<div class="w-col-rows">';
+      rows.forEach(function (r) {
+        h += '<div class="w-col-row"><span class="w-ri">' + r[0] + '</span><span class="w-rt num">' + esc(r[1]) + '</span></div>';
+      });
+      h += '</div>';
+    }
+    h += '</div>';
+    return h;
+  }
+  function renderWeatherDayHalf(label, f) {
+    f = f || {};
+    var cond = String(f.cond || '');
+    return '<div class="w-d2-col">'
+      + '<div class="w-d2-l">' + esc(label) + '</div>'
+      + '<div class="w-d2-main"><span class="w-d2-ico" aria-hidden="true">' + wIcon(cond) + '</span><span class="w-d2-cond">' + esc(cond) + '</span></div>'
+      + '<div class="w-d2-temp num"><b>최고 ' + esc(f.high) + '°</b><span>최저 ' + esc(f.low) + '°</span></div>'
+      + '<div class="w-d2-rain num">💧 강수 ' + esc(f.rain) + '%</div>'
+      + '</div>';
+  }
+  function renderWeatherDaySplit(a, b) {
+    a = a || {}; b = b || {};
+    var h = '<section class="card w-d2">';
+    h += '<div class="w-d2-h">' + esc(a.label || b.label || '') + ' <span class="w-day-d num">' + esc(a.date || b.date || '') + '</span></div>';
+    h += '<div class="w-d2-cols">' + renderWeatherDayHalf('🏠 계룡', a) + renderWeatherDayHalf('🏢 대전', b) + '</div>';
+    h += '</section>';
+    return h;
+  }
+  function renderWeatherSplit(w, ev, d) {
+    var L = w.locations || {};
+    var a = L.duma, b = L.daehwa;
+    var today = ((a.forecast || [])[0] || {});
+    var h = '<section class="card w-today w-today2">';
+    h += '<div class="card-h"><h2>오늘' + (today.date ? ' · ' + esc(today.date) : '') + '</h2></div>';
+    h += '<div class="w-cols">' + renderWeatherCol('🏠', a) + renderWeatherCol('🏢', b) + '</div>';
+    if (w.source) h += '<div class="attr">자료: ' + esc(w.source) + '</div>';
+    if (w.attribution) h += '<div class="attr">' + mdLinks(w.attribution) + '</div>';
+    h += '</section>';
+    var lines = weatherComments(w, ev, d);
+    if (lines.length) {
+      h += '<section class="card w-cmt"><div class="card-h"><h2>💬 오늘의 코멘트</h2></div><div class="w-cmt-list">';
+      lines.forEach(function (x) { h += '<div class="w-cmt-row"><span class="w-cmt-ico">' + x.i + '</span><span class="w-cmt-tx">' + esc(x.t) + '</span></div>'; });
+      h += '</div></section>';
+    }
+    var fa = a.forecast || [], fb = b.forecast || [];
+    var n = Math.max(fa.length, fb.length);
+    for (var i = 1; i < n; i++) h += renderWeatherDaySplit(fa[i], fb[i]);
+    return h;
   }
   function renderWeatherTab(ctx) {
     var w = ctx.d.weather;
     if (!w || (!w.now && !(w.forecast && w.forecast.length) && w.low === undefined)) return tabEmpty('☀️');
-    var locs = weatherLocList(w);
-    if (!locs) return renderWeather(w, ctx.date, ctx.ev, ctx.d);   /* 과거 단일 지역 JSON 폴백 */
-    var cur = null;
-    for (var i = 0; i < locs.length; i++) if (locs[i].key === weatherLoc) cur = locs[i];
-    if (!cur) { cur = locs[0]; weatherLoc = cur.key; }
-    var seg = '<div class="w-seg" role="tablist" aria-label="날씨 지역">';
-    locs.forEach(function (x) {
-      var on = x.key === cur.key;
-      seg += '<button type="button" role="tab" data-wloc="' + esc(x.key) + '" aria-selected="' + (on ? 'true' : 'false') + '" class="' + (on ? 'on' : '') + '">' + x.ico + ' ' + esc(x.loc.label || x.key) + '</button>';
-    });
-    seg += '</div>';
-    var base = w.locations && w.locations.daehwa;
-    var evBase = base ? { evTip: w.evTip, label: base.label || '대전 대화동' } : null;
-    return renderWeather(cur.loc, ctx.date, ctx.ev, ctx.d, { segHtml: seg, evBase: evBase });
+    if (w.locations && w.locations.duma && w.locations.daehwa) return renderWeatherSplit(w, ctx.ev, ctx.d);
+    return renderWeather(w, ctx.date, ctx.ev, ctx.d);   /* 과거 단일 지역 JSON 폴백 */
   }
 
   /* ---------- 탭 4. 자동차 ---------- */
