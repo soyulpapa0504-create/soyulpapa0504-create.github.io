@@ -580,6 +580,11 @@
   /* v33 · 공시 안 뜬 종목은 '배당일 미정' · '배당금 미정' (은은한 회색, 예상치·등락 표시 없음) */
   .dv-mini.dv-pend .dv-cday, .dv-mini.dv-pend .dv-c3, .dv-tbd { color: var(--muted); }
   .dv-mini.dv-pend .dv-cname { color: #4e5968; }
+  /* v34 · 배당 주기 배지 — 종목명 앞 작은 칩 (월배당 연주황 · 분기배당 연파랑 · 연배당 연초록) */
+  .dv-freq { display: inline-block; margin-right: 4px; padding: 1px 5px 1.5px; border-radius: 6px; font-size: 8.8px; font-weight: 800; line-height: 1.35; letter-spacing: -0.02em; vertical-align: 1.5px; white-space: nowrap; }
+  .dv-freq-m { background: #fff1dc; color: #b45309; }
+  .dv-freq-q { background: #e7f1ff; color: #1b64da; }
+  .dv-freq-y { background: #e6f7ee; color: #047857; }
   .news-card .check-list { margin-top: 4px; }
   .news-card .news { margin-top: 2px; }
   .news-card .dv-srows { margin-top: 4px; }
@@ -645,7 +650,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v33 · 2026-12-28</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v34 · 2026-12-29</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -927,7 +932,7 @@
     var hhmm = gm ? ((gm[1].length < 2 ? '0' + gm[1] : gm[1]) + ':' + gm[2]) : '06:00';
     $syncInfo.textContent = (state.fromCache ? '저장본 · ' : '') + hhmm + ' 기준';
     var latest = state.dates[state.dates.length - 1] || '2026-12-22';
-    $verBadge.textContent = 'v33 · ' + latest;
+    $verBadge.textContent = 'v34 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -1032,7 +1037,7 @@
     for (var mi = 0; mi < mchs.length; mi++) {
       mchs[mi].addEventListener('click', function (e) { e.stopPropagation(); toggleMaint(this.getAttribute('data-maint')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v33 · 2026-12-28';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v34 · 2026-12-29';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -1891,6 +1896,14 @@
      공시 확정분(confirmed: true + dps 있음)만 배당일·주당 배당금+등락 표시,
      아직 공시 안 뜬 종목은 작년 예상치 없이 '배당일 미정' · '배당금 미정' (2026-12-28 사용자 확정).
      월별 합계·종목별 총액·총 주수는 표시하지 않는다. */
+  /* v34 · 배당 주기 배지 — r.freq(월배당·분기배당·연배당)가 있을 때만 종목명 앞에 표시 */
+  var DV_FREQ_CLS = { '월배당': 'dv-freq-m', '분기배당': 'dv-freq-q', '연배당': 'dv-freq-y' };
+  function dvFreqBadge(freq) {
+    var f = String(freq || '').replace(/\s+/g, '');
+    var cls = DV_FREQ_CLS[f];
+    if (!cls) return '';
+    return '<span class="dv-freq ' + cls + '">' + esc(f) + '</span>';
+  }
   function renderDividendCard(ctx) {
     var p = (ctx && ctx.d && ctx.d.pension) || {};
     var dv = p.dividends || null;
@@ -1907,7 +1920,7 @@
       var conf = r.confirmed === true && raw !== null && !isNaN(raw);
       if (!conf) {
         h += '<div class="dv-mini dv-pend">'
-          + '<div class="dv-cname">' + esc(r.name || '') + '</div>'
+          + '<div class="dv-cname">' + dvFreqBadge(r.freq) + esc(r.name || '') + '</div>'
           + '<div class="dv-cday dv-tbd num">배당일 미정</div>'
           + '<div class="dv-c3 num"><span class="dv-tbd">배당금 미정</span></div>'
           + '</div>';
@@ -1923,7 +1936,7 @@
       var pay = String(r.payDate || '').replace(/^\s+|\s+$/g, '');
       var dayLine = '배당일 ' + (pay || ml);
       h += '<div class="dv-mini">'
-        + '<div class="dv-cname">' + esc(r.name || '') + '</div>'
+        + '<div class="dv-cname">' + dvFreqBadge(r.freq) + esc(r.name || '') + '</div>'
         + '<div class="dv-cday num">' + esc(dayLine) + '</div>'
         + '<div class="dv-c3 num"><span class="dv-dps">주당 <b>' + wonNum(raw) + '원</b></span>' + (chg ? '<span class="dv-sep">·</span>' + chg : '') + '</div>'
         + '</div>';
