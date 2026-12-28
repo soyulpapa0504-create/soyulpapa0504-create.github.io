@@ -479,6 +479,7 @@
   .etc-card .check-list { margin-top: 4px; }
   .etc-card .etc-rows { margin-top: 4px; }
   .etc-card .etc-rows + .etc-rows { margin-top: 8px; }
+  .etc-card .srow.ck-srow .sbody { min-width: 0; }
   .parcel-block { padding-bottom: 2px; }
   .w-today .w-sum { margin-top: 10px; font-size: 12.8px; font-weight: 700; line-height: 1.5; color: #333d4b; }
   .w-today .w-detail { margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--sub); line-height: 1.45; }
@@ -576,6 +577,9 @@
   .dv-dps b { font-weight: 800; color: #191f28; }
   .dv-sep { color: var(--muted); }
   .dv-c3 .dv-chg { font-weight: 800; }
+  /* v33 · 공시 안 뜬 종목은 '배당일 미정' · '배당금 미정' (은은한 회색, 예상치·등락 표시 없음) */
+  .dv-mini.dv-pend .dv-cday, .dv-mini.dv-pend .dv-c3, .dv-tbd { color: var(--muted); }
+  .dv-mini.dv-pend .dv-cname { color: #4e5968; }
   .news-card .check-list { margin-top: 4px; }
   .news-card .news { margin-top: 2px; }
   .news-card .dv-srows { margin-top: 4px; }
@@ -641,7 +645,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v32 · 2026-12-28</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v33 · 2026-12-28</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -923,7 +927,7 @@
     var hhmm = gm ? ((gm[1].length < 2 ? '0' + gm[1] : gm[1]) + ':' + gm[2]) : '06:00';
     $syncInfo.textContent = (state.fromCache ? '저장본 · ' : '') + hhmm + ' 기준';
     var latest = state.dates[state.dates.length - 1] || '2026-12-22';
-    $verBadge.textContent = 'v32 · ' + latest;
+    $verBadge.textContent = 'v33 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -1028,7 +1032,7 @@
     for (var mi = 0; mi < mchs.length; mi++) {
       mchs[mi].addEventListener('click', function (e) { e.stopPropagation(); toggleMaint(this.getAttribute('data-maint')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v32 · 2026-12-28';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v33 · 2026-12-28';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -1737,6 +1741,109 @@
     var got = itemMd(it);
     return !!(got && got[0] === +dm[2] && got[1] === +dm[3]);
   }
+  /* v33 · 날짜·만료 공통 필터 (브리핑 날짜 date 기준 · 2026-12-28 사용자 지시)
+     ① 기간·마감일이 지난 일정은 숨김 — 단 상품권·지역화폐 할인/종료 알림은 항목 날짜부터 7일까지(0≤diff≤7) 유지
+     ② 택배·배송완료/수령 항목은 수령일+1일까지만(미완료·배송 중은 계속)
+     ③ 돈되는알림 이벤트 — 응모 완료 건은 당일 응모분만, 당첨/발표 건은 당일 발표분만 */
+  function briefYmd(date) { var m = String(date || '').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); return m ? [+m[1], +m[2], +m[3]] : null; }
+  function briefDay(date) { var b = briefYmd(date); return b ? new Date(b[0], b[1] - 1, b[2]) : null; }
+  function mdDay(date, mo, da) {
+    var b = briefYmd(date); if (!b) return null;
+    if (!(mo >= 1 && mo <= 12 && da >= 1 && da <= 31)) return null;
+    var y = b[0];
+    if (mo <= b[1] - 6) y += 1; else if (mo >= b[1] + 7) y -= 1;
+    return new Date(y, mo - 1, da);
+  }
+  function dayDiff(date, dt) {
+    var base = briefDay(date); if (!base || !dt) return null;
+    return Math.round((base.getTime() - new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()).getTime()) / 86400000);
+  }
+  function mdList(text, date) {
+    var out = [], s = String(text || ''), re = /(\d{1,2})\s*\/\s*(\d{1,2})/g, m;
+    while ((m = re.exec(s))) { var d = mdDay(date, +m[1], +m[2]); if (d) out.push(d); }
+    return out;
+  }
+  function whenDays(it, date) {
+    var w = String((it && it.when) || ''), out = mdList(w, date), base = briefDay(date);
+    if (base && /오늘/.test(w)) out.push(base);
+    if (base && /내일/.test(w)) out.push(new Date(base.getFullYear(), base.getMonth(), base.getDate() + 1));
+    if (base && /모레/.test(w)) out.push(new Date(base.getFullYear(), base.getMonth(), base.getDate() + 2));
+    return out;
+  }
+  function maxDay(arr) { var m = null; (arr || []).forEach(function (d) { if (!m || d.getTime() > m.getTime()) m = d; }); return m; }
+  function itemTextOf(it) { return [it && it.tag, it && it.title, it && it.text, it && it.detail].filter(Boolean).join(' '); }
+  function isCouponAlert(it) {
+    var tag = String((it && it.tag) || '');
+    return COUPON_RE.test(itemTextOf(it)) || /상품권|지역화폐/.test(tag);
+  }
+  function deadlineFromText(it, date) {
+    var s = String((it && (it.text || it.title || '')) || '') + ' ' + String((it && it.detail) || '');
+    var out = [], re = /(?:~|∼)\s*(\d{1,2})\s*\/\s*(\d{1,2})|(\d{1,2})\s*\/\s*(\d{1,2})\s*(?:\([^)]*\))?\s*(?:까지|마감)/g, m;
+    while ((m = re.exec(s))) {
+      var d = mdDay(date, +(m[1] || m[3]), +(m[2] || m[4]));
+      if (d) out.push(d);
+    }
+    return maxDay(out);
+  }
+  function scheduleExpired(it, date) {
+    if (!it || !date) return false;
+    var end = maxDay(whenDays(it, date));
+    if (!end) end = deadlineFromText(it, date);
+    if (!end) return false;
+    var diff = dayDiff(date, end);
+    if (diff === null) return false;
+    if (isCouponAlert(it)) return diff > 7;
+    return diff > 0;
+  }
+  function visibleSched(list, date) { return (list || []).filter(function (s) { return s && !scheduleExpired(s, date); }); }
+  function schedFresh(it, date) {
+    if (!it) return false;
+    if (it.isNew === true || it.new === true) return true;
+    if (String(it.badge || '').trim().toUpperCase() === 'NEW') return true;
+    var b = briefYmd(date); if (!b) return false;
+    var m = String(it.title || '').match(/(\d{1,2})\s*\/\s*(\d{1,2})/);
+    if (m) return +m[1] === b[1] && +m[2] === b[2];
+    var ds = mdList(String(it.when || ''), date);
+    for (var i = 0; i < ds.length; i++) { if (ds[i].getMonth() + 1 === b[1] && ds[i].getDate() === b[2]) return true; }
+    return false;
+  }
+  function parcelDoneDay(p, date) {
+    var st = String((p && p.status) || '');
+    if (/(?:배송|배달|도착)\s*완료|집\s*앞\s*배송완료|수령\s*완료|받음/.test(st) && !/미출고|미완료|배송\s*중|이동\s*중|대기|예정/.test(st)) {
+      var ds = mdList(st, date);
+      if (ds.length) return ds[0];
+    }
+    return null;
+  }
+  function parcelExpired(p, date) {
+    var d = parcelDoneDay(p, date);
+    if (!d) return false;            /* 미완료(배송 중·출발·미출고 등)는 계속 표시 */
+    var diff = dayDiff(date, d);
+    return diff !== null && diff > 1;  /* 수령일 + 1일까지만 */
+  }
+  function filterParcels(p, date) {
+    var f = function (x) { return !parcelExpired(x, date); };
+    return { active: ((p && p.active) || []).filter(f), recent: ((p && p.recent) || []).filter(f) };
+  }
+  function eventKind(it) {
+    var s = String((it && (it.title || it.text)) || '') + ' ' + String((it && (it.detail || '')) || '');
+    var win = /당첨|발표|수상|선정/.test(s);
+    var apply = /응모|신청|접수|참여/.test(s);
+    if (win && !apply) return 'win';
+    if (apply && !win) return 'apply';
+    if (win && apply) return 'both';
+    return '';
+  }
+  function eventVisible(it, date) {
+    var kind = eventKind(it);
+    if (!kind || !date) return true;
+    var b = briefDay(date); if (!b) return true;
+    var ds = whenDays(it, date);
+    if (!ds.length) ds = mdList(itemTextOf(it), date);
+    if (!ds.length) return /오늘/.test(itemTextOf(it));
+    for (var i = 0; i < ds.length; i++) { if (ds[i].getTime() === b.getTime()) return true; }
+    return false;
+  }
   function newsRowsHtml(list, date) {
     var h = '';
     (list || []).forEach(function (n) {
@@ -1762,7 +1869,7 @@
   }
   /* v30 · 뉴스 카드 — 증시·배당 일정(체크리스트 + 일정)과 모든 증시·배당 기사를 한곳에 */
   function renderNewsCard(list, date, checks, sched) {
-    var pc = checks || [], ps = sched || [];
+    var pc = checks || [], ps = visibleSched(sched || [], date);
     var newsN = (list || []).length, schedN = pc.length + ps.length;
     if (!newsN && !schedN) return '';
     var sub = (schedN ? '일정 ' + schedN + '건' : '') + (schedN && newsN ? ' · ' : '') + (newsN ? '기사 ' + newsN + '건' : '');
@@ -1770,7 +1877,7 @@
     if (schedN) {
       h += '<div class="dv-sub">📅 증시·배당 일정</div>';
       if (pc.length) h += renderCheckListHtml(date, pc);
-      if (ps.length) h += '<div class="dv-srows">' + scheduleRowsHtml(ps) + '</div>';
+      if (ps.length) h += '<div class="dv-srows">' + scheduleRowsHtml(ps, date) + '</div>';
     }
     if (newsN) {
       h += '<div class="dv-sub' + (schedN ? ' dv-gap' : '') + '">📰 증시·배당 기사</div>';
@@ -1780,8 +1887,10 @@
     return h;
   }
   function wonNum(v) { return Math.round(Number(v) || 0).toLocaleString('ko-KR'); }
-  /* v31 · 배당 카드 — 가장 가까운 다가오는 한 달(months[0])만 2열 미니 카드로: 종목명 · 배당일(확인된 지급일, 없으면 'N월 배당 예정') · 주당 배당금+등락.
-     월별 합계·종목별 총액·총 주수는 표시하지 않는다(데이터에는 호환용으로 남아 있음) */
+  /* v33 · 배당 카드 — 가장 가까운 다가오는 한 달(months[0])만 2열 미니 카드로.
+     공시 확정분(confirmed: true + dps 있음)만 배당일·주당 배당금+등락 표시,
+     아직 공시 안 뜬 종목은 작년 예상치 없이 '배당일 미정' · '배당금 미정' (2026-12-28 사용자 확정).
+     월별 합계·종목별 총액·총 주수는 표시하지 않는다. */
   function renderDividendCard(ctx) {
     var p = (ctx && ctx.d && ctx.d.pension) || {};
     var dv = p.dividends || null;
@@ -1790,10 +1899,20 @@
     if (!months.length) return '';
     var m = months[0];
     var ml = m.label || ((m.month || '') + '월');
-    var rows = m.rows.slice().sort(function (a, b) { return (Number(b.amount) || 0) - (Number(a.amount) || 0); });
+    var rows = m.rows.slice();
     var h = '<section class="card div-card"><div class="card-h"><h2>배당</h2><span class="card-sub">' + esc(ml) + ' 배당 · ' + rows.length + '종목</span></div>';
     h += '<div class="dv-grid">';
     rows.forEach(function (r) {
+      var raw = (r.dps === null || r.dps === undefined || r.dps === '') ? null : Number(r.dps);
+      var conf = r.confirmed === true && raw !== null && !isNaN(raw);
+      if (!conf) {
+        h += '<div class="dv-mini dv-pend">'
+          + '<div class="dv-cname">' + esc(r.name || '') + '</div>'
+          + '<div class="dv-cday dv-tbd num">배당일 미정</div>'
+          + '<div class="dv-c3 num"><span class="dv-tbd">배당금 미정</span></div>'
+          + '</div>';
+        return;
+      }
       var d = numOrNull(r.deltaDps);
       var chg = '';
       if (d !== null) {
@@ -1802,15 +1921,15 @@
         else chg = '<span class="dv-chg same num">전달 동일</span>';
       }
       var pay = String(r.payDate || '').replace(/^\s+|\s+$/g, '');
-      var dayLine = pay ? ('배당일 ' + pay) : (ml + ' 배당 예정');
+      var dayLine = '배당일 ' + (pay || ml);
       h += '<div class="dv-mini">'
         + '<div class="dv-cname">' + esc(r.name || '') + '</div>'
         + '<div class="dv-cday num">' + esc(dayLine) + '</div>'
-        + '<div class="dv-c3 num"><span class="dv-dps">주당 <b>' + wonNum(r.dps) + '원</b></span>' + (chg ? '<span class="dv-sep">·</span>' + chg : '') + '</div>'
+        + '<div class="dv-c3 num"><span class="dv-dps">주당 <b>' + wonNum(raw) + '원</b></span>' + (chg ? '<span class="dv-sep">·</span>' + chg : '') + '</div>'
         + '</div>';
     });
     h += '</div>';
-    if (dv.note) h += '<div class="dv-note">' + esc(dv.note) + '</div>';
+    h += '<div class="dv-note">' + esc(dv.note || '공시 확정분만 표시 · 미공시 종목은 미정') + '</div>';
     h += '</section>';
     return h;
   }
@@ -1819,9 +1938,10 @@
   function parcelRowHtml(x) {
     return '<div class="pr"><b>' + esc(x.name || '') + '</b><span>' + esc(x.courier || '') + (x.status ? ' · ' + esc(x.status) : '') + '</span></div>';
   }
-  function parcelRowsHtml(p) {
-    var active = (p && p.active) || [];
-    var recent = (p && p.recent) || [];
+  function parcelRowsHtml(p, date) {
+    var fp = date ? filterParcels(p, date) : { active: (p && p.active) || [], recent: (p && p.recent) || [] };
+    var active = fp.active;
+    var recent = fp.recent;
     if (!active.length && !recent.length) return '';
     var h = '<div class="parcel-block">';
     if (!active.length) h += '<div class="parcel-none">진행 중인 택배 없음</div>';
@@ -2475,24 +2595,27 @@
   }
 
   /* ---------- 공통 카드 ---------- */
-  function scheduleRowsHtml(list) {
+  function scheduleRowsHtml(list, date, opts) {
+    opts = opts || {};
     var rank = { high: 0, info: 1, low: 2 };
     var h = '';
-    (list || []).slice().sort(function (a, b) { return (rank[a.level] === undefined ? 1 : rank[a.level]) - (rank[b.level] === undefined ? 1 : rank[b.level]); }).forEach(function (s) {
+    (list || []).filter(function (s) { return s && !(date && scheduleExpired(s, date)); })
+      .slice().sort(function (a, b) { return (rank[a.level] === undefined ? 1 : rank[a.level]) - (rank[b.level] === undefined ? 1 : rank[b.level]); }).forEach(function (s) {
+      var fresh = opts.showNew && date && schedFresh(s, date);
       h += '<div class="srow lvl-' + esc(s.level || 'low') + '">'
         + '<div class="swhen num">' + esc(s.when || '') + '</div>'
-        + '<div class="sbody grow"><div class="stitle">' + esc(s.title || '') + '</div>'
+        + '<div class="sbody grow"><div class="stitle">' + (fresh ? '<span class="gy-new">NEW</span>' : '') + esc(s.title || '') + '</div>'
         + (s.detail ? '<div class="sdetail">' + esc(s.detail) + '</div>' : '')
         + (s.tag ? '<span class="chip ' + (s.level === 'high' ? 'c-red' : s.level === 'info' ? 'c-orange' : 'c-gray') + '">' + esc(s.tag) + '</span>' : '')
         + '</div></div>';
     });
     return h;
   }
-  function renderScheduleCard(list, title, sub, emptyText) {
-    list = (list || []).slice();
+  function renderScheduleCard(list, title, sub, emptyText, date) {
+    list = visibleSched(list || [], date);
     var h = '<section class="card"><div class="card-h"><h2>' + title + '</h2><span class="card-sub">' + (sub !== undefined ? esc(sub) : list.length + '건') + '</span></div>';
     if (!list.length) h += emptyMsg(emptyText);
-    h += scheduleRowsHtml(list);
+    h += scheduleRowsHtml(list, date);
     h += '</section>';
     return h;
   }
@@ -2511,7 +2634,7 @@
     return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate());
   }
   function renderWorkScheduleCard(list, date, emptyText) {
-    list = (list || []).slice();
+    list = visibleSched(list || [], date);
     var h = '<section class="card"><div class="card-h"><h2>🗓️ 업무 일정</h2><span class="card-sub">' + list.length + '건</span></div>';
     if (!list.length) return h + emptyMsg(emptyText) + '</section>';
     var todayKey = mdKey(date), tmKey = mdKey(addDays(date, 1));
@@ -3049,7 +3172,7 @@
     var h = '';
     if (d.budget) h += renderBudget(d.budget, ctx.date);
     if (ctx.checks.ledger.length) h += renderHero(d, ctx.date, ctx.checks.ledger, '가계부 체크리스트');
-    h += renderScheduleCard(cls.ledgerSched, '🗓️ 결제·청구·마감 일정', undefined, '오늘은 해당 항목이 없어요');
+    h += renderScheduleCard(cls.ledgerSched, '🗓️ 결제·청구·마감 일정', undefined, '오늘은 해당 항목이 없어요', ctx.date);
     h += renderNotificationsCard(cls.ledgerNotif, '🔔 금융 알림 요약', '오늘은 해당 항목이 없어요');
     return h;
   }
@@ -3066,12 +3189,13 @@
     if (ETC_MONEY_RE.test(tag) || ETC_MONEY_RE.test(txt)) return 'money';
     return 'other';
   }
-  function notifRowsHtml(list) {
+  function notifRowsHtml(list, date, showNew) {
     var h = '';
     (list || []).forEach(function (n) {
+      var fresh = showNew && date && isFreshItem(n, date);
       h += '<div class="nrow">'
         + '<span class="chip ntag ' + tagClass(n.tag) + '">' + esc(n.tag || '알림') + '</span>'
-        + '<div class="grow"><div class="ntitle">' + esc(n.title || '') + '</div>'
+        + '<div class="grow"><div class="ntitle">' + (fresh ? '<span class="gy-new">NEW</span>' : '') + esc(n.title || '') + '</div>'
         + (n.detail ? '<div class="ndetail">' + esc(n.detail) + '</div>' : '') + '</div></div>';
     });
     return h;
@@ -3080,36 +3204,89 @@
     if (!inner) return '';
     return '<section class="card etc-card"><div class="card-h"><h2>' + esc(title) + '</h2><span class="card-sub">' + count + '건</span></div>' + inner + '</section>';
   }
+  /* v33 · 기타 탭 — 체크리스트(체크박스·완료 카운트·취소선) 제거, 일반 읽기 전용 행으로 표시.
+     같은 주제의 일정·알림 행과 겹치면(토큰 2개 이상 일치) 체크 행은 버리고 일정·알림 행만 남긴다. */
+  function etcTokens(s) {
+    var m = String(s || '').toLowerCase().match(/[가-힣a-z0-9]{2,}/g) || [];
+    var stop = { '오늘': 1, '내일': 1, '모레': 1, '이벤트': 1, '종료': 1, '할인': 1, '알림': 1, '기타': 1, '까지': 1, '부터': 1, '확인': 1, '오후': 1, '아침': 1, '준비': 1, '대기': 1, '변경': 1, '전환': 1 };
+    var seen = {}, out = [];
+    m.forEach(function (t) { if (stop[t] || seen[t]) return; seen[t] = 1; out.push(t); });
+    return out;
+  }
+  function etcSharedTokens(a, b) {
+    var set = {}, n = 0;
+    etcTokens(b).forEach(function (t) { set[t] = 1; });
+    etcTokens(a).forEach(function (t) { if (set[t]) n++; });
+    return n;
+  }
+  function checkRowText(it) {
+    var s = String((it && it.text) || '');
+    var parts = s.split(/\s+—\s+/);
+    if (parts.length >= 2) return { title: parts[0], detail: parts.slice(1).join(' — ') };
+    var i = s.indexOf(' · ');
+    if (i > 0 && s.length > 46) return { title: s.slice(0, i), detail: s.slice(i + 3) };
+    return { title: s, detail: '' };
+  }
+  function etcCheckRowHtml(it, date) {
+    var t = checkRowText(it);
+    var fresh = isFreshItem({ title: t.title, date: it.date, isNew: it.isNew, new: it.new, badge: it.badge }, date);
+    var lvl = it.urgent ? 'high' : 'info';
+    return '<div class="srow ck-srow lvl-' + lvl + '"><div class="sbody grow">'
+      + '<div class="stitle">' + (fresh ? '<span class="gy-new">NEW</span>' : '') + esc(t.title) + '</div>'
+      + (t.detail ? '<div class="sdetail">' + esc(t.detail) + '</div>' : '')
+      + (it.tag ? '<span class="chip ' + (it.urgent ? 'c-red' : 'c-orange') + '">' + esc(it.tag) + '</span>' : '')
+      + '</div></div>';
+  }
   function renderEtcTab(ctx) {
     var d = ctx.d, cls = ctx.cls, date = ctx.date;
     var parcels = d.parcels || null;
-    var activeP = (parcels && parcels.active) || [];
-    var recentP = (parcels && parcels.recent) || [];
+    var fp = filterParcels(parcels, date);
+    var parcelN = fp.active.length + fp.recent.length;
     var b = { money: { checks: [], sched: [], notif: [] }, sec: { checks: [], sched: [], notif: [] }, parcel: { checks: [], sched: [], notif: [] }, other: { checks: [], sched: [], notif: [] } };
     (ctx.checks.etc || []).forEach(function (it) { b[etcBucket(it, 'check')].checks.push(it); });
     (cls.etcSched || []).forEach(function (it) { b[etcBucket(it, 'sched')].sched.push(it); });
     (cls.etcNotif || []).forEach(function (it) { b[etcBucket(it, 'notif')].notif.push(it); });
-    var parcelN = activeP.length + recentP.length;
-    var totalN = parcelN + (ctx.checks.etc || []).length + (cls.etcSched || []).length + (cls.etcNotif || []).length;
+    /* v33 · 만료·중복 정리 — ① 지난 기간·마감 숨김(상품권 7일 유지) ② 돈되는알림 이벤트는 당일 응모·당일 당첨/발표만 ③ 일정·알림과 겹치는 체크는 합침 */
+    function prep(x, isMoney) {
+      var sched = visibleSched(x.sched, date);
+      if (isMoney) sched = sched.filter(function (s) { return eventVisible(s, date); });
+      var notif = (x.notif || []).slice();
+      var refs = sched.map(function (s) { return [s.title, s.detail].join(' '); })
+        .concat(notif.map(function (n) { return [n.title, n.detail].join(' '); }));
+      var checks = [];
+      (x.checks || []).forEach(function (ck) {
+        if (scheduleExpired(ck, date)) return;
+        if (isMoney && !eventVisible(ck, date)) return;
+        var txt = itemTextOf(ck);
+        for (var i = 0; i < refs.length; i++) { if (etcSharedTokens(txt, refs[i]) >= 2) return; }
+        checks.push(ck);
+      });
+      return { checks: checks, sched: sched, notif: notif };
+    }
+    var pm = prep(b.money, true), ps = prep(b.sec, false), pp = prep(b.parcel, false), po = prep(b.other, false);
+    var totalN = parcelN + pm.checks.length + pm.sched.length + pm.notif.length
+      + ps.checks.length + ps.sched.length + ps.notif.length
+      + pp.checks.length + pp.sched.length + pp.notif.length
+      + po.checks.length + po.sched.length + po.notif.length;
     if (!totalN) return tabEmpty('📦');
     function inner(x) {
       var h = '';
-      if (x.checks.length) h += renderCheckListHtml(date, x.checks);
-      if (x.sched.length) h += '<div class="etc-rows">' + scheduleRowsHtml(x.sched) + '</div>';
-      if (x.notif.length) h += '<div class="etc-rows">' + notifRowsHtml(x.notif) + '</div>';
+      if (x.checks.length) h += '<div class="etc-rows">' + x.checks.map(function (ck) { return etcCheckRowHtml(ck, date); }).join('') + '</div>';
+      if (x.sched.length) h += '<div class="etc-rows">' + scheduleRowsHtml(x.sched, date, { showNew: true }) + '</div>';
+      if (x.notif.length) h += '<div class="etc-rows">' + notifRowsHtml(x.notif, date, true) + '</div>';
       return h;
     }
     function cnt(x) { return x.checks.length + x.sched.length + x.notif.length; }
     var h = '';
     /* 1. 돈되는알림 — 상품권·지역화폐 캐시백/할인 종료, 이벤트 응모·당첨 발표, 할인정보 */
-    if (cnt(b.money)) h += etcCardHtml('돈되는알림', cnt(b.money), inner(b.money));
+    if (cnt(pm)) h += etcCardHtml('돈되는알림', cnt(pm), inner(pm));
     /* 2. 보안알림 — 로그인·새 기기·신용등급·간편인증 */
-    if (cnt(b.sec)) h += etcCardHtml('보안알림', cnt(b.sec), inner(b.sec));
+    if (cnt(ps)) h += etcCardHtml('보안알림', cnt(ps), inner(ps));
     /* 3. 택배/우편 — parcels + 배송·우편 관련 항목 */
-    var pHtml = parcelRowsHtml(parcels);
-    if (parcelN || cnt(b.parcel)) h += etcCardHtml('택배/우편', parcelN + cnt(b.parcel), pHtml + inner(b.parcel));
+    var pHtml = parcelRowsHtml(parcels, date);
+    if (parcelN || cnt(pp)) h += etcCardHtml('택배/우편', parcelN + cnt(pp), pHtml + inner(pp));
     /* 4. 기타알림 — 그 외 알아야 할 알림·일정 */
-    if (cnt(b.other)) h += etcCardHtml('기타알림', cnt(b.other), inner(b.other));
+    if (cnt(po)) h += etcCardHtml('기타알림', cnt(po), inner(po));
     return h;
   }
 
