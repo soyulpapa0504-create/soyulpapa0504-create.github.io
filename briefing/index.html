@@ -509,7 +509,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v25 · 2026-12-23</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v26 · 2026-12-28</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -791,7 +791,7 @@
     var hhmm = gm ? ((gm[1].length < 2 ? '0' + gm[1] : gm[1]) + ':' + gm[2]) : '06:00';
     $syncInfo.textContent = (state.fromCache ? '저장본 · ' : '') + hhmm + ' 기준';
     var latest = state.dates[state.dates.length - 1] || '2026-12-22';
-    $verBadge.textContent = 'v25 · ' + latest;
+    $verBadge.textContent = 'v26 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -891,7 +891,7 @@
     for (var gi = 0; gi < gotos.length; gi++) {
       gotos[gi].addEventListener('click', function () { selectTab(this.getAttribute('data-goto')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v25 · 2026-12-23';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v26 · 2026-12-28';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -2489,7 +2489,8 @@
 
   /* v5 · 본문 제스처 (상단 탭 바 가로 스크롤과 분리 — 상단 바 .topbar 를 뺀 본문 영역에만 적용)
      · 1핑거 좌우 스와이프 → 탭 전환 (왼쪽으로 밀면 다음 탭, 오른쪽으로 밀면 이전 탭)
-     · 2핑거 상하 스와이프 → 날짜 이동 (아래로 밀면 이전 날, 위로 밀면 다음 날) */
+       v26: 끝에서 멈추지 않고 순환(wrap-around) — 첫 탭에서 오른쪽으로 밀면 마지막 탭, 마지막 탭에서 왼쪽으로 밀면 첫 탭
+     · 2핑거 상하 스와이프 → 날짜 이동 (아래로 밀면 이전 날, 위로 밀면 다음 날) — 날짜 경계는 그대로 막음 */
   var swipe = null;    /* 1핑거 추적 */
   var swipe2 = null;   /* 2핑거 추적: 시작 평균 좌표(x,y)와 마지막 평균 좌표(lastX,lastY) */
   function inSwipeZone(t) {
@@ -2544,8 +2545,8 @@
     var idx = -1;
     for (var i = 0; i < TABS.length; i++) if (TABS[i].id === state.tab) { idx = i; break; }
     if (idx < 0) return;
-    var next = dx < 0 ? idx + 1 : idx - 1;         /* 왼쪽으로 밀면 다음 탭, 오른쪽으로 밀면 이전 탭 */
-    if (next < 0 || next >= TABS.length) return;
+    var step = dx < 0 ? 1 : -1;                    /* 왼쪽으로 밀면 다음 탭, 오른쪽으로 밀면 이전 탭 */
+    var next = (idx + step + TABS.length) % TABS.length;   /* v26: 끝에서 멈추지 않고 첫 탭 ↔ 마지막 탭 순환 */
     selectTab(TABS[next].id);
   }, { passive: true });
 
