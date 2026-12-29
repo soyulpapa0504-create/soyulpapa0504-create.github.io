@@ -377,6 +377,27 @@
   .brow.ok .bar > i { background: #7aa7f7; }
   .b-out { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
 
+  /* ---------- v35 · 고정 출금일(말일·1일·5일·6일) 중요알람 카드 ---------- */
+  .pd-card { display: block; width: 100%; text-align: left; margin-top: 10px; padding: 13px 14px 12px; border-radius: 18px; background: linear-gradient(140deg, #fff0f1 0%, #fff7f2 58%, #ffffff 100%); border: 1.5px solid #ffc4ca; box-shadow: 0 2px 10px rgba(240,68,82,0.12); }
+  .pd-card.pd-orange { background: linear-gradient(140deg, #fff2dd 0%, #fff9f1 58%, #ffffff 100%); border-color: #ffd19a; box-shadow: 0 2px 10px rgba(255,138,0,0.14); }
+  .pd-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pd-badge { flex: 0 0 auto; display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: var(--red); color: #fff; font-size: 10.5px; font-weight: 900; letter-spacing: 0.02em; line-height: 1.4; }
+  .pd-orange .pd-badge { background: #e87400; }
+  .pd-title { font-size: 14.8px; font-weight: 800; letter-spacing: -0.02em; color: #191f28; line-height: 1.35; }
+  .pd-arrow { margin-left: auto; flex: 0 0 auto; color: #b0b8c1; font-size: 18px; font-weight: 800; line-height: 1; padding-left: 2px; }
+  .pd-total { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+  .pd-total-n { font-size: 23px; font-weight: 800; letter-spacing: -0.03em; color: #d92d3a; line-height: 1.15; }
+  .pd-orange .pd-total-n { color: #c96a00; }
+  .pd-total-l { font-size: 11.5px; font-weight: 700; color: var(--sub); }
+  .pd-items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 6px; margin-top: 9px; }
+  .pd-item { display: flex; align-items: baseline; justify-content: space-between; gap: 5px; min-width: 0; padding: 5px 8px; border-radius: 10px; background: rgba(255,255,255,0.78); border: 1px solid rgba(240,68,82,0.13); }
+  .pd-orange .pd-item { border-color: rgba(255,138,0,0.20); }
+  .pd-item.pd-item-only { grid-column: 1 / -1; }
+  .pd-item-n { min-width: 0; font-size: 11px; font-weight: 700; color: #4e5968; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pd-item-a { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: #191f28; white-space: nowrap; }
+  .pd-sum { display: block; margin-top: 8px; font-size: 11.8px; font-weight: 700; color: #333d4b; line-height: 1.45; word-break: keep-all; }
+  .pd-note { display: block; margin-top: 5px; font-size: 10.5px; font-weight: 600; color: var(--muted); line-height: 1.4; }
+
   /* ---------- v4 탭 바 ---------- */
   .tabs-wrap { margin: 7px -12px 0; padding: 0 12px 7px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   .tabs-wrap::-webkit-scrollbar { display: none; }
@@ -533,11 +554,27 @@
   .w-col-row { display: flex; align-items: flex-start; gap: 3px; font-size: 10.6px; font-weight: 700; color: #333d4b; line-height: 1.36; letter-spacing: -0.01em; }
   .w-col-row .w-ri { flex: 0 0 auto; line-height: 1.36; }
   .w-col-row .w-rt { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
-  .w-cmt { padding: 12px 14px 12px; }
-  .w-cmt-list { display: flex; flex-direction: column; gap: 6px; margin-top: 3px; }
-  .w-cmt-row { display: flex; align-items: flex-start; gap: 6px; font-size: 12.2px; font-weight: 700; color: #333d4b; line-height: 1.42; letter-spacing: -0.015em; word-break: keep-all; }
-  .w-cmt-ico { flex: 0 0 auto; }
-  .w-cmt-tx { min-width: 0; }
+  .w-cmt { padding: 12px 14px 13px; }
+  /* v35 · ☀️ 오늘의 코멘트 — 2×2 한눈에 보기 타일 (행동 필요=진한 컬러 배경·테두리·결론 배지, 불필요/자유/패스=차분한 회색) */
+  .wct-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 2px; }
+  .wct { display: flex; flex-direction: column; min-width: 0; padding: 9px 11px 9px; border-radius: 14px; background: #f6f7f9; border: 1.5px solid #eef0f3; }
+  .wct-head { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .wct-ico { flex: 0 0 auto; font-size: 21px; line-height: 1.1; }
+  .wct-name { font-size: 12px; font-weight: 800; letter-spacing: -0.01em; color: #6b7684; }
+  .wct-v { display: inline-block; align-self: flex-start; margin-top: 5px; padding: 2px 8px 3px; border-radius: 9px; font-size: 17px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.25; white-space: nowrap; color: #8b95a1; background: rgba(255,255,255,0.75); }
+  .wct-b { margin-top: 4px; font-size: 10px; font-weight: 600; line-height: 1.3; color: #9aa3ad; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wct-blue { background: #dcebff; border: 2px solid #3182f6; box-shadow: 0 3px 10px rgba(49,130,246,0.22); padding: 8.5px 10.5px 8.5px; }
+  .wct-red { background: #ffdfe2; border: 2px solid #f04452; box-shadow: 0 3px 10px rgba(240,68,82,0.22); padding: 8.5px 10.5px 8.5px; }
+  .wct-orange { background: #ffe8cc; border: 2px solid #ff8a00; box-shadow: 0 3px 10px rgba(255,138,0,0.24); padding: 8.5px 10.5px 8.5px; }
+  .wct-blue .wct-name { color: #1b54b8; }
+  .wct-red .wct-name { color: #b42330; }
+  .wct-orange .wct-name { color: #a85a00; }
+  .wct-blue .wct-v { background: #1b64da; color: #fff; }
+  .wct-red .wct-v { background: #e2333f; color: #fff; }
+  .wct-orange .wct-v { background: #d96b00; color: #fff; }
+  .wct-blue .wct-b { color: #31629e; }
+  .wct-red .wct-b { color: #99454c; }
+  .wct-orange .wct-b { color: #8a5a24; }
   .w-d2 { padding: 11px 13px 11px; }
   .w-d2-h { display: flex; align-items: baseline; gap: 3px; font-size: 13.4px; font-weight: 800; letter-spacing: -0.01em; }
   .w-d2-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 7px; }
@@ -632,6 +669,10 @@
   .maint-chk[aria-pressed="true"] .mc-box { border-color: #10a36a; background: #10a36a; color: #fff; }
   .maint-chk.sm { padding: 1px 3px; }
   .maint-chk.sm .mc-lb { display: none; }
+  /* v35 · 소모품 완료 기록 — 다음 주기로 넘어가면 체크박스는 미체크, 직전 완료를 작은 회색 글씨로 (취소 링크 포함) */
+  .maint-prev { margin-top: 3px; font-size: 9px; font-weight: 600; color: #9aa3ad; line-height: 1.35; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .maint-prev.sm { margin-top: 1px; padding-left: 26px; }
+  .maint-undo { margin-left: 2px; padding: 1px 3px; font-size: 9px; font-weight: 700; color: #6b7684; text-decoration: underline; text-underline-offset: 1.5px; }
   .car-tire-row .maint-chk { margin-left: auto; }
 
   /* ---------- v28 · 업무 탭 금일·익일 양식 (야간근무·휴가자·업무 번호목록) ---------- */
@@ -650,7 +691,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v34 · 2026-12-29</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v35 · 2026-12-29</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -932,7 +973,7 @@
     var hhmm = gm ? ((gm[1].length < 2 ? '0' + gm[1] : gm[1]) + ':' + gm[2]) : '06:00';
     $syncInfo.textContent = (state.fromCache ? '저장본 · ' : '') + hhmm + ' 기준';
     var latest = state.dates[state.dates.length - 1] || '2026-12-22';
-    $verBadge.textContent = 'v34 · ' + latest;
+    $verBadge.textContent = 'v35 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -1037,7 +1078,12 @@
     for (var mi = 0; mi < mchs.length; mi++) {
       mchs[mi].addEventListener('click', function (e) { e.stopPropagation(); toggleMaint(this.getAttribute('data-maint')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v34 · 2026-12-29';
+    /* v35 · 직전 완료 기록 되돌리기(취소) */
+    var mkus = $app.querySelectorAll('[data-maint-undo]');
+    for (var mui = 0; mui < mkus.length; mui++) {
+      mkus[mui].addEventListener('click', function (e) { e.stopPropagation(); undoMaint(this.getAttribute('data-maint-undo')); });
+    }
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v35 · 2026-12-29';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -2018,6 +2064,86 @@
     rows.forEach(function (r) { if (r.hasBudget) { spentSum += r.spent; budgetSum += r.budget; } });
     return { rows: rows, spent: spentSum, budget: budgetSum, pct: budgetSum > 0 ? (spentSum / budgetSum) * 100 : 0 };
   }
+  /* ---------- v35 · 고정 출금일 중요알람 (말일 · 1일 · 5일 · 6일 전용) ----------
+     · 브리핑 날짜가 말일(해당 월 마지막 날 — 28/29/30/31 자동) / 1일 / 5일 / 6일일 때만 표시, 나머지 날은 완전히 숨김
+     · 문구·합계·주요 항목은 아침_브리핑 JSON budget.paydayAlert 우선. 없으면 날짜 기준 제목만(앱에서 금액 계산·폴백 없음) */
+  function paydayDayInfo(date) {
+    var p = String(date || '').split('-');
+    var y = +p[0], m = +p[1], d = +p[2];
+    if (!y || !m || !d) return null;
+    var dim = new Date(y, m, 0).getDate();
+    if (d === dim) return { day: 1, when: 'tomorrow', title: '🚨 내일(1일) 고정 출금 예정', tone: 'red' };
+    if (d === 1) return { day: 1, when: 'today', title: '🚨 오늘(1일) 고정 출금일', tone: 'red' };
+    if (d === 5) return { day: 6, when: 'tomorrow', title: '🚨 내일(6일) 고정 출금 예정', tone: 'orange' };
+    if (d === 6) return { day: 6, when: 'today', title: '🚨 오늘(6일) 고정 출금일', tone: 'orange' };
+    return null;
+  }
+  function paydayItemNorm(x) {
+    if (x === null || x === undefined) return null;
+    if (typeof x === 'string') { var s = x.replace(/^\s+|\s+$/g, ''); return s ? { name: s, amount: null } : null; }
+    if (typeof x !== 'object') return null;
+    var name = x.name !== undefined ? x.name : (x.label !== undefined ? x.label : (x.category !== undefined ? x.category : (x.title !== undefined ? x.title : '')));
+    var rawAmt = x.amount !== undefined ? x.amount : (x.value !== undefined ? x.value : (x.total !== undefined ? x.total : x['금액']));
+    var amt = numOrNull(rawAmt);
+    name = String(name === null || name === undefined ? '' : name).replace(/^\s+|\s+$/g, '');
+    if (!name && amt === null) return null;
+    return { name: name, amount: amt };
+  }
+  function paydayAlertView(date, budget) {
+    var di = paydayDayInfo(date);
+    if (!di) return null;                      /* 말일·1·5·6일이 아니면 완전히 숨김 */
+    var a = budget && budget.paydayAlert;
+    if (Array.isArray(a)) {
+      var pick = null;
+      for (var i = 0; i < a.length; i++) {
+        var dnum = a[i] && Number(String(a[i].day !== undefined ? a[i].day : '').replace(/[^0-9]/g, ''));
+        if (dnum === di.day) { pick = a[i]; break; }
+      }
+      a = pick || a[0] || null;
+    }
+    if (typeof a === 'string') a = { summary: a };
+    if (!a || typeof a !== 'object') a = {};
+    var title = String(a.title || a.label || '').replace(/^\s+|\s+$/g, '');
+    if (!title) title = di.title;
+    else if (title.indexOf('🚨') < 0) title = '🚨 ' + title;
+    var rawTotal = a.total !== undefined ? a.total : (a.amount !== undefined ? a.amount : (a.sum !== undefined ? a.sum : a['합계']));
+    var total = numOrNull(rawTotal);
+    var items = [];
+    var rawItems = a.items || a.breakdown || a['분류'] || null;
+    if (Array.isArray(rawItems)) rawItems.forEach(function (x) { var n = paydayItemNorm(x); if (n) items.push(n); });
+    var summary = '';
+    if (Array.isArray(a.summary)) summary = a.summary.filter(Boolean).join(' · ');
+    else if (a.summary !== undefined && a.summary !== null) summary = String(a.summary);
+    var note = String(a.note || a.detail || '').replace(/^\s+|\s+$/g, '');
+    return { day: di.day, when: di.when, tone: di.tone, title: title, total: total, items: items, summary: summary, note: note };
+  }
+  function renderPaydayAlert(ctx, link) {
+    var v = paydayAlertView(ctx && ctx.date, ctx && ctx.d && ctx.d.budget);
+    if (!v) return '';
+    var cls = 'pd-card' + (v.tone === 'orange' ? ' pd-orange' : '');
+    var h = link ? '<button type="button" class="' + cls + '" data-goto="ledger">' : '<section class="' + cls + '">';
+    h += '<span class="pd-head"><span class="pd-badge">중요</span><span class="pd-title">' + esc(v.title) + '</span>'
+      + (link ? '<span class="pd-arrow">›</span>' : '') + '</span>';
+    if (v.total !== null) {
+      h += '<span class="pd-total"><span class="pd-total-n num">' + won(v.total) + '원</span>'
+        + '<span class="pd-total-l">' + v.day + '일 고정 출금 합계</span></span>';
+    }
+    if (v.items.length) {
+      h += '<span class="pd-items">';
+      v.items.forEach(function (it) {
+        var only = it.amount === null;
+        h += '<span class="pd-item' + (only ? ' pd-item-only' : '') + '">'
+          + (it.name ? '<span class="pd-item-n">' + esc(it.name) + '</span>' : '')
+          + (it.amount !== null ? '<span class="pd-item-a num">' + won(it.amount) + '원</span>' : '')
+          + '</span>';
+      });
+      h += '</span>';
+    }
+    if (v.summary) h += '<span class="pd-sum">' + esc(v.summary) + '</span>';
+    if (v.note) h += '<span class="pd-note">' + esc(v.note) + '</span>';
+    h += link ? '</button>' : '</section>';
+    return h;
+  }
   function renderBudget(b, date) {
     b = b || {};
     var fo = budgetFocus(b);
@@ -2349,10 +2475,10 @@
     return gotoBtn('weather', '☔', '날씨 · 비/눈 주의', '<span>' + esc(vTxt) + '</span>', esc(dTxt), 'blue');
   }
   /* 자동차 체크포인트: 충전/주유 필요 또는 소모품(에어컨 필터·엔진오일·타이어) 교체 필요 */
-  /* v27 · 소모품 교체 완료 체크 — 차량·항목별 마지막 완료 기준 km를 localStorage('briefing_maint_v1')에 저장.
+  /* v27 · 소모품 교체 완료 기록 — 차량·항목별 마지막 완료 기준 km를 localStorage('briefing_maint_v1')에 저장.
      키: sorento.airFilter / sorento.engineOil / sorento.tireRot / sorento.tireRep / casper.airFilter / casper.tireRot / casper.tireRep
-     값: 완료 기준 km(예: 85000), null이면 명시적 '체크 해제'(기본 기준 base로 복귀).
-     다음 교체 시점 = 완료 기준 km + 주기(에어컨 필터 5,000 · 엔진오일 10,000 · 타이어 위치교환 10,000 · 교체 50,000). */
+     값: 완료 기준 km(숫자, v27 호환) 또는 v35 객체 { lastDone, prev, prevRec, undo } · null이면 명시적 해제(기본 base로 복귀).
+     다음 교체 시점 = 마지막 완료 km + 주기(에어컨 필터 5,000 · 엔진오일 10,000 · 타이어 위치교환 10,000 · 교체 50,000). */
   var MAINT_KEY = 'briefing_maint_v1';
   var MAINT_SPEC = {
     'sorento.airFilter': { car: 'sorento', item: 'airFilter', carName: '쏘렌토', label: '에어컨 필터', ico: '🌬️', interval: 5000, base: 80000, action: '교체' },
@@ -2369,28 +2495,54 @@
   function loadMaintStore() {
     try { var m = JSON.parse(localStorage.getItem(MAINT_KEY) || '{}'); return (m && typeof m === 'object' && !Array.isArray(m)) ? m : {}; } catch (e) { return {}; }
   }
+  /* v35 · 완료 기록 해석 — 저장값 없음이면 d.ev[차][item].maint(시트) → MAINT_DONE_DEFAULT → 없음(base) 순.
+     체크(완료)를 누르면 다음 주기로 넘어가므로 checked는 항상 false, 마지막 완료(lastDone)만 기록한다. */
+  function maintRecord(key, d) {
+    var sp = MAINT_SPEC[key];
+    var store = loadMaintStore();
+    if (Object.prototype.hasOwnProperty.call(store, key)) {
+      var sv = store[key];
+      if (sv === null || sv === false) return { rec: null, cleared: true };
+      if (typeof sv === 'object') {
+        var ld = numOrNull(sv.lastDone !== undefined ? sv.lastDone : sv.done);
+        if (ld !== null && ld > 0) {
+          var pv = numOrNull(sv.prev);
+          return { rec: { lastDone: ld, prev: (pv !== null && pv > 0) ? pv : sp.base, prevRec: !!sv.prevRec, undoable: !!sv.undo }, cleared: false };
+        }
+        return { rec: null, cleared: true };
+      }
+      var n = numOrNull(sv);
+      if (n !== null && n > 0) return { rec: { lastDone: n, prev: sp.base, prevRec: false, undoable: false }, cleared: false };
+      return { rec: null, cleared: true };
+    }
+    var evd = d && d.ev && d.ev[sp.car] && d.ev[sp.car].maint && d.ev[sp.car].maint[sp.item];
+    if (evd !== undefined && evd !== null && isFinite(Number(evd)) && Number(evd) > 0) {
+      return { rec: { lastDone: Number(evd), prev: sp.base, prevRec: false, undoable: false }, cleared: false };
+    }
+    if (MAINT_DONE_DEFAULT[key] !== undefined) {
+      return { rec: { lastDone: MAINT_DONE_DEFAULT[key], prev: sp.base, prevRec: false, undoable: false }, cleared: false };
+    }
+    return { rec: null, cleared: false };
+  }
   function maintState(key, d) {
     var sp = MAINT_SPEC[key]; if (!sp) return null;
-    var store = loadMaintStore();
-    var has = Object.prototype.hasOwnProperty.call(store, key);
-    var done, checked;
-    if (has) {
-      if (store[key] === null || store[key] === false) { done = sp.base; checked = false; }
-      else if (isFinite(Number(store[key])) && Number(store[key]) > 0) { done = Number(store[key]); checked = true; }
-      else { done = sp.base; checked = false; }
-    } else {
-      var evd = d && d.ev && d.ev[sp.car] && d.ev[sp.car].maint && d.ev[sp.car].maint[sp.item];
-      if (evd !== undefined && evd !== null && isFinite(Number(evd)) && Number(evd) > 0) { done = Number(evd); checked = true; }
-      else if (MAINT_DONE_DEFAULT[key] !== undefined) { done = MAINT_DONE_DEFAULT[key]; checked = true; }
-      else { done = sp.base; checked = false; }
-    }
-    return { key: key, done: done, next: done + sp.interval, checked: checked, spec: sp };
+    var rec = maintRecord(key, d).rec;
+    var done = rec ? rec.lastDone : sp.base;          /* 진행률 기준 = 마지막 완료 km(없으면 기본 base) */
+    var next = done + sp.interval;                     /* 다음 교체 목표 km */
+    return {
+      key: key, done: done, next: next, checked: false, spec: sp,
+      lastDone: rec ? rec.lastDone : null,
+      prevDone: rec ? rec.prev : null,
+      prevRec: rec ? rec.prevRec : false,
+      undoable: !!(rec && rec.undoable)
+    };
   }
   function maintStatus(st, odo) {
     if (!st) return null;
     var remain = st.next - odo;
     var state = remain < 0 ? 'over' : (remain <= 500 ? 'soon' : 'ok');
-    return { key: st.key, spec: st.spec, done: st.done, next: st.next, remain: remain, state: state, checked: st.checked };
+    return { key: st.key, spec: st.spec, done: st.done, next: st.next, remain: remain, state: state, checked: false,
+      lastDone: st.lastDone, prevDone: st.prevDone, prevRec: st.prevRec, undoable: st.undoable };
   }
   function toggleMaint(key) {
     var item = currentItem();
@@ -2398,12 +2550,32 @@
     var st = maintState(key, d);
     if (!st) return;
     var store = loadMaintStore();
-    if (st.checked) store[key] = null;          /* 체크 해제 → 직전 기준(base)으로 복귀 */
-    else store[key] = st.next;                  /* 체크 → 지금 목표 km 교체 완료 처리, 다음 목표로 이동 */
+    /* v35 · 완료 → 현재 목표 km(st.next)를 완료로 기록하고 다음 주기로 이동(체크박스는 미체크로 되돌림).
+       직전 상태(st.done·st.lastDone)를 prev에 남겨 한 번 되돌리기(취소) 가능 */
+    store[key] = { lastDone: st.next, prev: st.done, prevRec: st.lastDone !== null, undo: true };
     try { localStorage.setItem(MAINT_KEY, JSON.stringify(store)); } catch (e) {}
     render();
     var after = maintState(key, d);
-    toast(after.checked ? (st.spec.label + ' 완료 · 다음 ' + fmtKm(after.next) + 'km') : (st.spec.label + ' 체크 해제 · ' + fmtKm(after.next) + 'km 기준'));
+    toast(st.spec.label + ' 완료 · 다음 ' + fmtKm(after.next) + 'km · 이전 ' + fmtKm(st.next) + 'km 완료');
+  }
+  function undoMaint(key) {
+    var item = currentItem();
+    var d = item ? item.data : null;
+    var st = maintState(key, d);
+    if (!st || st.lastDone === null) return;
+    var store = loadMaintStore();
+    var sv = store[key];
+    var entry = (sv && typeof sv === 'object') ? sv : null;
+    if (entry && entry.undo) {
+      if (entry.prevRec && entry.prev) store[key] = { lastDone: Number(entry.prev), prev: MAINT_SPEC[key].base, prevRec: false, undo: false };
+      else store[key] = null;                      /* 명시적 해제 → 기본 base 기준으로 복귀 */
+    } else {
+      store[key] = null;                           /* 시트·기본 완료 기록 되돌리기 → base 기준으로 복귀 */
+    }
+    try { localStorage.setItem(MAINT_KEY, JSON.stringify(store)); } catch (e) {}
+    render();
+    var after = maintState(key, d);
+    toast(st.spec.label + ' 완료 취소 · ' + (after.lastDone !== null ? '이전 ' + fmtKm(after.lastDone) + 'km 완료 유지' : fmtKm(after.next) + 'km 기준으로 복귀'));
   }
   function computeOil(d, ev) {
     var odo = null, casperOdo = null;
@@ -2598,6 +2770,7 @@
   }
   function renderOverview(ctx) {
     var cards = '';
+    cards += renderPaydayAlert(ctx, true);        /* v35 · 맨 위 중요알람 — 말일·1일·5일·6일만, 누르면 가계부 탭 */
     cards += sumWorkCheckpoint(ctx);
     cards += sumWeatherCheckpoint(ctx);
     cards += sumCarCheckpoint(ctx);
@@ -2741,7 +2914,18 @@
     if (/좋음/.test(s)) return 1;
     return 0;
   }
-  /* 💬 오늘의 코멘트 — 두 지역 실제 수치만으로 생성(우산·마스크·캐스퍼 충전·옷차림). 추측 문구 없음 */
+  /* 💬 오늘의 코멘트 — 두 지역 실제 수치만으로 생성(우산·마스크·캐스퍼 충전·옷차림). 추측 문구 없음
+     v35 · 2×2 한눈에 보기 타일 — 큰 아이콘+항목명+큼직한 결론 단어+작은 근거 1줄.
+     행동이 필요한 것(챙기세요·필수·권장·충전 필요·미리 충전·두껍게/따뜻하게/시원하게)은 진한 컬러, 불필요·자유·패스 가능은 차분한 회색 */
+  function wDustInfo(s) {
+    var t = String(s || '').replace(/\s+/g, '');
+    if (/매우나쁨/.test(t)) return { lvl: 4, word: '매우 나쁨' };
+    if (/한때나쁨|민감/.test(t)) return { lvl: 2.5, word: '한때 나쁨' };
+    if (/나쁨/.test(t)) return { lvl: 3, word: '나쁨' };
+    if (/보통/.test(t)) return { lvl: 2, word: '보통' };
+    if (/좋음/.test(t)) return { lvl: 1, word: '좋음' };
+    return { lvl: 0, word: String(s || '').replace(/^\s+|\s+$/g, '') || '-' };
+  }
   function weatherComments(w, ev, d) {
     var L = (w && w.locations) || {};
     var a = L.duma, b = L.daehwa;
@@ -2751,29 +2935,28 @@
     function wet(f) { return (Number(f.rain) || 0) >= 30 || /비|눈|소나기|진눈깨비/.test(String(f.cond || '')); }
     /* ☂ 우산 */
     var wa = wet(fa), wb = wet(fb);
-    if (wa || wb) {
-      var ca = String(fa.cond || ''), cb = String(fb.cond || '');
-      var word = (ca === cb && /비|눈|소나기|진눈깨비/.test(ca)) ? ca
-        : (/눈|진눈깨비/.test(ca + ' ' + cb) ? (/비|소나기/.test(ca + ' ' + cb) ? '눈·비' : '눈') : '비');
-      var ra = Number(fa.rain) || 0, rb = Number(fb.rain) || 0;
-      var body;
-      if (wa && wb) body = '오늘 ' + word + ' 예보(계룡 ' + ra + '% · 대전 ' + rb + '%)';
-      else if (wa) body = '오늘 계룡만 ' + word + ' 예보(' + ra + '%)';
-      else body = '오늘 대전만 ' + word + ' 예보(' + rb + '%)';
-      out.push({ i: '☂', t: body + ' → 우산 챙기세요' });
-    } else {
-      out.push({ i: '☂', t: '오늘 비·눈 예보 없음(계룡 ' + (Number(fa.rain) || 0) + '% · 대전 ' + (Number(fb.rain) || 0) + '%) → 우산 필요 없어요' });
-    }
+    var ra = Number(fa.rain) || 0, rb = Number(fb.rain) || 0;
+    var rainBasis = '계룡 ' + ra + '% · 대전 ' + rb + '%';
+    if (wa || wb) out.push({ key: 'umbrella', ico: '☂️', name: '우산', verdict: '챙기세요', state: 'blue', basis: rainBasis });
+    else out.push({ key: 'umbrella', ico: '☂️', name: '우산', verdict: '불필요', state: 'calm', basis: rainBasis });
     /* 😷 마스크 */
-    var da = wDustLevel(a.dust), db = wDustLevel(b.dust), dl = Math.max(da, db);
-    var dTxt = '계룡 ' + (a.dust || '-') + ' · 대전 ' + (b.dust || '-');
-    if (dl >= 4) out.push({ i: '😷', t: '미세먼지 매우 나쁨(' + dTxt + ') → 마스크 꼭 챙기세요' });
-    else if (dl === 3) out.push({ i: '😷', t: '미세먼지 나쁨(' + dTxt + ') → 마스크 챙기세요' });
-    else if (dl >= 1) out.push({ i: '😷', t: '미세먼지 ' + (dl === 2 ? '보통' : '좋음') + '(' + dTxt + ') → 마스크 자유' });
+    var da = wDustInfo(a.dust), db = wDustInfo(b.dust), dl = Math.max(da.lvl, db.lvl);
+    var dustBasis = '계룡 ' + da.word + ' · 대전 ' + db.word;
+    if (dl >= 3) out.push({ key: 'mask', ico: '😷', name: '마스크', verdict: '필수', state: 'red', basis: dustBasis });
+    else if (dl >= 2.5) out.push({ key: 'mask', ico: '😷', name: '마스크', verdict: '권장', state: 'orange', basis: dustBasis });
+    else if (dl >= 1) out.push({ key: 'mask', ico: '😷', name: '마스크', verdict: '자유', state: 'calm', basis: dustBasis });
+    else out.push({ key: 'mask', ico: '😷', name: '마스크', verdict: '확인', state: 'calm', basis: dustBasis });
     /* ⚡ 캐스퍼 충전 — 대전 대화동 날씨 기준 */
     var v = weatherEvVerdict({ evTip: w.evTip }, ev, d);
-    if (v) out.push({ i: '⚡', t: '캐스퍼 ' + Math.round(v.b) + '%' + (v.km !== null ? '(' + Math.round(v.km) + 'km)' : '') + ' · 대전 대화동 기준 ' + (v.verdict || '충전 판단 없음') });
-    /* 🧥 옷차림/추위 — 체감·최저 기준(있을 때만) */
+    if (v) {
+      var vv = String(v.verdict || '');
+      var cVerdict = '확인', cState = 'calm';
+      if (/충전\s*필요/.test(vv)) { cVerdict = '충전 필요'; cState = 'orange'; }
+      else if (/미리\s*충전|충전\s*권장/.test(vv)) { cVerdict = '미리 충전'; cState = 'orange'; }
+      else if (/패스|아님/.test(vv)) { cVerdict = '패스 가능'; cState = 'calm'; }
+      out.push({ key: 'charge', ico: '⚡', name: '충전', verdict: cVerdict, state: cState, basis: '캐스퍼 ' + Math.round(v.b) + '% · 대전 기준' });
+    }
+    /* 🧥 옷차림/추위 — 체감·최저 기준(더 추운 지역 기준, 있을 때만) */
     var feA = numOrNull(a.now && a.now.feels), feB = numOrNull(b.now && b.now.feels);
     var loA = numOrNull(a.low), loB = numOrNull(b.low);
     var hiA = numOrNull(a.high), hiB = numOrNull(b.high);
@@ -2781,11 +2964,18 @@
     var minLo = Math.min(loA === null ? 99 : loA, loB === null ? 99 : loB);
     var maxFe = Math.max(feA === null ? -99 : feA, feB === null ? -99 : feB);
     var maxHi = Math.max(hiA === null ? -99 : hiA, hiB === null ? -99 : hiB);
+    var bFe = feA === null ? feB : (feB === null ? feA : Math.min(feA, feB));
+    var bLo = loA === null ? loB : (loB === null ? loA : Math.min(loA, loB));
     var tParts = [];
-    if (feA !== null || feB !== null) tParts.push('체감 ' + (feA === null ? '-' : feA + '°') + '/' + (feB === null ? '-' : feB + '°'));
-    if (loA !== null || loB !== null) tParts.push('최저 ' + (loA === null ? '-' : loA + '°') + '/' + (loB === null ? '-' : loB + '°'));
-    if (tParts.length && (minFe <= 0 || minLo <= 0)) out.push({ i: '🧥', t: tParts.join(' · ') + '(계룡/대전) → 영하권 추위, 따뜻하게 입으세요' });
-    else if (tParts.length && (maxFe >= 28 || maxHi >= 33)) out.push({ i: '🧥', t: tParts.join(' · ') + '(계룡/대전) → 더위 주의, 시원하게 입으세요' });
+    if (bFe !== null) tParts.push('체감 ' + bFe + '°');
+    if (bLo !== null) tParts.push('최저 ' + bLo + '°');
+    if (tParts.length) {
+      var tVerdict = '가볍게', tState = 'calm';
+      if (minFe <= 0 || minLo <= 0) { tVerdict = '두껍게'; tState = 'orange'; }
+      else if (maxFe >= 28 || maxHi >= 33) { tVerdict = '시원하게'; tState = 'orange'; }
+      else if (minFe <= 9 || minLo <= 6) { tVerdict = '따뜻하게'; tState = 'orange'; }
+      out.push({ key: 'clothes', ico: '🧥', name: '옷차림', verdict: tVerdict, state: tState, basis: tParts.join(' · ') });
+    }
     return out;
   }
   function renderWeatherCol(ico, loc) {
@@ -2841,10 +3031,16 @@
     if (w.source) h += '<div class="attr">자료: ' + esc(w.source) + '</div>';
     if (w.attribution) h += '<div class="attr">' + mdLinks(w.attribution) + '</div>';
     h += '</section>';
-    var lines = weatherComments(w, ev, d);
-    if (lines.length) {
-      h += '<section class="card w-cmt"><div class="card-h"><h2>💬 오늘의 코멘트</h2></div><div class="w-cmt-list">';
-      lines.forEach(function (x) { h += '<div class="w-cmt-row"><span class="w-cmt-ico">' + x.i + '</span><span class="w-cmt-tx">' + esc(x.t) + '</span></div>'; });
+    var tiles = weatherComments(w, ev, d);
+    if (tiles.length) {
+      h += '<section class="card w-cmt"><div class="card-h"><h2>💬 오늘의 코멘트</h2></div><div class="wct-grid">';
+      tiles.forEach(function (x) {
+        h += '<div class="wct wct-' + esc(x.state) + '" data-key="' + esc(x.key) + '">'
+          + '<div class="wct-head"><span class="wct-ico" aria-hidden="true">' + x.ico + '</span><span class="wct-name">' + esc(x.name) + '</span></div>'
+          + '<div class="wct-v">' + esc(x.verdict) + '</div>'
+          + '<div class="wct-b num">' + esc(x.basis) + '</div>'
+          + '</div>';
+      });
       h += '</div></section>';
     }
     var fa = a.forecast || [], fb = b.forecast || [];
@@ -3082,6 +3278,14 @@
     var label = al.spec.label + (al.checked ? ' 교체 완료 체크 해제' : ' 교체 완료 체크');
     return '<button type="button" class="maint-chk' + (small ? ' sm' : '') + '" data-maint="' + esc(key) + '" aria-pressed="' + (al.checked ? 'true' : 'false') + '" aria-label="' + esc(label) + '" title="' + esc(label) + '"><span class="mc-box">✓</span><span class="mc-lb">완료</span></button>';
   }
+  /* v35 · 직전 완료 기록 — 다음 주기(예: 90,000km)로 넘어가면 체크박스는 미체크로 두고,
+     바로 아래 작은 회색 글씨 ‘이전 85,000km 완료’ + ‘취소’(한 번 되돌리기)를 보여 준다 */
+  function maintPrevHtml(key, oil, small) {
+    var al = oil.maint && oil.maint[key];
+    if (!al || al.lastDone === null || al.lastDone === undefined) return '';
+    return '<div class="maint-prev' + (small ? ' sm' : '') + '">이전 ' + fmtKm(al.lastDone) + 'km 완료'
+      + ' <button type="button" class="maint-undo" data-maint-undo="' + esc(key) + '" aria-label="' + esc(al.spec.label + ' 완료 취소') + '">취소</button></div>';
+  }
   function renderCarCol(key, obj, oil, st) {
     var isC = key === 'casper';
     var name = isC ? '캐스퍼 Electric' : '쏘렌토';
@@ -3133,7 +3337,8 @@
       var oSoon = oAl.remain <= 500;
       hs += '<div class="car-sec"><div class="car-k">' + carIco('oil') + '엔진오일 <span class="car-k-sub">1만 km</span>' + maintChkBtn('sorento.engineOil', oil) + '</div>'
         + '<div class="car-oil-chip ' + (oSoon ? 'c-red' : 'c-orange') + ' num">' + maintChipText(oAl) + '</div>'
-        + '<div class="bar' + (oSoon ? ' soon' : '') + '"><i style="width:' + Math.max(0, Math.min(100, opct)).toFixed(1) + '%"></i></div></div>';
+        + '<div class="bar' + (oSoon ? ' soon' : '') + '"><i style="width:' + Math.max(0, Math.min(100, opct)).toFixed(1) + '%"></i></div>'
+        + maintPrevHtml('sorento.engineOil', oil) + '</div>';
     }
     /* 에어컨 필터 (5천 km) — v27 · 교체 완료 체크 기준 km 반영 */
     var fKey = (isC ? 'casper' : 'sorento') + '.airFilter';
@@ -3143,14 +3348,17 @@
     var fSoon = fAl.remain <= 500;
     hs += '<div class="car-sec"><div class="car-k">' + carIco('filter') + '에어컨 필터 <span class="car-k-sub">5천 km</span>' + maintChkBtn(fKey, oil) + '</div>'
       + '<div class="car-oil-chip ' + (fSoon ? 'c-red' : 'c-orange') + ' num">' + maintChipText(fAl) + '</div>'
-      + '<div class="bar' + (fSoon ? ' soon' : '') + '"><i style="width:' + Math.max(0, Math.min(100, fpct)).toFixed(1) + '%"></i></div></div>';
+      + '<div class="bar' + (fSoon ? ' soon' : '') + '"><i style="width:' + Math.max(0, Math.min(100, fpct)).toFixed(1) + '%"></i></div>'
+      + maintPrevHtml(fKey, oil) + '</div>';
     /* v17 · 타이어 (위치교환 1만 km · 교체 5만 km) — v27 · 교체 완료 체크 */
     var trKey = (isC ? 'casper' : 'sorento') + '.tireRot';
     var tpKey = (isC ? 'casper' : 'sorento') + '.tireRep';
     var trAl = oil.maint[trKey], tpAl = oil.maint[tpKey];
     hs += '<div class="car-sec tire"><div class="car-k">' + carIco('tire') + '타이어</div>'
       + '<div class="car-tire-row"><span class="ct-tag">위치</span><span class="ct-val num">' + maintRowText(trAl) + '</span>' + maintChkBtn(trKey, oil, true) + '</div>'
-      + '<div class="car-tire-row"><span class="ct-tag">교체</span><span class="ct-val num">' + maintRowText(tpAl) + '</span>' + maintChkBtn(tpKey, oil, true) + '</div></div>';
+      + maintPrevHtml(trKey, oil, true)
+      + '<div class="car-tire-row"><span class="ct-tag">교체</span><span class="ct-val num">' + maintRowText(tpAl) + '</span>' + maintChkBtn(tpKey, oil, true) + '</div>'
+      + maintPrevHtml(tpKey, oil, true) + '</div>';
     hs += '</div>';
     return hs;
   }
@@ -3181,8 +3389,10 @@
   /* ---------- 탭 6. 가계부 ---------- */
   function renderLedgerTab(ctx) {
     var d = ctx.d, cls = ctx.cls;
-    if (!d.budget && !cls.ledgerSched.length && !cls.ledgerNotif.length && !ctx.checks.ledger.length) return tabEmpty('💳');
+    var pdHtml = renderPaydayAlert(ctx, false);   /* v35 · 말일·1일·5일·6일 고정 출금일 중요알람 */
+    if (!d.budget && !pdHtml && !cls.ledgerSched.length && !cls.ledgerNotif.length && !ctx.checks.ledger.length) return tabEmpty('💳');
     var h = '';
+    if (pdHtml) h += pdHtml;
     if (d.budget) h += renderBudget(d.budget, ctx.date);
     if (ctx.checks.ledger.length) h += renderHero(d, ctx.date, ctx.checks.ledger, '가계부 체크리스트');
     h += renderScheduleCard(cls.ledgerSched, '🗓️ 결제·청구·마감 일정', undefined, '오늘은 해당 항목이 없어요', ctx.date);
