@@ -554,18 +554,19 @@
   .w-col-row { display: flex; align-items: flex-start; gap: 3px; font-size: 10.6px; font-weight: 700; color: #333d4b; line-height: 1.36; letter-spacing: -0.01em; }
   .w-col-row .w-ri { flex: 0 0 auto; line-height: 1.36; }
   .w-col-row .w-rt { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
-  .w-cmt { padding: 12px 14px 13px; }
-  /* v35 · ☀️ 오늘의 코멘트 — 2×2 한눈에 보기 타일 (행동 필요=진한 컬러 배경·테두리·결론 배지, 불필요/자유/패스=차분한 회색) */
-  .wct-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 2px; }
-  .wct { display: flex; flex-direction: column; min-width: 0; padding: 9px 11px 9px; border-radius: 14px; background: #f6f7f9; border: 1.5px solid #eef0f3; }
-  .wct-head { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .w-cmt { padding: 11px 12px 12px; }
+  /* v36 · ☀️ 오늘의 코멘트 — 4열 × 1줄 컴팩트 타일 (중앙 정렬: 큰 아이콘 → 항목명 → 결론 배지 → 초소형 근거 1~2줄)
+     행동 필요=진한 컬러 배경·테두리·결론 배지, 불필요/자유/패스=차분한 회색 */
+  .wct-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 2px; align-items: stretch; }
+  .wct { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; padding: 8px 3px 7px; border-radius: 13px; background: #f6f7f9; border: 1.5px solid #eef0f3; }
+  .wct-head { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; }
   .wct-ico { flex: 0 0 auto; font-size: 21px; line-height: 1.1; }
-  .wct-name { font-size: 12px; font-weight: 800; letter-spacing: -0.01em; color: #6b7684; }
-  .wct-v { display: inline-block; align-self: flex-start; margin-top: 5px; padding: 2px 8px 3px; border-radius: 9px; font-size: 17px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.25; white-space: nowrap; color: #8b95a1; background: rgba(255,255,255,0.75); }
-  .wct-b { margin-top: 4px; font-size: 10px; font-weight: 600; line-height: 1.3; color: #9aa3ad; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .wct-blue { background: #dcebff; border: 2px solid #3182f6; box-shadow: 0 3px 10px rgba(49,130,246,0.22); padding: 8.5px 10.5px 8.5px; }
-  .wct-red { background: #ffdfe2; border: 2px solid #f04452; box-shadow: 0 3px 10px rgba(240,68,82,0.22); padding: 8.5px 10.5px 8.5px; }
-  .wct-orange { background: #ffe8cc; border: 2px solid #ff8a00; box-shadow: 0 3px 10px rgba(255,138,0,0.24); padding: 8.5px 10.5px 8.5px; }
+  .wct-name { font-size: 11.5px; font-weight: 800; letter-spacing: -0.03em; color: #6b7684; white-space: nowrap; }
+  .wct-v { display: inline-block; max-width: 100%; margin-top: 5px; padding: 2px 5px 3px; border-radius: 8px; font-size: 11.5px; font-weight: 900; letter-spacing: -0.045em; line-height: 1.25; white-space: nowrap; color: #8b95a1; background: rgba(255,255,255,0.75); }
+  .wct-b { margin-top: 5px; width: 100%; min-height: 2.5em; font-size: 9px; font-weight: 600; line-height: 1.25; color: #9aa3ad; white-space: pre-line; word-break: keep-all; }
+  .wct-blue { background: #dcebff; border: 2px solid #3182f6; box-shadow: 0 3px 10px rgba(49,130,246,0.22); padding: 7.5px 2.5px 6.5px; }
+  .wct-red { background: #ffdfe2; border: 2px solid #f04452; box-shadow: 0 3px 10px rgba(240,68,82,0.22); padding: 7.5px 2.5px 6.5px; }
+  .wct-orange { background: #ffe8cc; border: 2px solid #ff8a00; box-shadow: 0 3px 10px rgba(255,138,0,0.24); padding: 7.5px 2.5px 6.5px; }
   .wct-blue .wct-name { color: #1b54b8; }
   .wct-red .wct-name { color: #b42330; }
   .wct-orange .wct-name { color: #a85a00; }
@@ -691,7 +692,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v35 · 2026-12-29</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v36 · 2026-12-29</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -973,7 +974,7 @@
     var hhmm = gm ? ((gm[1].length < 2 ? '0' + gm[1] : gm[1]) + ':' + gm[2]) : '06:00';
     $syncInfo.textContent = (state.fromCache ? '저장본 · ' : '') + hhmm + ' 기준';
     var latest = state.dates[state.dates.length - 1] || '2026-12-22';
-    $verBadge.textContent = 'v35 · ' + latest;
+    $verBadge.textContent = 'v36 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -1083,7 +1084,7 @@
     for (var mui = 0; mui < mkus.length; mui++) {
       mkus[mui].addEventListener('click', function (e) { e.stopPropagation(); undoMaint(this.getAttribute('data-maint-undo')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v35 · 2026-12-29';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v36 · 2026-12-29';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -2915,8 +2916,9 @@
     return 0;
   }
   /* 💬 오늘의 코멘트 — 두 지역 실제 수치만으로 생성(우산·마스크·캐스퍼 충전·옷차림). 추측 문구 없음
-     v35 · 2×2 한눈에 보기 타일 — 큰 아이콘+항목명+큼직한 결론 단어+작은 근거 1줄.
-     행동이 필요한 것(챙기세요·필수·권장·충전 필요·미리 충전·두껍게/따뜻하게/시원하게)은 진한 컬러, 불필요·자유·패스 가능은 차분한 회색 */
+     v36 · 4열 × 1줄 컴팩트 타일 — 큰 아이콘(위)+항목명+한 줄 결론 배지+초소형 근거 1~2줄(예: 17%·12% · 보통·보통 · 캐스퍼 39% · 체감 -3°/최저 -3°).
+     근거가 길던 부분은 짧은 표기(basis)로 줄이고 원문 전체는 full(툴팁)에 둔다.
+     행동이 필요한 것(챙김·필수·권장·충전 필요·미리 충전·두껍게/따뜻하게/시원하게)은 진한 컬러, 불필요·자유·패스는 차분한 회색 */
   function wDustInfo(s) {
     var t = String(s || '').replace(/\s+/g, '');
     if (/매우나쁨/.test(t)) return { lvl: 4, word: '매우 나쁨' };
@@ -2936,16 +2938,18 @@
     /* ☂ 우산 */
     var wa = wet(fa), wb = wet(fb);
     var ra = Number(fa.rain) || 0, rb = Number(fb.rain) || 0;
-    var rainBasis = '계룡 ' + ra + '% · 대전 ' + rb + '%';
-    if (wa || wb) out.push({ key: 'umbrella', ico: '☂️', name: '우산', verdict: '챙기세요', state: 'blue', basis: rainBasis });
-    else out.push({ key: 'umbrella', ico: '☂️', name: '우산', verdict: '불필요', state: 'calm', basis: rainBasis });
+    var rainFull = '계룡 ' + ra + '% · 대전 ' + rb + '%';
+    var rainBasis = ra + '%·' + rb + '%';
+    if (wa || wb) out.push({ key: 'umbrella', ico: '☂️', name: '우산', verdict: '챙김', state: 'blue', basis: rainBasis, full: rainFull });
+    else out.push({ key: 'umbrella', ico: '☂️', name: '우산', verdict: '불필요', state: 'calm', basis: rainBasis, full: rainFull });
     /* 😷 마스크 */
     var da = wDustInfo(a.dust), db = wDustInfo(b.dust), dl = Math.max(da.lvl, db.lvl);
-    var dustBasis = '계룡 ' + da.word + ' · 대전 ' + db.word;
-    if (dl >= 3) out.push({ key: 'mask', ico: '😷', name: '마스크', verdict: '필수', state: 'red', basis: dustBasis });
-    else if (dl >= 2.5) out.push({ key: 'mask', ico: '😷', name: '마스크', verdict: '권장', state: 'orange', basis: dustBasis });
-    else if (dl >= 1) out.push({ key: 'mask', ico: '😷', name: '마스크', verdict: '자유', state: 'calm', basis: dustBasis });
-    else out.push({ key: 'mask', ico: '😷', name: '마스크', verdict: '확인', state: 'calm', basis: dustBasis });
+    var dustFull = '계룡 ' + da.word + ' · 대전 ' + db.word;
+    var dustBasis = da.word + '·' + db.word;
+    if (dl >= 3) out.push({ key: 'mask', ico: '😷', name: '마스크', verdict: '필수', state: 'red', basis: dustBasis, full: dustFull });
+    else if (dl >= 2.5) out.push({ key: 'mask', ico: '😷', name: '마스크', verdict: '권장', state: 'orange', basis: dustBasis, full: dustFull });
+    else if (dl >= 1) out.push({ key: 'mask', ico: '😷', name: '마스크', verdict: '자유', state: 'calm', basis: dustBasis, full: dustFull });
+    else out.push({ key: 'mask', ico: '😷', name: '마스크', verdict: '확인', state: 'calm', basis: dustBasis, full: dustFull });
     /* ⚡ 캐스퍼 충전 — 대전 대화동 날씨 기준 */
     var v = weatherEvVerdict({ evTip: w.evTip }, ev, d);
     if (v) {
@@ -2953,8 +2957,8 @@
       var cVerdict = '확인', cState = 'calm';
       if (/충전\s*필요/.test(vv)) { cVerdict = '충전 필요'; cState = 'orange'; }
       else if (/미리\s*충전|충전\s*권장/.test(vv)) { cVerdict = '미리 충전'; cState = 'orange'; }
-      else if (/패스|아님/.test(vv)) { cVerdict = '패스 가능'; cState = 'calm'; }
-      out.push({ key: 'charge', ico: '⚡', name: '충전', verdict: cVerdict, state: cState, basis: '캐스퍼 ' + Math.round(v.b) + '% · 대전 기준' });
+      else if (/패스|아님/.test(vv)) { cVerdict = '패스'; cState = 'calm'; }
+      out.push({ key: 'charge', ico: '⚡', name: '충전', verdict: cVerdict, state: cState, basis: '캐스퍼 ' + Math.round(v.b) + '%', full: '캐스퍼 ' + Math.round(v.b) + '% · 대전 대화동 기준' });
     }
     /* 🧥 옷차림/추위 — 체감·최저 기준(더 추운 지역 기준, 있을 때만) */
     var feA = numOrNull(a.now && a.now.feels), feB = numOrNull(b.now && b.now.feels);
@@ -2974,7 +2978,7 @@
       if (minFe <= 0 || minLo <= 0) { tVerdict = '두껍게'; tState = 'orange'; }
       else if (maxFe >= 28 || maxHi >= 33) { tVerdict = '시원하게'; tState = 'orange'; }
       else if (minFe <= 9 || minLo <= 6) { tVerdict = '따뜻하게'; tState = 'orange'; }
-      out.push({ key: 'clothes', ico: '🧥', name: '옷차림', verdict: tVerdict, state: tState, basis: tParts.join(' · ') });
+      out.push({ key: 'clothes', ico: '🧥', name: '옷차림', verdict: tVerdict, state: tState, basis: tParts.join('\n'), full: tParts.join(' · ') });
     }
     return out;
   }
@@ -3038,7 +3042,7 @@
         h += '<div class="wct wct-' + esc(x.state) + '" data-key="' + esc(x.key) + '">'
           + '<div class="wct-head"><span class="wct-ico" aria-hidden="true">' + x.ico + '</span><span class="wct-name">' + esc(x.name) + '</span></div>'
           + '<div class="wct-v">' + esc(x.verdict) + '</div>'
-          + '<div class="wct-b num">' + esc(x.basis) + '</div>'
+          + '<div class="wct-b num" title="' + esc(x.full || x.basis) + '">' + esc(x.basis) + '</div>'
           + '</div>';
       });
       h += '</div></section>';
