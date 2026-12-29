@@ -69,7 +69,10 @@
      계정 목록 순서 그대로(안&권연금 → 엄마연금 → 처가집연금 → 안&권연금 …) 끝에서 멈추지 않고 순환합니다.
      한 손가락 · |dx| ≥ 50px · |dx| > |dy| × 1.4 일 때만(세로 스크롤과 충돌 없음), { passive: true } 리스너.
      계좌 상세·팝업 열림·navStack 적재 중·PIN 잠금·입력칸·가로 스크롤 요소 위에서는 발동하지 않습니다.
-     전환은 기존 계정 변경 로직(activeTabId·저장·렌더·맨 위 스크롤) 그대로 + 아주 짧은 좌우 슬라이드·토스트. */
+     전환은 기존 계정 변경 로직(activeTabId·저장·렌더·맨 위 스크롤) 그대로 + 아주 짧은 좌우 슬라이드·토스트.
+     v65: 서비스워커 자동 업데이트(controllerchange) 리로드로 PIN 화면에 튕기던 문제 수정 —
+     PIN 입력 화면 중에는 자동 리로드를 보류하고, 이미 PIN 해제된 화면이면 sessionStorage 1회성 열쇠
+     (sw_keep_unlock · 15초 · 해시검증 · 읽자마자 삭제)로 리로드 뒤 PIN 화면 없이 이어서 연다(localStorage 미사용). */
   html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
@@ -767,7 +770,7 @@
     <header class="topbar">
       <div class="brand" id="topbar-left">
         <h1>연금 · 주식</h1>
-        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v64 · 2026-12-28</span></span>
+        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v65 · 2026-12-29</span></span>
       </div>
       <div class="top-actions">
         <button type="button" class="pill-btn yellow" id="btn-open-div">
@@ -1307,7 +1310,7 @@ window.__bootPensionApp = function () {
   var heroGroup = "ALL";
   var selectedAccId = null;
   var holdValueMode = "eval";   /* v62: 계좌 상세 보유 종목 금액 표시 — 'eval'(평가금, 기본) | 'price'(현재가) */
-  var VERSION = "v64 · 2026-12-28";
+  var VERSION = "v65 · 2026-12-29";
   var syncText = "시세 자동연동 · 5분 주기 · " + VERSION;
 
   /* ---------- v54 · 폰 시스템 뒤로가기: 팝업 → 계좌 상세 → 메인 ----------
@@ -5696,6 +5699,25 @@ window.__bootPensionApp = function () {
     if (ev && ev.persisted) { try { location.reload(); } catch (e) {} }
   });
 
+  /* v71: 서비스워커 자동 업데이트(controllerchange)로 페이지가 스스로 리로드된 직후에만,
+     리로드 직전 남긴 1회성 열쇠(sessionStorage `sw_keep_unlock`)를 읽어 바로 지우고
+     시각이 15초 안이며 해시 검증(isValidUrl)을 통과하면 PIN 화면 없이 이어서 연다.
+     · 앱을 새로 열거나 사용자가 직접 새로고침할 때는 열쇠가 없으므로 항상 PIN 입력 화면부터.
+     · localStorage 에는 아무것도 쓰지 않는다. · 읽는 즉시 지워 1회성으로만 쓰인다. */
+  (function () {
+    var keep = null;
+    try {
+      var raw = sessionStorage.getItem("sw_keep_unlock");
+      if (raw) sessionStorage.removeItem("sw_keep_unlock");   /* 읽자마자 삭제 — 1회성 */
+      if (raw) keep = JSON.parse(raw);
+    } catch (e) { keep = null; }
+    if (!keep || typeof keep.url !== "string" || typeof keep.ts !== "number") return;
+    var age = Date.now() - keep.ts;
+    if (age < 0 || age >= 15000) return;
+    if (!isValidUrl(keep.url)) return;
+    unlock(keep.url);
+  })();
+
   var input = "";
   var busy = false;
   var dotsWrap = document.getElementById("pin-dots");
@@ -5784,10 +5806,16 @@ window.__bootPensionApp = function () {
   navigator.serviceWorker.addEventListener('controllerchange', function () {
     if (!__hadSW) { __hadSW = true; return; }   /* 최초 설치(컨트롤러 없던 상태)는 리로드하지 않음 */
     if (__swReloading) return;
+    /* v71: PIN 잠금 화면이 떠 있는 동안에는 자동 리로드하지 않는다 — 입력하던 숫자가 날아가지 않게.
+       화면(HTML)은 네트워크 우선이라 이 페이지는 이미 최신이고, 새 SW 가 다음 진입부터 그대로 돈다. */
+    if (document.getElementById('pin-gate')) return;
     try {
       var last = Number(sessionStorage.getItem('sw_reloaded_at') || 0);
       if (last && Date.now() - last < 5000) return;   /* 5초 안 중복 리로드 방지 */
       sessionStorage.setItem('sw_reloaded_at', String(Date.now()));
+      /* v71: 이미 PIN 을 푼 화면이면 자동 리로드 직전에 1회성 열쇠를 남긴다
+         → 리로드 뒤 PIN 화면으로 튕기지 않고 바로 이어서 열린다(부팅 때 읽고 즉시 삭제·15초 만료) */
+      if (window.__PENSION_WEBAPP_URL) sessionStorage.setItem('sw_keep_unlock', JSON.stringify({ url: window.__PENSION_WEBAPP_URL, ts: Date.now() }));
     } catch (e) {}
     __swReloading = true;
     location.reload();
