@@ -651,6 +651,25 @@
   .oc-points li::before { content: '•'; position: absolute; left: 1px; color: var(--orange-d); font-weight: 800; }
   .oc-asof { margin-top: 8px; font-size: 10.8px; font-weight: 600; line-height: 1.5; color: var(--muted); text-align: right; word-break: keep-all; overflow-wrap: anywhere; }
 
+  /* ---------- v38 · 🏛️ 신규 정부 정책 카드 (📦 기타 탭 맨 위) + 상세 팝업 ---------- */
+  .pol-list { display: flex; flex-direction: column; gap: 7px; }
+  .pol-card { display: block; width: 100%; text-align: left; background: #f7f8fa; border: 1px solid #e9edf2; border-radius: 14px; padding: 10px 12px 10px; }
+  .pol-card:active { background: #f1f3f6; }
+  .pol-top { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 6px; min-width: 0; }
+  .pol-top .chip { flex: 0 0 auto; font-size: 10.4px; padding: 2px 7px; }
+  .pol-date { flex: 0 0 auto; font-size: 10.4px; font-weight: 700; color: var(--muted); }
+  .pol-st { flex: 0 1 auto; min-width: 0; margin-left: auto; padding: 2px 6px; border-radius: 7px; font-size: 9.8px; font-weight: 800; line-height: 1.35; letter-spacing: -0.01em; text-align: right; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+  .pol-st.wait { background: #fff1dc; color: #9a5600; }
+  .pol-st.done { background: var(--green-bg); color: #007a4d; }
+  .pol-title { display: block; margin-top: 5px; font-size: 13.8px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.42; color: var(--text); word-break: keep-all; overflow-wrap: anywhere; }
+  .pol-apply { margin-top: 4px; font-size: 11.3px; font-weight: 600; color: var(--sub); line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+  .pol-apply-k { display: inline-block; margin-right: 3px; padding: 1px 5px; border-radius: 6px; background: #e8f3ff; color: #1b64da; font-size: 9.6px; font-weight: 800; vertical-align: 1px; white-space: nowrap; }
+  .pol-m-st { display: inline-block; margin-top: 8px; padding: 3px 8px; border-radius: 8px; font-size: 11px; font-weight: 800; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+  .pol-m-st.wait { background: #fff1dc; color: #9a5600; }
+  .pol-m-st.done { background: var(--green-bg); color: #007a4d; }
+  .pol-m-apply { margin-top: 10px; padding: 9px 11px; border-radius: 12px; background: #edf4ff; border: 1px solid #d7e6ff; font-size: 12.8px; font-weight: 700; color: #1c3f77; line-height: 1.52; word-break: keep-all; overflow-wrap: anywhere; }
+  .pol-m-apply .pol-apply-k { background: #fff; }
+
   /* ---------- v24 · 계룡 카드 앱 내 중앙 팝업 ---------- */
   .gy-modal { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(17,24,39,0.55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
   .gy-modal.open { display: flex; }
@@ -716,7 +735,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v37 · 2026-12-30</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v38 · 2026-12-30</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -779,7 +798,7 @@
     { id: 'pension', icon: '📈', title: '연금/주식', desc: '평가액·지수·간밤의 일' },
     { id: 'ledger', icon: '💳', title: '가계부', desc: '이번 달 예산·결제' },
     { id: 'gyeryong', icon: '🏘️', title: '계룡', desc: '하대실·부동산 · 계룡 소식' },
-    { id: 'etc', icon: '📦', title: '기타', desc: '택배·기타 알림' }
+    { id: 'etc', icon: '📦', title: '기타', desc: '정책·택배·기타 알림' }
   ];
   var TAB_BY_ID = {};
   TABS.forEach(function (t) { TAB_BY_ID[t.id] = t; });
@@ -998,7 +1017,7 @@
     var hhmm = gm ? ((gm[1].length < 2 ? '0' + gm[1] : gm[1]) + ':' + gm[2]) : '06:00';
     $syncInfo.textContent = (state.fromCache ? '저장본 · ' : '') + hhmm + ' 기준';
     var latest = state.dates[state.dates.length - 1] || '2026-12-22';
-    $verBadge.textContent = 'v37 · ' + latest;
+    $verBadge.textContent = 'v38 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -1108,7 +1127,7 @@
     for (var mui = 0; mui < mkus.length; mui++) {
       mkus[mui].addEventListener('click', function (e) { e.stopPropagation(); undoMaint(this.getAttribute('data-maint-undo')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v37 · 2026-12-30';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v38 · 2026-12-30';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -3529,11 +3548,109 @@
       + (it.tag ? '<span class="chip ' + (it.urgent ? 'c-red' : 'c-orange') + '">' + esc(it.tag) + '</span>' : '')
       + '</div></div>';
   }
+  /* v38 · 🏛️ 신규 정부 정책 — 아침_브리핑 JSON policy[](또는 etc.policy) 카드.
+     항목: { id, date, category, title, status, apply, detail, impact, url? } · 없으면 카드 자체를 숨긴다 */
+  var POL_CUR = [];
+  var POL_CAT_CLS = [
+    [/연말정산|세제|세금|소득세|과표|근로장려|원천세/, 'c-blue'],
+    [/육아|다자녀|교육|아동|부모급여|보육|출산/, 'c-green'],
+    [/연금|금융|투자|ISA|IRP|주식|배당|증권/, 'c-purple'],
+    [/주거|청약|대출|부동산|디딤돌|보금자리|전세/, 'c-orange'],
+    [/생활|지원금|자동차|전기차|유류세|에너지|공공요금|지역화폐|온누리|할인/, 'c-red']
+  ];
+  function polCatCls(cat) {
+    var s = String(cat || '');
+    for (var i = 0; i < POL_CAT_CLS.length; i++) { if (POL_CAT_CLS[i][0].test(s)) return POL_CAT_CLS[i][1]; }
+    return 'c-gray';
+  }
+  function polStatusCls(st) {
+    var s = String(st || '');
+    if (/추진|입법\s*전|검토|예정|논의|발의|시범/.test(s)) return 'wait';
+    if (/확정|시행|개통|적용/.test(s)) return 'done';
+    return 'wait';
+  }
+  function policyItems(d) {
+    var arr = (d && Array.isArray(d.policy)) ? d.policy : ((d && d.etc && Array.isArray(d.etc.policy)) ? d.etc.policy : []);
+    var out = [];
+    arr.forEach(function (p) {
+      if (!p) return;
+      if (typeof p === 'string') { var s = p.trim(); if (s) out.push({ title: s }); return; }
+      if (typeof p !== 'object') return;
+      if (!String(p.title || '').trim()) return;
+      out.push(p);
+    });
+    return out;
+  }
+  function policyCardHtml(p, idx) {
+    if (!p) return '';
+    var cat = String(p.category || p.tag || '').trim();
+    var date = String(p.date || p.when || '').trim();
+    var status = String(p.status || '').trim();
+    var apply = String(p.apply || '').trim();
+    var top = '';
+    if (cat || date || status) {
+      top = '<div class="pol-top">'
+        + (cat ? '<span class="chip ' + polCatCls(cat) + '">' + esc(cat) + '</span>' : '')
+        + (date ? '<span class="pol-date num">' + esc(date) + '</span>' : '')
+        + (status ? '<span class="pol-st ' + polStatusCls(status) + '">' + esc(status) + '</span>' : '')
+        + '</div>';
+    }
+    return '<button type="button" class="pol-card" data-pol="' + idx + '" aria-haspopup="dialog">'
+      + top
+      + '<span class="pol-title">' + esc(String(p.title || '').trim()) + '</span>'
+      + (apply ? '<div class="pol-apply"><span class="pol-apply-k">적용</span>' + esc(apply) + '</div>' : '')
+      + '</button>';
+  }
+  /* v38 · 정책 카드 탭 → 기존 브리핑 중앙 팝업(#gyModal)으로 detail·적용 시기·내게 미치는 영향·출처 링크 확인 */
+  function openPolicyModal(idx) {
+    var it = POL_CUR[parseInt(idx, 10)];
+    if (!it || !$gyModal || !$gyModalBox) return;
+    var cat = String(it.category || it.tag || '').trim();
+    var date = String(it.date || it.when || '').trim();
+    var status = String(it.status || '').trim();
+    var apply = String(it.apply || '').trim();
+    var url = String(it.url || it.link || '').trim();
+    var safeUrl = /^https?:\/\//i.test(url) ? url : '';
+    var h = '<button type="button" class="gy-modal-x" id="gyModalX" aria-label="닫기">✕</button>'
+      + '<div class="gy-modal-scroll">'
+      + '<div class="gy-top gy-modal-top">'
+      + (cat ? '<span class="chip ' + polCatCls(cat) + '">' + esc(cat) + '</span>' : '')
+      + (date ? '<span class="gy-date num">' + esc(date) + '</span>' : '')
+      + '</div>'
+      + '<h3 class="gy-modal-title" id="gyModalTitle">' + esc(String(it.title || '').trim()) + '</h3>'
+      + (status ? '<div class="pol-m-st ' + polStatusCls(status) + '">' + esc(status) + '</div>' : '')
+      + (apply ? '<div class="pol-m-apply"><span class="pol-apply-k">적용 시기</span> ' + esc(apply) + '</div>' : '');
+    var detail = it.detail;
+    if (Array.isArray(detail)) {
+      var lis = '';
+      detail.forEach(function (x) { var t = String(x === null || x === undefined ? '' : x).trim(); if (t) lis += '<li>' + esc(t) + '</li>'; });
+      if (lis) h += '<ul class="gy-modal-list">' + lis + '</ul>';
+    } else if (String(detail || '').trim()) {
+      h += '<div class="gy-modal-detail">' + esc(String(detail).trim()) + '</div>';
+    }
+    var impact = String(it.impact || '').trim();
+    if (impact) h += '<div class="gy-comment"><div class="gy-comment-h">💬 내게 미치는 영향</div><div class="gy-comment-b">' + esc(impact) + '</div></div>';
+    h += '</div><div class="gy-modal-foot">'
+      + (safeUrl ? '<a class="gy-btn gy-btn-sub" href="' + esc(safeUrl) + '" target="_blank" rel="noopener">원문 보기 ↗</a>' : '')
+      + '<button type="button" class="gy-btn gy-btn-main" id="gyModalClose">닫기</button>'
+      + '</div>';
+    $gyModalBox.innerHTML = h;
+    $gyModal.classList.add('open');
+    try { document.body.style.overflow = 'hidden'; } catch (e) {}
+    var xb = document.getElementById('gyModalX');
+    var cb = document.getElementById('gyModalClose');
+    if (xb) xb.addEventListener('click', closeGyModal);
+    if (cb) cb.addEventListener('click', closeGyModal);
+    var sc = $gyModalBox.querySelector('.gy-modal-scroll');
+    if (sc) sc.scrollTop = 0;
+  }
   function renderEtcTab(ctx) {
     var d = ctx.d, cls = ctx.cls, date = ctx.date;
     var parcels = d.parcels || null;
     var fp = filterParcels(parcels, date);
     var parcelN = fp.active.length + fp.recent.length;
+    var pol = policyItems(d);
+    POL_CUR = pol;
     var b = { money: { checks: [], sched: [], notif: [] }, sec: { checks: [], sched: [], notif: [] }, parcel: { checks: [], sched: [], notif: [] }, other: { checks: [], sched: [], notif: [] } };
     (ctx.checks.etc || []).forEach(function (it) { b[etcBucket(it, 'check')].checks.push(it); });
     (cls.etcSched || []).forEach(function (it) { b[etcBucket(it, 'sched')].sched.push(it); });
@@ -3556,7 +3673,7 @@
       return { checks: checks, sched: sched, notif: notif };
     }
     var pm = prep(b.money, true), ps = prep(b.sec, false), pp = prep(b.parcel, false), po = prep(b.other, false);
-    var totalN = parcelN + pm.checks.length + pm.sched.length + pm.notif.length
+    var totalN = pol.length + parcelN + pm.checks.length + pm.sched.length + pm.notif.length
       + ps.checks.length + ps.sched.length + ps.notif.length
       + pp.checks.length + pp.sched.length + pp.notif.length
       + po.checks.length + po.sched.length + po.notif.length;
@@ -3570,6 +3687,8 @@
     }
     function cnt(x) { return x.checks.length + x.sched.length + x.notif.length; }
     var h = '';
+    /* 0. v38 · 🏛️ 신규 정부 정책 — 정책·제도 발표 카드 (없으면 숨김) */
+    if (pol.length) h += etcCardHtml('🏛️ 신규 정부 정책', pol.length, '<div class="pol-list">' + pol.map(policyCardHtml).join('') + '</div>');
     /* 1. 돈되는알림 — 상품권·지역화폐 캐시백/할인 종료, 이벤트 응모·당첨 발표, 할인정보 */
     if (cnt(pm)) h += etcCardHtml('돈되는알림', cnt(pm), inner(pm));
     /* 2. 보안알림 — 로그인·새 기기·신용등급·간편인증 */
@@ -3826,7 +3945,9 @@
   if ($app) {
     $app.addEventListener('click', function (e) {
       var card = e.target && e.target.closest ? e.target.closest('.gy-card') : null;
-      if (card) openGyModal(card.getAttribute('data-gy'));
+      if (card) { openGyModal(card.getAttribute('data-gy')); return; }
+      var pc = e.target && e.target.closest ? e.target.closest('.pol-card') : null;
+      if (pc) openPolicyModal(pc.getAttribute('data-pol'));
     });
   }
   if ($tabBar) {
