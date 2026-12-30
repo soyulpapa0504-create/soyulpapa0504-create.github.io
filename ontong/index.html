@@ -125,6 +125,66 @@
   .ac-lim-bar i { display: block; height: 100%; border-radius: 99px; background: var(--ac); transition: width .25s; }
   .ac-lim.over .ac-lim-bar i { background: var(--red); }
 
+  /* ===== v17: 5계정(1×5 가로형) ===== */
+  /* A안(2+2+1): 세로 카드 높이를 살짝 압축해 3행 온누리 가로 카드까지 360×800에도 여유 있게 */
+  .grid-a .acct-card { padding: 11px 10px 9px; }
+  .grid-a .ac-logo { height: 46px; }
+  .grid-a .ac-logo img { max-height: 37px; }
+  .grid-a .ac-name { margin-top: 5px; }
+  .grid-a .ac-amt { margin-top: 1px; }
+  .grid-a .ac-rows { margin-top: 5px; }
+  .grid-a .ac-row { padding: 3.5px 5px; }
+  .grid-a .ac-div { margin: 4px 2px; }
+  .grid-a .ac-lim { margin-top: 4px; padding: 5px 5px 4px; }
+  .grid-a .ac-lim-bar { margin-top: 3px; }
+  /* 온누리 3행 풀폭 가로형 카드 */
+  .acct-card.wide {
+    grid-column: 1 / -1; display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px 10px;
+  }
+  .wd-logo { flex: none; width: 84px; height: 46px; display: flex; align-items: center; justify-content: center; }
+  .wd-logo img { max-width: 100%; max-height: 38px; width: auto; height: auto; object-fit: contain; display: block; }
+  .wd-main { flex: 1; min-width: 0; }
+  .wd-top { display: flex; align-items: baseline; gap: 5px; min-width: 0; }
+  .wd-name { font-size: 13px; font-weight: 800; color: var(--sub); white-space: nowrap; }
+  .wd-rate {
+    flex: none; font-size: 10.5px; font-weight: 800; color: #fff; background: var(--ac);
+    border-radius: 999px; padding: 2px 7px; white-space: nowrap; line-height: 1.2;
+  }
+  .wd-total { margin-left: auto; flex: none; font-size: 19px; font-weight: 800; letter-spacing: -0.035em; color: var(--ac-ink); white-space: nowrap; }
+  .wd-sub { display: flex; align-items: baseline; gap: 9px; margin-top: 2px; font-size: 10.5px; color: var(--sub); font-weight: 700; white-space: nowrap; }
+  .wd-sub b { color: var(--text); font-weight: 800; }
+  .wd-lim { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-top: 4px; font-size: 10.5px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+  .wd-lim b { color: var(--ac-ink); font-weight: 800; }
+  .wd-lim em { font-style: normal; color: var(--sub); font-weight: 700; }
+  .acct-card.wide.over .wd-lim b, .acct-card.wide.over .wd-lim em { color: var(--red); }
+  .wd-bar { margin-top: 3px; }
+
+  /* B안(1×5): 전 계정 가로 1줄 컴팩트 카드 — 화면 높이에 꽉 맞춰 5장이 스크롤 없이 들어감 */
+  body.layout-b { padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
+  .grid-b { display: flex; flex-direction: column; gap: 9px; margin-top: 8px; }
+  .acct-card.hrow {
+    flex: 1 1 0; min-height: 0; display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: 18px;
+  }
+  .h-logo { flex: none; width: 84px; display: flex; align-items: center; justify-content: center; }
+  .h-logo img { max-width: 100%; max-height: 40px; width: auto; height: auto; object-fit: contain; display: block; }
+  .h-main { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+  .h-top { display: flex; align-items: baseline; gap: 5px; min-width: 0; }
+  .h-name { min-width: 0; font-size: 13px; font-weight: 800; color: var(--sub); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .h-rate {
+    flex: none; font-size: 10.5px; font-weight: 800; color: var(--ac-ink); background: var(--ac-soft);
+    border-radius: 999px; padding: 1px 6px; white-space: nowrap; line-height: 1.3;
+  }
+  .h-total { margin-left: auto; flex: none; font-size: 18.5px; font-weight: 800; letter-spacing: -0.035em; color: var(--ac-ink); white-space: nowrap; }
+  .h-sub { display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: 11px; font-weight: 700; color: var(--sub); white-space: nowrap; overflow: hidden; }
+  .h-sub b { color: var(--text); font-weight: 800; }
+  .h-lim-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-size: 10.5px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+  .h-lim-top b { font-weight: 800; color: var(--ac-ink); }
+  .h-lim-top b.over { color: var(--red); }
+  .h-bar { height: 4px; margin-top: 3px; border-radius: 99px; background: #e3e8ee; overflow: hidden; }
+  .h-bar i { display: block; height: 100%; border-radius: 99px; background: var(--ac); }
+
   /* ---------- 카드 공통 ---------- */
   .card { background: var(--card); border-radius: var(--radius); padding: 14px 14px 10px; margin-top: 12px; box-shadow: 0 4px 16px rgba(25,31,40,.04); }
 
@@ -294,13 +354,13 @@
   }
 </style>
 </head>
-<body>
+<body class="layout-b">
 
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
       <div class="brand">💳 지역화폐 잔액</div>
-      <span class="ver" id="verBadge">v16 · 2026-12-29</span>
+      <span class="ver" id="verBadge">v17 · 2026-12-30</span>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -313,7 +373,7 @@
   </div>
 
   <!-- 4계정 카드 (로고 + 총액 + 충전·정책지원금·캐시백) -->
-  <section class="grid" id="grid" aria-label="계정별 잔액"></section>
+  <section class="grid grid-b" id="grid" aria-label="계정별 잔액"></section>
 </div>
 
 <!-- 내역 수정 모달 -->
@@ -414,18 +474,23 @@
     } catch (e) { return ''; }
   })();
 
-  var ACCOUNTS = ['온통대전', '온누리', '안창 계룡', '권영 계룡'];
-  var DEFAULT_RATES = { '온통대전': 13, '온누리': 0, '안창 계룡': 13, '권영 계룡': 13 };
-  /* 계정 키(시트 호환)는 그대로 두고, 화면에 보여 줄 이름만 label로 바꾼다 */
+  /* v17 · 5계정 — 표시 순서: 온통대전 권영아 → 온통대전 안창현 → 계룡상품권 권영아 → 계룡상품권 안창현 → 온누리
+     기존 '온통대전' 키의 잔액·내역은 그대로 두고 표시명만 '온통대전 권영아'로 바꾼다. 새 키는 '안창 온통'(0원 시작). */
+  var ACCOUNTS = ['온통대전', '안창 온통', '권영 계룡', '안창 계룡', '온누리'];
+  var DEFAULT_RATES = { '온통대전': 13, '안창 온통': 13, '온누리': 0, '안창 계룡': 13, '권영 계룡': 13 };
+  /* 계정 키(시트 호환)는 그대로 두고, 화면에 보여 줄 이름만 label로 바꾼다
+     같은 사람끼리 색을 짝맞춤: 권영아 = 핑크(#e53b87) · 안창현 = 블루(#1f5fe0) */
   var META = {
-    '온통대전': { label: '온통대전', logo: 'assets/ontong.png', alt: '온통대전 로고', ac: '#2b323d', soft: '#f1f3f5', ink: '#191f28', badge: '' },
-    '온누리': { label: '온누리', logo: 'assets/onnuri.png', alt: '온누리 디지털상품권 로고', ac: '#ff6100', soft: '#fff2e8', ink: '#cf4c00', badge: '' },
+    '온통대전': { label: '온통대전 권영아', logo: 'assets/ontong.png', alt: '온통대전 로고', ac: '#e53b87', soft: '#fff0f6', ink: '#c3266c', badge: '' },
+    '안창 온통': { label: '온통대전 안창현', logo: 'assets/ontong.png', alt: '온통대전 로고', ac: '#1f5fe0', soft: '#edf3ff', ink: '#1646b8', badge: '' },
+    '권영 계룡': { label: '계룡상품권 권영아', logo: 'assets/gyeryong-pink.png', alt: '계룡상품권 로고', ac: '#e53b87', soft: '#fff0f6', ink: '#c3266c', badge: '' },
     '안창 계룡': { label: '계룡상품권 안창현', logo: 'assets/gyeryong-blue.png', alt: '계룡상품권 로고', ac: '#1f5fe0', soft: '#edf3ff', ink: '#1646b8', badge: '' },
-    '권영 계룡': { label: '계룡상품권 권영아', logo: 'assets/gyeryong-pink.png', alt: '계룡상품권 로고', ac: '#e53b87', soft: '#fff0f6', ink: '#c3266c', badge: '' }
+    '온누리': { label: '온누리', logo: 'assets/onnuri.png', alt: '온누리 디지털상품권 로고', ac: '#ff6100', soft: '#fff2e8', ink: '#cf4c00', badge: '' }
   };
   /* 캐시백 안내 — 공식 특별·평시 요율과 월 한도만 짧게 (부가 설명 없음) */
   var DEFAULT_NOTES = {
     '온통대전': '특별 11/16~12/31 13% (월 70만) · 2027 11% (월 50만)',
+    '안창 온통': '특별 11/16~12/31 13% (월 70만) · 2027 11% (월 50만)',
     '온누리': '7% 조기 종료 (12/24) · 1/1 5%+환급 개편',
     '안창 계룡': '특별 12/14~12/31 13% (월 40만) · 평시 10% (월 40만)',
     '권영 계룡': '특별 12/14~12/31 13% (월 40만) · 평시 10% (월 40만)'
@@ -435,7 +500,7 @@
   var CHARGE_TYPES = { '충전': 1, '기초': 1, '충전조정': 1 };
   /* 월 한도(2026-12 기준) — 구분 '한도' 행은 월 한도 사용액 보정 전용으로 잔액 합산에 넣지 않는다 */
   var LIMIT_TYPE = '한도';
-  var LIMITS = { '온통대전': 700000, '온누리': 1000000, '안창 계룡': 400000, '권영 계룡': 400000 };
+  var LIMITS = { '온통대전': 700000, '안창 온통': 700000, '온누리': 1000000, '안창 계룡': 400000, '권영 계룡': 400000 };
   var TYPE_LABEL = { '충전': '충전', '사용': '사용', '정책': '정책지원금', '캐시백': '캐시백', '충전조정': '충전조정', '기초': '기초', '한도': '월 한도' };
   var EDIT_TYPES = ['충전', '사용', '정책', '캐시백', '충전조정', '기초'];
   var ADD_CHARGE_TYPES = [['충전', '충전금액'], ['정책', '정책지원금'], ['캐시백', '캐시백']];
@@ -818,16 +883,82 @@
     '</button>';
   }
 
-  /* ---------- 렌더 (메인: 4계정 카드만) ---------- */
+  /* ---------- 렌더 (메인: 5계정 카드) ---------- */
   function acctRow(label, value, cls) {
     return '<div class="ac-row tap">' +
       '<span>' + label + '</span><b class="num' + (cls ? ' ' + cls : '') + '">' + esc(value) + '</b></div>';
   }
 
+  /* A안 3행: 온누리 풀폭 가로형 카드 */
+  function wideCardHtml(acc, i, m) {
+    var ym = ymOfToday();
+    var cap = limitOf(acc);
+    var used = Math.max(0, Math.round(monthUseParts(acc, ym).total));
+    var over = used > cap;
+    var pct = limitPct(used, cap);
+    var rem = cap - used;
+    return '<div class="acct-card wide' + (over ? ' over' : '') + '" data-idx="' + i + '" data-acct="' + esc(acc) + '"' +
+      ' style="--ac:' + m.ac + ';--ac-soft:' + m.soft + ';--ac-ink:' + m.ink + '">' +
+      '<div class="wd-logo"><img src="' + m.logo + '" alt="' + esc(m.alt) + '" draggable="false"></div>' +
+      '<div class="wd-main">' +
+        '<div class="wd-top"><span class="wd-name">' + esc(labelOf(acc)) + '</span>' +
+          '<span class="wd-rate">' + esc(rateLabel(acc)) + '</span>' +
+          '<span class="wd-total num">' + esc(won(totalOf(acc))) + '</span></div>' +
+        '<div class="wd-sub"><span>충전 <b class="num">' + esc(won(chargeOf(acc))) + '</b></span>' +
+          '<span>정책지원금 <b class="num">' + esc(won(policyOf(acc))) + '</b></span>' +
+          '<span>캐시백 <b class="num">' + esc(won(cashOf(acc))) + '</b></span></div>' +
+        '<div class="wd-lim"><span>월 한도 <b class="num">' + esc(fmtWonShort(used) + ' / ' + fmtWonShort(cap)) + '</b></span>' +
+          '<em class="num">' + esc(over ? ('초과 ' + fmtWonShort(-rem)) : ('남은 ' + fmtWonShort(rem))) + '</em></div>' +
+        '<div class="ac-lim-bar wd-bar"><i style="width:' + pct + '%"></i></div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  /* B안: 전 계정 가로 1줄 컴팩트 카드 */
+  function hCardHtml(acc, i, m) {
+    var ym = ymOfToday();
+    var cap = limitOf(acc);
+    var used = Math.max(0, Math.round(monthUseParts(acc, ym).total));
+    var over = used > cap;
+    var pct = limitPct(used, cap);
+    var rem = cap - used;
+    return '<div class="acct-card hrow" data-idx="' + i + '" data-acct="' + esc(acc) + '"' +
+      ' style="--ac:' + m.ac + ';--ac-soft:' + m.soft + ';--ac-ink:' + m.ink + '">' +
+      '<div class="h-logo"><img src="' + m.logo + '" alt="' + esc(m.alt) + '" draggable="false"></div>' +
+      '<div class="h-main">' +
+        '<div class="h-top"><span class="h-name">' + esc(labelOf(acc)) + '</span>' +
+          '<span class="h-rate">' + esc(rateLabel(acc)) + '</span>' +
+          '<span class="h-total num">' + esc(won(totalOf(acc))) + '</span></div>' +
+        '<div class="h-sub"><span>충전 <b class="num">' + esc(won(chargeOf(acc))) + '</b></span>' +
+          '<span>정책 <b class="num">' + esc(won(policyOf(acc))) + '</b></span>' +
+          '<span>캐시백 <b class="num">' + esc(won(cashOf(acc))) + '</b></span></div>' +
+        '<div class="h-lim">' +
+          '<div class="h-lim-top"><span>월 한도 <b class="num">' + esc(fmtWonShort(used) + ' / ' + fmtWonShort(cap)) + '</b></span>' +
+            '<b class="num' + (over ? ' over' : '') + '">' + esc(over ? ('초과 ' + fmtWonShort(-rem)) : ('남은 ' + fmtWonShort(rem))) + '</b></div>' +
+          '<div class="h-bar"><i style="width:' + pct + '%"></i></div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  /* B안: 5장이 가시 화면 높이에 꽉 차도록 그리드 높이를 맞춘다(넘치면 스크롤이 생기지 않게 -6px 안전 여유) */
+  function fitBGrid() {
+    if (!document.body.classList.contains('layout-b')) return;
+    if (!$grid || !$grid.classList.contains('grid-b')) return;
+    var top = $grid.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0);
+    var cs = window.getComputedStyle(document.body);
+    var pb = parseFloat(cs.paddingBottom) || 0;
+    var h = Math.floor(window.innerHeight - top - pb - 6);
+    if (h > 0) $grid.style.height = h + 'px';
+  }
+
   function render() {
     var g = '';
+    var isB = document.body.classList.contains('layout-b');
     ACCOUNTS.forEach(function (acc, i) {
       var m = META[acc] || META['온통대전'];
+      if (isB) { g += hCardHtml(acc, i, m); return; }
+      if (acc === '온누리') { g += wideCardHtml(acc, i, m); return; }
       g += '<div class="acct-card" data-idx="' + i + '" data-acct="' + esc(acc) + '"' +
         ' style="--ac:' + m.ac + ';--ac-soft:' + m.soft + ';--ac-ink:' + m.ink + '">' +
         '<div class="ac-logo"><img src="' + m.logo + '" alt="' + esc(m.alt) + '" draggable="false"></div>' +
@@ -848,6 +979,7 @@
         '</div>';
     });
     $grid.innerHTML = g;
+    if (isB) fitBGrid();
   }
 
   function histRowHtml(x) {
@@ -874,6 +1006,7 @@
     var root = document.documentElement;
     root.style.setProperty('--vvh', Math.max(120, Math.round(h)) + 'px');
     root.style.setProperty('--vvt', Math.round(t) + 'px');
+    if (typeof fitBGrid === 'function') fitBGrid();
     if (document.querySelector('.modal.show')) keepFocusedInSheet();
   }
   function keepFocusedInSheet() {
