@@ -163,7 +163,8 @@
   /* B안(1×5): 전 계정 가로 카드 — 화면 높이에 꽉 맞춰 5장이 스크롤 없이 들어감
      v18 · 2026-12-30: 위 칸 = [큰 로고 + 계정 정보], 아래 칸 = 카드 내부 전체 폭 월 한도 줄·한도바(grid-column 1/-1)
      v19 · 2026-12-30: 로고 2배 확대 — 여백 트리밍한 로고 + 좁은 화면은 [로고 | 이름·요율 + 총액(2줄)] 위·아래로 충전·정책·캐시백 줄·한도 줄을 카드 전체 폭 3단 배치,
-                       넓은 화면은 [큰 로고 | 정보 2줄] + 전체 폭 한도 줄. 한도바 두께는 v17 그대로 4px */
+                       넓은 화면은 [큰 로고 | 정보 2줄] + 전체 폭 한도 줄. 한도바 두께는 v17 그대로 4px
+     v20 · 2026-12-30: 꿈순이(온통대전 권영아) 로고 왼쪽 볼 복원(잘려 있던 왼쪽 뺨을 머리 타원 윤곽까지 채워 오른쪽 볼과 대칭) — 레이아웃 변경 없음 */
   body.layout-b { padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
   .grid-b { display: flex; flex-direction: column; gap: 9px; margin-top: 8px; }
   .acct-card.hrow {
@@ -407,7 +408,7 @@
   <div class="tb-inner">
     <div class="tb-row1">
       <div class="brand">💳 지역화폐 잔액</div>
-      <span class="ver" id="verBadge">v19 · 2026-12-30</span>
+      <span class="ver" id="verBadge">v20 · 2026-12-30</span>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -529,11 +530,11 @@
   /* 계정 키(시트 호환)는 그대로 두고, 화면에 보여 줄 이름만 label로 바꾼다
      같은 사람끼리 색을 짝맞춤: 권영아 = 핑크(#e53b87) · 안창현 = 블루(#1f5fe0) */
   var META = {
-    '온통대전': { label: '온통대전 권영아', logo: 'assets/ontong-kwon.png', alt: '온통대전 로고', ac: '#e53b87', soft: '#fff0f6', ink: '#c3266c', badge: '' },
-    '안창 온통': { label: '온통대전 안창현', logo: 'assets/ontong-ahn.png', alt: '온통대전 로고', ac: '#1f5fe0', soft: '#edf3ff', ink: '#1646b8', badge: '' },
-    '권영 계룡': { label: '계룡상품권 권영아', logo: 'assets/gyeryong-pink.png', alt: '계룡상품권 로고', ac: '#e53b87', soft: '#fff0f6', ink: '#c3266c', badge: '' },
-    '안창 계룡': { label: '계룡상품권 안창현', logo: 'assets/gyeryong-blue.png', alt: '계룡상품권 로고', ac: '#1f5fe0', soft: '#edf3ff', ink: '#1646b8', badge: '' },
-    '온누리': { label: '온누리', logo: 'assets/onnuri.png', alt: '온누리 디지털상품권 로고', ac: '#ff6100', soft: '#fff2e8', ink: '#cf4c00', badge: '' }
+    '온통대전': { label: '온통대전 권영아', logo: 'assets/ontong-kwon.png?v=20', alt: '온통대전 로고', ac: '#e53b87', soft: '#fff0f6', ink: '#c3266c', badge: '' },
+    '안창 온통': { label: '온통대전 안창현', logo: 'assets/ontong-ahn.png?v=20', alt: '온통대전 로고', ac: '#1f5fe0', soft: '#edf3ff', ink: '#1646b8', badge: '' },
+    '권영 계룡': { label: '계룡상품권 권영아', logo: 'assets/gyeryong-pink.png?v=20', alt: '계룡상품권 로고', ac: '#e53b87', soft: '#fff0f6', ink: '#c3266c', badge: '' },
+    '안창 계룡': { label: '계룡상품권 안창현', logo: 'assets/gyeryong-blue.png?v=20', alt: '계룡상품권 로고', ac: '#1f5fe0', soft: '#edf3ff', ink: '#1646b8', badge: '' },
+    '온누리': { label: '온누리', logo: 'assets/onnuri.png?v=20', alt: '온누리 디지털상품권 로고', ac: '#ff6100', soft: '#fff2e8', ink: '#cf4c00', badge: '' }
   };
   /* 캐시백 안내 — 공식 특별·평시 요율과 월 한도만 짧게 (부가 설명 없음) */
   var DEFAULT_NOTES = {
