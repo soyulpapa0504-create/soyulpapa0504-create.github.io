@@ -164,7 +164,9 @@
      v18 · 2026-12-30: 위 칸 = [큰 로고 + 계정 정보], 아래 칸 = 카드 내부 전체 폭 월 한도 줄·한도바(grid-column 1/-1)
      v19 · 2026-12-30: 로고 2배 확대 — 여백 트리밍한 로고 + 좁은 화면은 [로고 | 이름·요율 + 총액(2줄)] 위·아래로 충전·정책·캐시백 줄·한도 줄을 카드 전체 폭 3단 배치,
                        넓은 화면은 [큰 로고 | 정보 2줄] + 전체 폭 한도 줄. 한도바 두께는 v17 그대로 4px
-     v20 · 2026-12-30: 꿈순이(온통대전 권영아) 로고 왼쪽 볼 복원(잘려 있던 왼쪽 뺨을 머리 타원 윤곽까지 채워 오른쪽 볼과 대칭) — 레이아웃 변경 없음 */
+     v20 · 2026-12-30: 꿈순이(온통대전 권영아) 로고 왼쪽 볼 복원(잘려 있던 왼쪽 뺨을 머리 타원 윤곽까지 채워 오른쪽 볼과 대칭) — 레이아웃 변경 없음
+     v21 · 2026-12-30: 2027-01-01 자동 전환 — 계룡사랑상품권 평시 11%·월 50만(보유 100만·선물 10만), 온통대전 11%·월 50만(두 계정 공유)
+                       (2026-12-31까지는 13% 특별·계룡 월 40만·온통 월 70만 유지) — 레이아웃 변경 없음 */
   body.layout-b { padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
   .grid-b { display: flex; flex-direction: column; gap: 9px; margin-top: 8px; }
   .acct-card.hrow {
@@ -408,7 +410,7 @@
   <div class="tb-inner">
     <div class="tb-row1">
       <div class="brand">💳 지역화폐 잔액</div>
-      <span class="ver" id="verBadge">v20 · 2026-12-30</span>
+      <span class="ver" id="verBadge">v21 · 2026-12-30</span>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -541,8 +543,8 @@
     '온통대전': '특별 11/16~12/31 13% (월 70만) · 2027 11% (월 50만)',
     '안창 온통': '특별 11/16~12/31 13% (월 70만) · 2027 11% (월 50만)',
     '온누리': '7% 조기 종료 (12/24) · 1/1 5%+환급 개편',
-    '안창 계룡': '특별 12/14~12/31 13% (월 40만) · 평시 10% (월 40만)',
-    '권영 계룡': '특별 12/14~12/31 13% (월 40만) · 평시 10% (월 40만)'
+    '안창 계룡': '특별 12/14~12/31 13% (월 40만) · 2027 11% (월 50만)',
+    '권영 계룡': '특별 12/14~12/31 13% (월 40만) · 2027 11% (월 50만)'
   };
   var NOTE_FIX = {};
   /* 충전 바구니에 들어가는 구분 — '사용'은 bucketsOf에서 정책지원금→충전금 순서로 차감한다 */
@@ -550,6 +552,20 @@
   /* 월 한도(2026-12 기준) — 구분 '한도' 행은 월 한도 사용액 보정 전용으로 잔액 합산에 넣지 않는다 */
   var LIMIT_TYPE = '한도';
   var LIMITS = { '온통대전': 700000, '안창 온통': 700000, '온누리': 1000000, '안창 계룡': 400000, '권영 계룡': 400000 };
+  /* v21 · 2026-12-30: 2027-01-01 00:00부터 자동 전환 (기기 현지 날짜 기준)
+     · 계룡사랑상품권: 계룡시 12-30 공식블로그·12-29 카카오톡 채널 — 2027.1.1~12.31 운영,
+       캐시백 평시 11%(기존 10%) · 월 구매한도 50만 원(기존 40만) · 보유한도 100만 원(선물 10만 원)
+     · 온통대전: 2027 운영계획 그대로 11% · 월 50만 원(두 계정 공유 한도) / 2026-12-31까지는 기존 13%·계룡 40만·온통 70만 유지 */
+  var SWITCH_2027 = '2027-01-01';
+  var RATES_2027 = { '온통대전': 11, '안창 온통': 11, '안창 계룡': 11, '권영 계룡': 11 };
+  var LIMITS_2027 = { '온통대전': 500000, '안창 온통': 500000, '안창 계룡': 500000, '권영 계룡': 500000 };
+  var NOTES_2027 = {
+    '온통대전': '2027 11% (월 50만 공유)',
+    '안창 온통': '2027 11% (월 50만 공유)',
+    '안창 계룡': '2027 11% (월 50만)',
+    '권영 계룡': '2027 11% (월 50만)'
+  };
+  function is2027Policy() { return todayStr() >= SWITCH_2027; }
   /* v18 · 2026-12-30: 온통대전 권영아('온통대전') + 안창현('안창 온통')은 월 한도 70만원을 함께 쓴다(공유 한도).
      두 카드·두 팝업 모두 두 계정의 이번 달 사용액(+한도 보정)을 합산한 같은 사용액/남은 금액을 보여 준다. */
   var LIMIT_GROUPS = [['온통대전', '안창 온통']];
@@ -743,6 +759,7 @@
     return (m && m.label) ? m.label : String(acc || '');
   }
   function noteOf(acc) {
+    if (is2027Policy() && NOTES_2027[acc]) return NOTES_2027[acc];
     if (DEFAULT_NOTES[acc]) return DEFAULT_NOTES[acc];
     var n = state.notes && state.notes[acc];
     if (typeof n === 'string' && n.trim()) return compactNote(n.trim(), acc);
@@ -864,6 +881,7 @@
   function totalOf(acc) { var b = bucketsOf(acc); return b.charge + b.policy; }
   function cashOf(acc) { return bucketsOf(acc).cash; }
   function rateOf(acc) {
+    if (is2027Policy() && RATES_2027[acc] !== undefined) return RATES_2027[acc];
     var r = state.rates[acc];
     return (r === undefined || r === null || !isFinite(Number(r))) ? (DEFAULT_RATES[acc] || 0) : Number(r);
   }
@@ -887,7 +905,10 @@
     return todayStr().slice(0, 7);
   }
   function ymLabel(ym) { return (+String(ym).slice(5, 7)) + '월'; }
-  function limitOf(acc) { return LIMITS[acc] || 0; }
+  function limitOf(acc) {
+    if (is2027Policy() && LIMITS_2027[acc] !== undefined) return LIMITS_2027[acc];
+    return LIMITS[acc] || 0;
+  }
   function limitGroupOf(acc) {
     for (var i = 0; i < LIMIT_GROUPS.length; i++) if (LIMIT_GROUPS[i].indexOf(acc) >= 0) return LIMIT_GROUPS[i];
     return [acc];
