@@ -160,16 +160,24 @@
   .acct-card.wide.over .wd-lim b, .acct-card.wide.over .wd-lim em { color: var(--red); }
   .wd-bar { margin-top: 3px; }
 
-  /* B안(1×5): 전 계정 가로 1줄 컴팩트 카드 — 화면 높이에 꽉 맞춰 5장이 스크롤 없이 들어감 */
+  /* B안(1×5): 전 계정 가로 카드 — 화면 높이에 꽉 맞춰 5장이 스크롤 없이 들어감
+     v18 · 2026-12-30: 위 칸 = [큰 로고 + 계정 정보], 아래 칸 = 카드 내부 전체 폭 월 한도 줄·한도바(grid-column 1/-1)
+     한도바 두께는 v17 그대로 4px, 바탕/채움 비율도 동일 */
   body.layout-b { padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
   .grid-b { display: flex; flex-direction: column; gap: 9px; margin-top: 8px; }
   .acct-card.hrow {
-    flex: 1 1 0; min-height: 0; display: flex; align-items: center; gap: 10px;
-    padding: 9px 12px; border-radius: 18px;
+    --h-logo-w: 84px; --h-logo-h: 40px; --h-gap: 10px; --h-rgap: 4px;
+    flex: 1 1 0; min-height: 0;
+    display: grid;
+    grid-template-columns: var(--h-logo-w) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: var(--h-gap); row-gap: var(--h-rgap);
+    align-items: center;
+    padding: 8px 12px 9px; border-radius: 18px;
   }
-  .h-logo { flex: none; width: 84px; display: flex; align-items: center; justify-content: center; }
-  .h-logo img { max-width: 100%; max-height: 40px; width: auto; height: auto; object-fit: contain; display: block; }
-  .h-main { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+  .h-logo { width: var(--h-logo-w); min-width: 0; display: flex; align-items: center; justify-content: center; }
+  .h-logo img { max-width: 100%; max-height: var(--h-logo-h); width: auto; height: auto; object-fit: contain; display: block; }
+  .h-main { grid-column: 2; grid-row: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
   .h-top { display: flex; align-items: baseline; gap: 5px; min-width: 0; }
   .h-name { min-width: 0; font-size: 13px; font-weight: 800; color: var(--sub); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .h-rate {
@@ -179,11 +187,32 @@
   .h-total { margin-left: auto; flex: none; font-size: 18.5px; font-weight: 800; letter-spacing: -0.035em; color: var(--ac-ink); white-space: nowrap; }
   .h-sub { display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: 11px; font-weight: 700; color: var(--sub); white-space: nowrap; overflow: hidden; }
   .h-sub b { color: var(--text); font-weight: 800; }
+  .h-lim { grid-column: 1 / -1; grid-row: 2; min-width: 0; }
   .h-lim-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-size: 10.5px; font-weight: 700; color: var(--sub); white-space: nowrap; }
   .h-lim-top b { font-weight: 800; color: var(--ac-ink); }
   .h-lim-top b.over { color: var(--red); }
   .h-bar { height: 4px; margin-top: 3px; border-radius: 99px; background: #e3e8ee; overflow: hidden; }
   .h-bar i { display: block; height: 100%; border-radius: 99px; background: var(--ac); }
+
+  /* v18: 일반 폰(390~)에서는 로고를 한 단계 더 크게 — 360px에서는 글자 겹침 없이 기존 84px 유지 */
+  @media (min-width: 384px) and (max-width: 559px) {
+    .acct-card.hrow { --h-logo-w: 104px; --h-logo-h: 46px; }
+  }
+  /* v18: 폴드8 펼친 화면 등 넓은 화면 — 로고를 확 키우고 정보 영역 글자·간격도 시원하게 */
+  @media (min-width: 560px) {
+    .wrap, .tb-inner { max-width: 760px; }
+    .acct-card.hrow {
+      --h-logo-w: 206px; --h-logo-h: 78px; --h-gap: 16px; --h-rgap: 6px;
+      padding: 10px 16px 11px; border-radius: 20px;
+    }
+    .h-main { gap: 5px; }
+    .h-top { gap: 7px; }
+    .h-name { font-size: 16px; }
+    .h-rate { font-size: 12px; padding: 2px 8px; }
+    .h-total { font-size: 26px; }
+    .h-sub { font-size: 13.5px; gap: 12px; }
+    .h-lim-top { font-size: 12.5px; }
+  }
 
   /* ---------- 카드 공통 ---------- */
   .card { background: var(--card); border-radius: var(--radius); padding: 14px 14px 10px; margin-top: 12px; box-shadow: 0 4px 16px rgba(25,31,40,.04); }
@@ -337,6 +366,9 @@
   .lim-rem { flex: none; font-size: 11px; font-weight: 800; color: var(--sub); text-align: right; line-height: 1.25; white-space: nowrap; }
   .lim-box.over .lim-rem { color: var(--red); }
   .lim-bar { height: 3px; margin-top: 4px; border-radius: 99px; background: #e3e8ee; overflow: hidden; }
+  .lim-share { margin-top: 5px; font-size: 11.5px; font-weight: 800; color: var(--sub); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lim-share b { color: var(--ac-ink, var(--text)); font-weight: 800; }
+  .lim-share.hide { display: none; }
   .lim-bar i { display: block; height: 100%; border-radius: 99px; background: var(--ac); transition: width .2s; }
   .lim-box.over .lim-bar i { background: var(--red); }
 
@@ -360,7 +392,7 @@
   <div class="tb-inner">
     <div class="tb-row1">
       <div class="brand">💳 지역화폐 잔액</div>
-      <span class="ver" id="verBadge">v17 · 2026-12-30</span>
+      <span class="ver" id="verBadge">v18 · 2026-12-30</span>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -429,11 +461,12 @@
         </div>
         <div class="amt-diff" id="amtChanged"></div>
         <div class="lim-box" id="amtLimBox">
-          <div class="lim-head"><span><em id="amtLimMonth">12월</em> 한도 사용액</span><span class="lim-cap num" id="amtLimCap">한도 0원</span></div>
+          <div class="lim-head"><span><em id="amtLimMonth">12월</em> <span id="amtLimTitle">한도 사용액</span></span><span class="lim-cap num" id="amtLimCap">한도 0원</span></div>
           <div class="lim-inline">
             <input id="amtLimit" type="text" inputmode="numeric" placeholder="0" autocomplete="off" enterkeyhint="done" aria-label="이번 달 한도 사용액 (원)">
             <div class="lim-rem num" id="amtLimRem">남은 0원</div>
           </div>
+          <div class="lim-share num hide" id="amtLimShare"></div>
           <div class="lim-bar"><i id="amtLimBar" style="width:0%"></i></div>
         </div>
         <div class="note-box hide" id="amtNote" role="note" aria-label="캐시백 안내"></div>
@@ -481,8 +514,8 @@
   /* 계정 키(시트 호환)는 그대로 두고, 화면에 보여 줄 이름만 label로 바꾼다
      같은 사람끼리 색을 짝맞춤: 권영아 = 핑크(#e53b87) · 안창현 = 블루(#1f5fe0) */
   var META = {
-    '온통대전': { label: '온통대전 권영아', logo: 'assets/ontong.png', alt: '온통대전 로고', ac: '#e53b87', soft: '#fff0f6', ink: '#c3266c', badge: '' },
-    '안창 온통': { label: '온통대전 안창현', logo: 'assets/ontong.png', alt: '온통대전 로고', ac: '#1f5fe0', soft: '#edf3ff', ink: '#1646b8', badge: '' },
+    '온통대전': { label: '온통대전 권영아', logo: 'assets/ontong-kwon.png', alt: '온통대전 로고', ac: '#e53b87', soft: '#fff0f6', ink: '#c3266c', badge: '' },
+    '안창 온통': { label: '온통대전 안창현', logo: 'assets/ontong-ahn.png', alt: '온통대전 로고', ac: '#1f5fe0', soft: '#edf3ff', ink: '#1646b8', badge: '' },
     '권영 계룡': { label: '계룡상품권 권영아', logo: 'assets/gyeryong-pink.png', alt: '계룡상품권 로고', ac: '#e53b87', soft: '#fff0f6', ink: '#c3266c', badge: '' },
     '안창 계룡': { label: '계룡상품권 안창현', logo: 'assets/gyeryong-blue.png', alt: '계룡상품권 로고', ac: '#1f5fe0', soft: '#edf3ff', ink: '#1646b8', badge: '' },
     '온누리': { label: '온누리', logo: 'assets/onnuri.png', alt: '온누리 디지털상품권 로고', ac: '#ff6100', soft: '#fff2e8', ink: '#cf4c00', badge: '' }
@@ -501,6 +534,9 @@
   /* 월 한도(2026-12 기준) — 구분 '한도' 행은 월 한도 사용액 보정 전용으로 잔액 합산에 넣지 않는다 */
   var LIMIT_TYPE = '한도';
   var LIMITS = { '온통대전': 700000, '안창 온통': 700000, '온누리': 1000000, '안창 계룡': 400000, '권영 계룡': 400000 };
+  /* v18 · 2026-12-30: 온통대전 권영아('온통대전') + 안창현('안창 온통')은 월 한도 70만원을 함께 쓴다(공유 한도).
+     두 카드·두 팝업 모두 두 계정의 이번 달 사용액(+한도 보정)을 합산한 같은 사용액/남은 금액을 보여 준다. */
+  var LIMIT_GROUPS = [['온통대전', '안창 온통']];
   var TYPE_LABEL = { '충전': '충전', '사용': '사용', '정책': '정책지원금', '캐시백': '캐시백', '충전조정': '충전조정', '기초': '기초', '한도': '월 한도' };
   var EDIT_TYPES = ['충전', '사용', '정책', '캐시백', '충전조정', '기초'];
   var ADD_CHARGE_TYPES = [['충전', '충전금액'], ['정책', '정책지원금'], ['캐시백', '캐시백']];
@@ -836,6 +872,19 @@
   }
   function ymLabel(ym) { return (+String(ym).slice(5, 7)) + '월'; }
   function limitOf(acc) { return LIMITS[acc] || 0; }
+  function limitGroupOf(acc) {
+    for (var i = 0; i < LIMIT_GROUPS.length; i++) if (LIMIT_GROUPS[i].indexOf(acc) >= 0) return LIMIT_GROUPS[i];
+    return [acc];
+  }
+  function isSharedLimit(acc) { return limitGroupOf(acc).length > 1; }
+  function limitName(acc) { return isSharedLimit(acc) ? '월 한도(공유)' : '월 한도'; }
+  /* 그룹 합산 이번 달 한도 사용액 — 공유 그룹이면 두 계정 사용액(+한도 보정)을 모두 더한다 */
+  function limitUsed(acc, ym) {
+    var g = limitGroupOf(acc), t = 0;
+    g.forEach(function (a) { t += monthUseParts(a, ym).total; });
+    return Math.max(0, Math.round(t));
+  }
+  function ownLimitUsed(acc, ym) { return Math.max(0, Math.round(monthUseParts(acc, ym).total)); }
   /* 이번 달(ym) 사용 내역 합계 + 한도 보정(±) */
   function monthUseParts(acc, ym) {
     var use = 0, adj = 0;
@@ -872,13 +921,14 @@
   function acctLimitBlock(acc, idx) {
     var ym = ymOfToday();
     var cap = limitOf(acc);
-    var used = Math.max(0, Math.round(monthUseParts(acc, ym).total));
+    var used = limitUsed(acc, ym);
     var over = used > cap;
     var pct = limitPct(used, cap);
     var rem = cap - used;
-    var aria = labelOf(acc) + ' 월 한도 사용액 ' + used.toLocaleString('ko-KR') + '원 / 한도 ' + cap.toLocaleString('ko-KR') + '원' + (rem >= 0 ? (', 남은 ' + rem.toLocaleString('ko-KR') + '원') : (', 초과 ' + (-rem).toLocaleString('ko-KR') + '원'));
+    var limNm = limitName(acc);
+    var aria = labelOf(acc) + ' ' + limNm + ' 사용액 ' + used.toLocaleString('ko-KR') + '원 / 한도 ' + cap.toLocaleString('ko-KR') + '원' + (rem >= 0 ? (', 남은 ' + rem.toLocaleString('ko-KR') + '원') : (', 초과 ' + (-rem).toLocaleString('ko-KR') + '원'));
     return '<button type="button" class="ac-lim' + (over ? ' over' : '') + '" data-idx="' + idx + '" aria-label="' + esc(aria) + '">' +
-      '<div class="ac-lim-top"><span>월 한도</span><b class="num' + (over ? ' over' : '') + '">' + esc(fmtWonShort(used) + ' / ' + fmtWonShort(cap)) + '</b></div>' +
+      '<div class="ac-lim-top"><span>' + limNm + '</span><b class="num' + (over ? ' over' : '') + '">' + esc(fmtWonShort(used) + ' / ' + fmtWonShort(cap)) + '</b></div>' +
       '<div class="ac-lim-bar"><i style="width:' + pct + '%"></i></div>' +
     '</button>';
   }
@@ -893,10 +943,11 @@
   function wideCardHtml(acc, i, m) {
     var ym = ymOfToday();
     var cap = limitOf(acc);
-    var used = Math.max(0, Math.round(monthUseParts(acc, ym).total));
+    var used = limitUsed(acc, ym);
     var over = used > cap;
     var pct = limitPct(used, cap);
     var rem = cap - used;
+    var limNm = limitName(acc);
     return '<div class="acct-card wide' + (over ? ' over' : '') + '" data-idx="' + i + '" data-acct="' + esc(acc) + '"' +
       ' style="--ac:' + m.ac + ';--ac-soft:' + m.soft + ';--ac-ink:' + m.ink + '">' +
       '<div class="wd-logo"><img src="' + m.logo + '" alt="' + esc(m.alt) + '" draggable="false"></div>' +
@@ -907,22 +958,23 @@
         '<div class="wd-sub"><span>충전 <b class="num">' + esc(won(chargeOf(acc))) + '</b></span>' +
           '<span>정책지원금 <b class="num">' + esc(won(policyOf(acc))) + '</b></span>' +
           '<span>캐시백 <b class="num">' + esc(won(cashOf(acc))) + '</b></span></div>' +
-        '<div class="wd-lim"><span>월 한도 <b class="num">' + esc(fmtWonShort(used) + ' / ' + fmtWonShort(cap)) + '</b></span>' +
+        '<div class="wd-lim"><span>' + limNm + ' <b class="num">' + esc(fmtWonShort(used) + ' / ' + fmtWonShort(cap)) + '</b></span>' +
           '<em class="num">' + esc(over ? ('초과 ' + fmtWonShort(-rem)) : ('남은 ' + fmtWonShort(rem))) + '</em></div>' +
         '<div class="ac-lim-bar wd-bar"><i style="width:' + pct + '%"></i></div>' +
       '</div>' +
     '</div>';
   }
 
-  /* B안: 전 계정 가로 1줄 컴팩트 카드 */
+  /* B안: 전 계정 가로 카드 — 위: [큰 로고 + 계정 정보], 아래: 카드 전체 폭 월 한도 줄·한도바 */
   function hCardHtml(acc, i, m) {
     var ym = ymOfToday();
     var cap = limitOf(acc);
-    var used = Math.max(0, Math.round(monthUseParts(acc, ym).total));
+    var used = limitUsed(acc, ym);
     var over = used > cap;
     var pct = limitPct(used, cap);
     var rem = cap - used;
-    return '<div class="acct-card hrow" data-idx="' + i + '" data-acct="' + esc(acc) + '"' +
+    var limNm = limitName(acc);
+    return '<div class="acct-card hrow' + (over ? ' over' : '') + '" data-idx="' + i + '" data-acct="' + esc(acc) + '"' +
       ' style="--ac:' + m.ac + ';--ac-soft:' + m.soft + ';--ac-ink:' + m.ink + '">' +
       '<div class="h-logo"><img src="' + m.logo + '" alt="' + esc(m.alt) + '" draggable="false"></div>' +
       '<div class="h-main">' +
@@ -932,11 +984,11 @@
         '<div class="h-sub"><span>충전 <b class="num">' + esc(won(chargeOf(acc))) + '</b></span>' +
           '<span>정책 <b class="num">' + esc(won(policyOf(acc))) + '</b></span>' +
           '<span>캐시백 <b class="num">' + esc(won(cashOf(acc))) + '</b></span></div>' +
-        '<div class="h-lim">' +
-          '<div class="h-lim-top"><span>월 한도 <b class="num">' + esc(fmtWonShort(used) + ' / ' + fmtWonShort(cap)) + '</b></span>' +
-            '<b class="num' + (over ? ' over' : '') + '">' + esc(over ? ('초과 ' + fmtWonShort(-rem)) : ('남은 ' + fmtWonShort(rem))) + '</b></div>' +
-          '<div class="h-bar"><i style="width:' + pct + '%"></i></div>' +
-        '</div>' +
+      '</div>' +
+      '<div class="h-lim">' +
+        '<div class="h-lim-top"><span>' + limNm + ' <b class="num">' + esc(fmtWonShort(used) + ' / ' + fmtWonShort(cap)) + '</b></span>' +
+          '<b class="num' + (over ? ' over' : '') + '">' + esc(over ? ('초과 ' + fmtWonShort(-rem)) : ('남은 ' + fmtWonShort(rem))) + '</b></div>' +
+        '<div class="h-bar"><i style="width:' + pct + '%"></i></div>' +
       '</div>' +
     '</div>';
   }
@@ -1089,7 +1141,7 @@
     setAmountValue(document.getElementById('amtPolicy'), Math.round(policyOf(amtAcc)), false);
     setAmountValue(document.getElementById('amtCash'), Math.round(cashOf(amtAcc)), false);
     document.getElementById('amtRateVal').textContent = rateLabel(amtAcc);
-    setAmountValue(document.getElementById('amtLimit'), Math.max(0, Math.round(monthUseParts(amtAcc, ymOfToday()).total)), false);
+    setAmountValue(document.getElementById('amtLimit'), limitUsed(amtAcc, ymOfToday()), false);
     paintNote();
     paintAmtPreview();
     renderAmtHist();
@@ -1185,17 +1237,34 @@
     if (!box) return;
     var ym = ymOfToday();
     var cap = limitOf(amtAcc);
+    var shared = isSharedLimit(amtAcc);
     var parts = monthUseParts(amtAcc, ym);
     var v = amountVal(document.getElementById('amtLimit'));
-    var used = (isFinite(v) && v >= 0) ? Math.round(v) : Math.max(0, Math.round(parts.total));
+    var used = (isFinite(v) && v >= 0) ? Math.round(v) : limitUsed(amtAcc, ym);
     var rem = cap - used;
     var over = rem < 0;
     var m = META[amtAcc] || META['온통대전'];
     box.style.setProperty('--ac', m.ac);
     box.classList.toggle('over', over);
     document.getElementById('amtLimMonth').textContent = ymLabel(ym);
+    var titleEl = document.getElementById('amtLimTitle');
+    if (titleEl) titleEl.textContent = shared ? '공유 한도 사용액' : '한도 사용액';
     document.getElementById('amtLimCap').textContent = '한도 ' + fmtWonShort(cap);
     document.getElementById('amtLimRem').textContent = over ? ('초과 ' + fmtWonShort(-rem)) : ('남은 ' + fmtWonShort(rem));
+    var shareEl = document.getElementById('amtLimShare');
+    if (shareEl) {
+      if (shared) {
+        var own = Math.max(0, Math.round(parts.total));
+        shareEl.innerHTML = '공유 합산 <b>' + esc(fmtWonShort(used) + ' / ' + fmtWonShort(cap)) + '</b> · ' +
+          esc(over ? ('초과 ' + fmtWonShort(-rem)) : ('남은 ' + fmtWonShort(rem))) +
+          ' <span class="muted">(내 사용 ' + esc(fmtWonShort(own)) + ')</span>';
+        shareEl.classList.remove('hide');
+      } else {
+        shareEl.classList.add('hide');
+      }
+    }
+    var inp = document.getElementById('amtLimit');
+    if (inp) inp.setAttribute('aria-label', shared ? '이번 달 공유 한도 합산 사용액 (원)' : '이번 달 한도 사용액 (원)');
     document.getElementById('amtLimBar').style.width = limitPct(used, cap) + '%';
   }
   function paintAmtPreview() {
@@ -1203,12 +1272,12 @@
     var v = readAmtInputs();
     paintLimitBox();
     var curC = Math.round(chargeOf(amtAcc)), curP = Math.round(policyOf(amtAcc)), curK = Math.round(cashOf(amtAcc));
-    var curL = Math.max(0, Math.round(monthUseParts(amtAcc, ymOfToday()).total));
+    var curL = limitUsed(amtAcc, ymOfToday());
     var changed = [];
     if (v.charge !== curC) changed.push('충전금액 ' + deltaWon(v.charge - curC));
     if (v.policy !== curP) changed.push('정책지원금 ' + deltaWon(v.policy - curP));
     if (v.cash !== curK) changed.push('캐시백 ' + deltaWon(v.cash - curK));
-    if (v.limit !== curL) changed.push('한도 사용액 ' + deltaWon(v.limit - curL));
+    if (v.limit !== curL) changed.push((isSharedLimit(amtAcc) ? '공유 한도 사용액 ' : '한도 사용액 ') + deltaWon(v.limit - curL));
     var el = document.getElementById('amtChanged');
     if (!el) return;
     if (changed.length) {
@@ -1228,7 +1297,7 @@
     var acc = amtAcc;
     var curC = Math.round(chargeOf(acc)), curP = Math.round(policyOf(acc)), curK = Math.round(cashOf(acc));
     var ym = ymOfToday();
-    var curL = Math.max(0, Math.round(monthUseParts(acc, ym).total));
+    var curL = limitUsed(acc, ym);
     var today = todayStr();
     var ops = [];
     if (v.charge !== curC) {
