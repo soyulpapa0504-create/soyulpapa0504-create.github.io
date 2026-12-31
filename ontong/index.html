@@ -168,7 +168,8 @@
      v21 · 2026-12-30: 2027-01-01 자동 전환 — 계룡사랑상품권 평시 11%·월 50만(보유 100만·선물 10만), 온통대전 11%·월 50만(두 계정 공유)
                        (2026-12-31까지는 13% 특별·계룡 월 40만·온통 월 70만 유지) — 레이아웃 변경 없음
      v22 · 2026-12-31: 월 한도 계산 기준을 '사용' → '충전'으로 수정(기초·충전조정 제외, '한도' 보정만 가감) — 레이아웃 변경 없음
-     v23 · 2026-12-31: 데이터 통신 fetch 우선 → JSONP 폴백(request) + 연결 실패 원인 코드 표시 — 레이아웃 변경 없음 */
+     v23 · 2026-12-31: 데이터 통신 fetch 우선 → JSONP 폴백(request) + 연결 실패 원인 코드 표시 — 레이아웃 변경 없음
+     v24 · 2027-01-01: 2027 정책 시행 반영 — 온누리 카드 요율 표시 '할인 종료' → '5% 선할인', 온누리 안내 '5% 선할인 + 전통시장 5%·지방 골목 3%·수도권 골목 2% 환급' (온통대전·계룡 11%·월 50만 자동 전환 유지) — 레이아웃 변경 없음 */
   body.layout-b { padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
   .grid-b { display: flex; flex-direction: column; gap: 9px; margin-top: 8px; }
   .acct-card.hrow {
@@ -412,7 +413,7 @@
   <div class="tb-inner">
     <div class="tb-row1">
       <div class="brand">💳 지역화폐 잔액</div>
-      <span class="ver" id="verBadge">v23 · 2026-12-31</span>
+      <span class="ver" id="verBadge">v24 · 2027-01-01</span>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -565,7 +566,8 @@
     '온통대전': '2027 11% (월 50만 공유)',
     '안창 온통': '2027 11% (월 50만 공유)',
     '안창 계룡': '2027 11% (월 50만)',
-    '권영 계룡': '2027 11% (월 50만)'
+    '권영 계룡': '2027 11% (월 50만)',
+    '온누리': '5% 선할인 + 전통시장 5%·지방 골목 3%·수도권 골목 2% 환급'
   };
   function is2027Policy() { return todayStr() >= SWITCH_2027; }
   /* v18 · 2026-12-30: 온통대전 권영아('온통대전') + 안창현('안창 온통')은 월 한도 70만원을 함께 쓴다(공유 한도).
@@ -661,8 +663,8 @@
     var v = Math.round((Number(r) || 0) * 100) / 100;
     return String(v);
   }
-  /* 요율 표시 전용 — 온누리는 후캐시백 0%(내부 계산은 그대로 0), 7% 할인판매는 12/24 조기 종료 */
-  var RATE_TEXT = { '온누리': '할인 종료' };
+  /* 요율 표시 전용 — 온누리는 후캐시백 0%(내부 계산은 그대로 0), 2027-01-01부터 구매 5% 선할인(사용처별 환급 별도) */
+  var RATE_TEXT = { '온누리': '5% 선할인' };
   function rateLabel(acc) {
     if (RATE_TEXT[acc]) return RATE_TEXT[acc];
     return fmtRate(rateOf(acc)) + '%';
