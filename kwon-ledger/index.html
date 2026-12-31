@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#3182f6">
+<title>권영아생활비 (읽기전용)</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="권영아생활비">
+<!-- 권영아생활비 읽기전용 페이지 · vv2026-12-31-1919 · 12.31 19:19 생성 · 읽기 전용(편집·삭제·추가 없음) -->
+<style>
+  :root {
+    --bg: #f2f4f6; --card: #ffffff; --line: #f2f4f6; --line2: #e5e8eb;
+    --text: #191f28; --sub: #6b7684; --muted: #8b95a1;
+    --blue: #3182f6; --blue-bg: #e8f3ff; --red: #f04452;
+    --chip: #eef1f4; --radius: 20px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; touch-action: pan-x pan-y; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased;
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    overscroll-behavior-y: contain; touch-action: pan-x pan-y;
+  }
+  button, input { font: inherit; }
+  button { border: none; background: none; cursor: pointer; padding: 0; color: inherit; }
+  .num { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 0 14px; }
+  .hide { display: none !important; }
+
+  /* ---------- 상단 고정 (제목·월 이동) ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: linear-gradient(to bottom, var(--bg) calc(100% - 10px), rgba(242,244,246,0));
+    padding: max(12px, env(safe-area-inset-top, 0px)) 0 10px;
+  }
+  .trow { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .trow h1 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; }
+  .bdg { flex-shrink: 0; padding: 2px 6px 1px; border-radius: 7px; font-size: 10.5px; font-weight: 800; line-height: 1.4; white-space: nowrap; }
+  .bdg.ro { background: var(--blue-bg); color: var(--blue); }
+  .bdg.ts { background: #e9ecf0; color: #6b7684; font-variant-numeric: tabular-nums; margin-left: auto; }
+
+  .mrow { display: flex; align-items: center; gap: 2px; margin-top: 4px; }
+  .mb { width: 32px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 23px; font-weight: 700; color: var(--sub); border-radius: 9px; line-height: 1; }
+  .mb:active { background: #e5e8eb; }
+  .mb[disabled] { opacity: 0.22; }
+  .mlab { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; min-width: 82px; text-align: center; }
+  .mchips { display: flex; gap: 5px; margin-left: auto; }
+  .chip {
+    height: 28px; padding: 0 11px; border-radius: 14px; background: #fff; color: var(--sub);
+    font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(0,0,0,.05);
+  }
+  .chip.on { background: var(--blue); color: #fff; box-shadow: 0 2px 6px rgba(49,130,246,.25); }
+  .chip:active { transform: scale(.97); }
+  .mchips2 { display: flex; gap: 5px; margin-top: 6px; overflow-x: auto; -ms-overflow-style: none; scrollbar-width: none; }
+  .mchips2::-webkit-scrollbar { display: none; }
+  .mchips2 .chip { flex-shrink: 0; }
+
+  /* ---------- 요약 카드 ---------- */
+  .card { background: var(--card); border-radius: var(--radius); box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+  .sum { margin-top: 2px; padding: 17px 18px 15px; }
+  .sum-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sum-lab { font-size: 13px; font-weight: 700; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sum-cnt { flex-shrink: 0; font-size: 12.5px; font-weight: 800; color: var(--blue); background: var(--blue-bg); padding: 2px 9px; border-radius: 10px; }
+  .sum-big { font-size: 34px; font-weight: 800; letter-spacing: -0.04em; margin-top: 1px; line-height: 1.25; }
+  .sum-big.zero { color: var(--muted); }
+  .meths { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .meths:empty { display: none; }
+  .mchip { display: inline-flex; align-items: center; gap: 6px; background: var(--chip); border-radius: 10px; padding: 6px 10px; font-size: 12.5px; font-weight: 700; color: var(--sub); }
+  .mchip b { color: var(--text); font-weight: 800; }
+
+  /* ---------- 검색·필터 ---------- */
+  .tools { margin-top: 10px; }
+  .search { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 14px; padding: 0 12px; height: 44px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  .search svg { width: 17px; height: 17px; color: var(--muted); flex-shrink: 0; }
+  .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 14.5px; color: var(--text); -webkit-appearance: none; }
+  .search input::placeholder { color: var(--muted); }
+  .search input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+  .qclear { width: 24px; height: 24px; border-radius: 50%; background: #e9ecf0; color: #6b7684; font-size: 11px; font-weight: 800; display: none; align-items: center; justify-content: center; flex-shrink: 0; }
+  .qclear.show { display: flex; }
+  .fchips { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; padding-bottom: 1px; -ms-overflow-style: none; scrollbar-width: none; }
+  .fchips::-webkit-scrollbar { display: none; }
+  .fchip {
+    flex-shrink: 0; height: 30px; padding: 0 12px; border-radius: 15px; background: #fff; color: var(--sub);
+    font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(0,0,0,.05);
+  }
+  .fchip .n { font-weight: 800; opacity: .65; }
+  .fchip.on { background: var(--text); color: #fff; box-shadow: none; }
+  .fchip.on .n { opacity: .8; }
+
+  /* ---------- 상세 목록 ---------- */
+  .list-head { display: flex; align-items: center; justify-content: space-between; margin: 14px 4px 6px; }
+  .list-head .t { font-size: 13px; font-weight: 800; color: var(--sub); }
+  .list-head .r { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .list { padding: 2px 0; overflow: hidden; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 12px 15px; border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: 0; }
+  .row .d { flex: 0 0 38px; font-size: 12.5px; font-weight: 700; color: var(--muted); align-self: flex-start; padding-top: 2px; }
+  .row .mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .row .u {
+    font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.32;
+    overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .row .m { font-size: 11.5px; color: var(--muted); line-height: 1.3; overflow-wrap: anywhere; }
+  .row .a { flex-shrink: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); white-space: nowrap; }
+  .row .a.c { color: var(--blue); }
+  .row.cancel .u { color: var(--sub); }
+  .empty { padding: 44px 16px 48px; text-align: center; color: var(--muted); font-size: 13.5px; font-weight: 600; line-height: 1.5; }
+  .empty button { display: inline-block; margin-top: 12px; padding: 9px 14px; border-radius: 12px; background: var(--blue-bg); color: var(--blue); font-size: 13px; font-weight: 800; }
+  .foot-note { padding: 14px 6px 0; text-align: center; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+
+  /* ---------- 하단 고정 내역 복사 ---------- */
+  .bottombar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    padding: 12px 0 calc(10px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(to top, var(--bg) 70%, rgba(242,244,246,0));
+  }
+  .copy {
+    width: 100%; height: 52px; border-radius: 16px; background: var(--blue); color: #fff;
+    font-size: 16px; font-weight: 800; letter-spacing: -0.01em;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    box-shadow: 0 4px 14px rgba(49,130,246,.28);
+  }
+  .copy:active { transform: scale(.985); }
+  .copy svg { width: 18px; height: 18px; }
+  .copy[disabled] { background: #c6d0db; box-shadow: none; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    transform: translate(-50%, 8px); background: rgba(25,31,40,.92); color: #fff;
+    font-size: 13px; font-weight: 700; padding: 10px 16px; border-radius: 14px;
+    opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; z-index: 40; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="trow">
+      <h1>권영아생활비</h1>
+      <span class="bdg ro">읽기전용</span>
+      <span class="bdg ts" id="builtAt">12.31 19:19 기준</span>
+    </div>
+    <div class="mrow">
+      <button type="button" class="mb" id="prevM" aria-label="이전 달">‹</button>
+      <span class="mlab num" id="ymLab">-</span>
+      <button type="button" class="mb" id="nextM" aria-label="다음 달">›</button>
+      <div class="mchips" id="mchips"></div>
+    </div>
+    <div class="mchips2 hide" id="mchips2"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card sum" aria-label="월 합계">
+    <div class="sum-head">
+      <span class="sum-lab" id="sumLab">합계</span>
+      <span class="sum-cnt num" id="sumCnt">0건</span>
+    </div>
+    <div class="sum-big num" id="sumBig">0원</div>
+    <div class="meths" id="meths"></div>
+  </section>
+
+  <div class="tools">
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+      <input id="q" type="search" placeholder="사용처·메모 검색" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="사용처·메모 검색">
+      <button type="button" class="qclear" id="qClear" aria-label="검색어 지우기">✕</button>
+    </label>
+    <div class="fchips" id="fchips" role="tablist" aria-label="결제수단 필터"></div>
+  </div>
+
+  <div class="list-head">
+    <span class="t" id="listTitle">전체 상세</span>
+    <span class="r num" id="listCnt"></span>
+  </div>
+  <section class="card list" id="list" aria-live="polite"></section>
+
+  <div class="foot-note">정산용 내역 · 권영아생활비(취소 반영)<br>편집·삭제는 가계부 앱에서 해 주세요.</div>
+</main>
+
+<div class="bottombar">
+  <div class="wrap">
+    <button type="button" class="copy" id="copyBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.6"/><path d="M15.2 5.4H7.6A2.6 2.6 0 0 0 5 8v7.6"/></svg>
+      <span id="copyLab">내역 복사</span>
+    </button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* 스냅샷 — 권영아생활비만(읽기전용). 필드: d 날짜, g 구분, u 사용처, a 금액, p 결제수단, memo 할부·메모 */
+window.__KWON_SEED__ = {"app":"kwon-ledger","title":"권영아생활비","builtAt":"12.31 19:19","builtAtIso":"2026-12-31T19:19:00+09:00","months":{"2026.12":[{"d":"2026-12-01","g":"지출","u":"세븐일레븐 계룡리슈빌점","a":13300,"p":"하나큐밍","memo":""},{"d":"2026-12-04","g":"지출","u":"성블리","a":14000,"p":"하나큐밍","memo":""},{"d":"2026-12-04","g":"지출","u":"형제곱창","a":21000,"p":"하나큐밍","memo":""},{"d":"2026-12-05","g":"지출","u":"이랜드리테일NC대전점","a":36800,"p":"하나큐밍","memo":"할부(3/3) 110,400"},{"d":"2026-12-05","g":"지출","u":"비엔시","a":12500,"p":"하나큐밍","memo":""},{"d":"2026-12-06","g":"지출","u":"현대아울렛 대전점","a":17700,"p":"하나큐밍","memo":""},{"d":"2026-12-06","g":"지출","u":"현대아울렛 대전점","a":35800,"p":"하나큐밍","memo":""},{"d":"2026-12-06","g":"지출","u":"현대아울렛 대전점","a":49000,"p":"하나큐밍","memo":""},{"d":"2026-12-06","g":"지출","u":"현대아울렛 대전점","a":105100,"p":"하나큐밍","memo":""},{"d":"2026-12-10","g":"지출","u":"쿠팡","a":68230,"p":"하나큐밍","memo":""},{"d":"2026-12-12","g":"지출","u":"(주)아성다이소","a":11000,"p":"하나큐밍","memo":""},{"d":"2026-12-13","g":"지출","u":"에스에스지닷컴","a":37946,"p":"하나큐밍","memo":"할부(1/2) 75,892 · K2 씬에어 롱패딩"},{"d":"2026-12-13","g":"지출","u":"(주)코스메디슨","a":22900,"p":"하나큐밍","memo":""},{"d":"2026-12-14","g":"지출","u":"메가엠지씨커피대전시교육청점","a":3800,"p":"하나큐밍","memo":""},{"d":"2026-12-15","g":"지출","u":"쿠팡","a":55760,"p":"하나큐밍","memo":"할부(2/5) 278,800"},{"d":"2026-12-17","g":"지출","u":"에스에스지닷컴","a":42253,"p":"하나큐밍","memo":"할부(1/4) 169,010 · K2 씬에어 롱패딩"},{"d":"2026-12-18","g":"지출","u":"에프알엘코리아주식회사","a":39900,"p":"하나큐밍","memo":""},{"d":"2026-12-18","g":"지출","u":"쿠팡","a":30150,"p":"하나큐밍","memo":""},{"d":"2026-12-20","g":"지출","u":"메가엠지씨커피계룡대실지구점","a":8500,"p":"하나큐밍","memo":""},{"d":"2026-12-22","g":"지출","u":"(주)아성다이소","a":17000,"p":"하나큐밍","memo":""},{"d":"2026-12-25","g":"지출","u":"여산휴게소㈜한남","a":9800,"p":"하나큐밍","memo":""},{"d":"2026-12-26","g":"지출","u":"㈜농협유통대전농산물종합유통센터","a":8000,"p":"하나큐밍","memo":""}],"2027.01":[{"d":"2027-01-01","g":"지출","u":"K2롱패딩_안창","a":37946,"p":"하나큐밍","memo":"할부(2/2) 75,892 · K2 씬에어 롱패딩"},{"d":"2027-01-01","g":"지출","u":"쿠팡","a":55760,"p":"하나큐밍","memo":"할부(3/5) 278,800"},{"d":"2027-01-01","g":"지출","u":"K2롱패딩_권영","a":42253,"p":"하나큐밍","memo":"할부(2/4) 169,010 · K2 씬에어 롱패딩"}],"2027.02":[{"d":"2027-02-01","g":"지출","u":"쿠팡","a":55760,"p":"하나큐밍","memo":"할부(4/5) 278,800"},{"d":"2027-02-01","g":"지출","u":"에스에스지닷컴","a":42252,"p":"하나큐밍","memo":"할부(3/4) 169,010 · K2 씬에어 롱패딩"}],"2027.03":[{"d":"2027-03-01","g":"지출","u":"쿠팡","a":55760,"p":"하나큐밍","memo":"할부(5/5) 278,800"},{"d":"2027-03-01","g":"지출","u":"에스에스지닷컴","a":42252,"p":"하나큐밍","memo":"할부(4/4) 169,010 · K2 씬에어 롱패딩"}]}};
+</script>
+<script>
+(function () {
+  'use strict';
+  var SEED = window.__KWON_SEED__ || { months: {} };
+  var MONTHS = Object.keys(SEED.months || {}).sort();
+  var $ = function (id) { return document.getElementById(id); };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function won(v) {
+    var n = Math.round(Number(v) || 0);
+    return (n < 0 ? '-' : '') + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원';
+  }
+  function wonPlain(v) {
+    var n = Math.round(Number(v) || 0);
+    return (n < 0 ? '-' : '') + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function pad2(n) { return ('0' + n).slice(-2); }
+  function todayYm() {
+    var d = new Date();
+    return d.getFullYear() + '.' + pad2(d.getMonth() + 1);
+  }
+  function addYm(ym, delta) {
+    var p = ym.split('.'), t = new Date(Number(p[0]), Number(p[1]) - 1 + delta, 1);
+    return t.getFullYear() + '.' + pad2(t.getMonth() + 1);
+  }
+  function ymOfDate(d) { return String(d || '').slice(0, 7).replace('-', '.'); }
+  function sign(t) { return t.g === '취소' ? -1 : 1; }
+  function sumOf(rows) {
+    var s = 0;
+    rows.forEach(function (t) { s += sign(t) * Math.abs(Number(t.a) || 0); });
+    return s;
+  }
+  function methodOf(t) { return String(t.p || '').trim() || '기타'; }
+  function installTag(t) {
+    var m = String(t.memo || '').match(/할부\s*\(?\s*(\d+)\s*\/\s*(\d+)\s*\)?/);
+    return m ? '(할부' + m[1] + '/' + m[2] + ')' : '';
+  }
+  function copyLine(t) {
+    var mmdd = String(t.d || '').slice(5, 7) + '.' + String(t.d || '').slice(8, 10);
+    var tag = installTag(t);
+    return mmdd + ' ' + String(t.u || '(사용처 없음)').trim() + (tag ? ' ' + tag : '') + ' ' +
+      (t.g === '취소' ? '-' : '') + wonPlain(Math.abs(Number(t.a) || 0)) + '원';
+  }
+
+  var TODAY = todayYm();
+  var cur = TODAY;
+  if (!SEED.months[cur]) {
+    var le = MONTHS.filter(function (m) { return m <= TODAY; });
+    cur = le.length ? le[le.length - 1] : (MONTHS.length ? MONTHS[MONTHS.length - 1] : TODAY);
+  }
+  var fm = '';   /* 결제수단 필터 */
+  var q = '';    /* 검색어 */
+
+  function monthRows(ym) { return (SEED.months && SEED.months[ym]) || []; }
+  /* 최신 날짜가 위로 — 같은 날짜 안에서는 시트 순서(오름차순) 유지 */
+  function displayRows(rows) {
+    return rows.slice().sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+  }
+  function nearestDataMonth(from, label) {
+    if (label === 'prev') {
+      var c = MONTHS.filter(function (m) { return m < from; });
+      return c.length ? c[c.length - 1] : '';
+    }
+    for (var i = 0; i < MONTHS.length; i++) if (MONTHS[i] > from) return MONTHS[i];
+    return '';
+  }
+
+  function filtered(rows) {
+    var ql = q.toLowerCase();
+    return rows.filter(function (t) {
+      if (fm && methodOf(t) !== fm) return false;
+      if (ql) {
+        var hay = (String(t.u || '') + ' ' + String(t.memo || '') + ' ' + String(t.p || '')).toLowerCase();
+        if (hay.indexOf(ql) < 0) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderHeader() {
+    $('ymLab').textContent = cur.replace('.', '.');
+    var prev = nearestDataMonth(cur, 'prev'), next = nearestDataMonth(cur, 'next');
+    var pb = $('prevM'), nb = $('nextM');
+    pb.disabled = !prev; nb.disabled = !next;
+    pb.setAttribute('data-ym', prev || ''); nb.setAttribute('data-ym', next || '');
+
+    /* 전월 / 당월 칩 */
+    var chips = [];
+    var pm = addYm(TODAY, -1);
+    chips.push('<button type="button" class="chip' + (cur === pm ? ' on' : '') + '" data-ym="' + pm + '">전월</button>');
+    chips.push('<button type="button" class="chip' + (cur === TODAY ? ' on' : '') + '" data-ym="' + TODAY + '">당월</button>');
+    $('mchips').innerHTML = chips.join('');
+
+    /* 데이터가 있는 다른 달 칩 (당월·전월 제외) */
+    var others = MONTHS.filter(function (m) { return m !== TODAY && m !== pm; });
+    var box = $('mchips2');
+    if (others.length) {
+      box.classList.remove('hide');
+      box.innerHTML = others.map(function (m) {
+        return '<button type="button" class="chip' + (cur === m ? ' on' : '') + '" data-ym="' + m + '">' + m + '</button>';
+      }).join('');
+    } else {
+      box.classList.add('hide');
+      box.innerHTML = '';
+    }
+  }
+
+  function render() {
+    renderHeader();
+    var all = monthRows(cur);
+    var rowsF = filtered(all);
+    var show = displayRows(rowsF);
+    var total = sumOf(rowsF);
+
+    /* 요약 카드 */
+    var lab = cur + (fm ? ' · ' + fm : '') + (q ? ' · 검색' : '') + ' 합계';
+    $('sumLab').textContent = lab;
+    $('sumCnt').textContent = rowsF.length + '건';
+    $('sumBig').textContent = won(total);
+    $('sumBig').classList.toggle('zero', rowsF.length === 0);
+
+    /* 결제수단별 합계 칩 (그 달 전체 기준) */
+    var mOrder = [], mSum = {}, mCnt = {};
+    all.forEach(function (t) {
+      var k = methodOf(t);
+      if (mSum[k] === undefined) { mSum[k] = 0; mCnt[k] = 0; mOrder.push(k); }
+      mSum[k] += sign(t) * Math.abs(Number(t.a) || 0); mCnt[k] += 1;
+    });
+    $('meths').innerHTML = mOrder.map(function (k) {
+      return '<span class="mchip">' + esc(k) + ' <b class="num">' + won(mSum[k]) + '</b></span>';
+    }).join('');
+
+    /* 결제수단 필터 칩 */
+    var fc = ['<button type="button" class="fchip' + (fm === '' ? ' on' : '') + '" data-fm="">전체 <span class="n num">' + all.length + '</span></button>'];
+    mOrder.forEach(function (k) {
+      fc.push('<button type="button" class="fchip' + (fm === k ? ' on' : '') + '" data-fm="' + esc(k) + '">' + esc(k) + ' <span class="n num">' + mCnt[k] + '</span></button>');
+    });
+    $('fchips').innerHTML = fc.join('');
+
+    /* 목록 제목 */
+    $('listTitle').textContent = fm ? fm + ' 상세' : (q ? '검색 결과' : '전체 상세');
+    $('listCnt').textContent = show.length + '건';
+
+    /* 상세 목록 */
+    var list = $('list');
+    if (!show.length) {
+      var msg;
+      if (!all.length) msg = cur + '에는 권영아생활비 내역이 없어요.';
+      else msg = '조건에 맞는 내역이 없어요.';
+      var btn = '';
+      if (!all.length) {
+        var near = nearestDataMonth(cur, 'next') || nearestDataMonth(cur, 'prev');
+        if (near) btn = '<br><button type="button" data-ym="' + near + '">' + near + ' 보기</button>';
+      }
+      list.innerHTML = '<div class="empty">' + esc(msg) + btn + '</div>';
+    } else {
+      list.innerHTML = show.map(function (t) {
+        var mmdd = String(t.d).slice(5, 7) + '.' + String(t.d).slice(8, 10);
+        var meta = [methodOf(t), String(t.memo || '').trim()].filter(Boolean).join(' · ');
+        var isC = t.g === '취소';
+        return '<div class="row' + (isC ? ' cancel' : '') + '">' +
+          '<span class="d num">' + esc(mmdd) + '</span>' +
+          '<span class="mid"><span class="u">' + esc(t.u || '(사용처 없음)') + '</span>' +
+          (meta ? '<span class="m">' + esc(meta) + '</span>' : '') + '</span>' +
+          '<span class="a num' + (isC ? ' c' : '') + '">' + (isC ? '-' : '') + won(Math.abs(Number(t.a) || 0)) + '</span>' +
+          '</div>';
+      }).join('');
+    }
+
+    /* 복사 버튼 */
+    var cb = $('copyBtn');
+    cb.disabled = !show.length;
+    $('copyLab').textContent = show.length ? '내역 복사 (' + show.length + '건)' : '내역 복사';
+    cb.setAttribute('data-text', show.length ? copyText(cur, show, total) : '');
+  }
+
+  function copyText(ym, rows, total) {
+    var lines = ['권영아생활비 ' + ym + ' · ' + rows.length + '건', '총액 ' + wonPlain(total) + '원'];
+    rows.forEach(function (t) { lines.push(copyLine(t)); });
+    return lines.join('\n');
+  }
+
+  function setMonth(ym) {
+    if (!ym) return;
+    cur = ym;
+    fm = '';
+    q = '';
+    $('q').value = '';
+    $('qClear').classList.remove('show');
+    render();
+    try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
+  }
+
+  /* 이벤트 */
+  $('prevM').addEventListener('click', function () { if (this.getAttribute('data-ym')) setMonth(this.getAttribute('data-ym')); });
+  $('nextM').addEventListener('click', function () { if (this.getAttribute('data-ym')) setMonth(this.getAttribute('data-ym')); });
+  $('mchips').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ym]'); if (b) setMonth(b.getAttribute('data-ym'));
+  });
+  $('mchips2').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ym]'); if (b) setMonth(b.getAttribute('data-ym'));
+  });
+  $('list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ym]'); if (b) setMonth(b.getAttribute('data-ym'));
+  });
+  $('fchips').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-fm]'); if (!b) return;
+    var v = b.getAttribute('data-fm') || '';
+    fm = (fm === v) ? '' : v;   /* 같은 칩을 다시 누르면 해제 */
+    render();
+  });
+  $('q').addEventListener('input', function () {
+    q = String(this.value || '').trim();
+    $('qClear').classList.toggle('show', !!q);
+    render();
+  });
+  $('qClear').addEventListener('click', function () {
+    q = ''; $('q').value = ''; this.classList.remove('show'); render();
+    try { $('q').focus(); } catch (e) {}
+  });
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 1700);
+  }
+
+  function copyWithFallback(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  $('copyBtn').addEventListener('click', function () {
+    var text = this.getAttribute('data-text') || '';
+    if (!text) return;
+    copyWithFallback(text).then(function (ok) {
+      if (ok) toast('내역을 복사했어요');
+      else toast('복사가 안 돼요. 길게 눌러 직접 복사해 주세요');
+    });
+  });
+
+  render();
+})();
+</script>
+<script>
+/* 서비스워커 자동 업데이트 — 가계부 앱과 같은 방식
+   · 등록 옵션 updateViaCache:'none' (GitHub Pages HTTP 캐시 재사용 차단)
+   · 화면(HTML)은 sw.js에서 네트워크 우선(cache:'no-store')
+   · 컨트롤러가 있던 상태에서 새 sw가 활성화(controllerchange)되면 1회 자동 리로드
+   · 앱이 다시 앞으로 올 때(visibilitychange) reg.update()로 새 sw 즉시 확인 */
+(function () {
+  if (!('serviceWorker' in navigator) || location.protocol !== 'https:') return;
+  var hadSW = !!navigator.serviceWorker.controller;
+  var reloading = false;
+  function regUpdate() {
+    try {
+      navigator.serviceWorker.getRegistration().then(function (reg) {
+        if (reg) { try { reg.update(); } catch (e) {} }
+        else { navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(function () {}); }
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function boot() {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
+      try { if (reg.installing) reg.installing.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+      try { if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+    }).catch(function () {});
+  }
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!hadSW) { hadSW = true; return; }
+    if (reloading) return;
+    try {
+      var last = Number(sessionStorage.getItem('kwon_sw_reloaded_at') || 0);
+      if (last && Date.now() - last < 5000) return;
+      sessionStorage.setItem('kwon_sw_reloaded_at', String(Date.now()));
+    } catch (e) {}
+    reloading = true;
+    location.reload();
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') regUpdate();
+  });
+  window.addEventListener('pageshow', function (ev) {
+    if (ev && ev.persisted) regUpdate();
+  });
+})();
+</script>
+</body>
+</html>
