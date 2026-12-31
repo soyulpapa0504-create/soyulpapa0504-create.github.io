@@ -166,7 +166,8 @@
                        넓은 화면은 [큰 로고 | 정보 2줄] + 전체 폭 한도 줄. 한도바 두께는 v17 그대로 4px
      v20 · 2026-12-30: 꿈순이(온통대전 권영아) 로고 왼쪽 볼 복원(잘려 있던 왼쪽 뺨을 머리 타원 윤곽까지 채워 오른쪽 볼과 대칭) — 레이아웃 변경 없음
      v21 · 2026-12-30: 2027-01-01 자동 전환 — 계룡사랑상품권 평시 11%·월 50만(보유 100만·선물 10만), 온통대전 11%·월 50만(두 계정 공유)
-                       (2026-12-31까지는 13% 특별·계룡 월 40만·온통 월 70만 유지) — 레이아웃 변경 없음 */
+                       (2026-12-31까지는 13% 특별·계룡 월 40만·온통 월 70만 유지) — 레이아웃 변경 없음
+     v22 · 2026-12-31: 월 한도 계산 기준을 '사용' → '충전'으로 수정(기초·충전조정 제외, '한도' 보정만 가감) — 레이아웃 변경 없음 */
   body.layout-b { padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
   .grid-b { display: flex; flex-direction: column; gap: 9px; margin-top: 8px; }
   .acct-card.hrow {
@@ -410,7 +411,7 @@
   <div class="tb-inner">
     <div class="tb-row1">
       <div class="brand">💳 지역화폐 잔액</div>
-      <span class="ver" id="verBadge">v21 · 2026-12-30</span>
+      <span class="ver" id="verBadge">v22 · 2026-12-31</span>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -479,9 +480,9 @@
         </div>
         <div class="amt-diff" id="amtChanged"></div>
         <div class="lim-box" id="amtLimBox">
-          <div class="lim-head"><span><em id="amtLimMonth">12월</em> <span id="amtLimTitle">한도 사용액</span></span><span class="lim-cap num" id="amtLimCap">한도 0원</span></div>
+          <div class="lim-head"><span><em id="amtLimMonth">12월</em> <span id="amtLimTitle">한도(충전 기준)</span></span><span class="lim-cap num" id="amtLimCap">한도 0원</span></div>
           <div class="lim-inline">
-            <input id="amtLimit" type="text" inputmode="numeric" placeholder="0" autocomplete="off" enterkeyhint="done" aria-label="이번 달 한도 사용액 (원)">
+            <input id="amtLimit" type="text" inputmode="numeric" placeholder="0" autocomplete="off" enterkeyhint="done" aria-label="이번 달 한도(충전 기준) 사용액 (원)">
             <div class="lim-rem num" id="amtLimRem">남은 0원</div>
           </div>
           <div class="lim-share num hide" id="amtLimShare"></div>
@@ -549,7 +550,7 @@
   var NOTE_FIX = {};
   /* 충전 바구니에 들어가는 구분 — '사용'은 bucketsOf에서 정책지원금→충전금 순서로 차감한다 */
   var CHARGE_TYPES = { '충전': 1, '기초': 1, '충전조정': 1 };
-  /* 월 한도(2026-12 기준) — 구분 '한도' 행은 월 한도 사용액 보정 전용으로 잔액 합산에 넣지 않는다 */
+  /* 월 한도(2026-12 기준) — 구분 '한도' 행은 월 한도(충전 기준) 보정 전용으로 잔액 합산에 넣지 않는다 */
   var LIMIT_TYPE = '한도';
   var LIMITS = { '온통대전': 700000, '안창 온통': 700000, '온누리': 1000000, '안창 계룡': 400000, '권영 계룡': 400000 };
   /* v21 · 2026-12-30: 2027-01-01 00:00부터 자동 전환 (기기 현지 날짜 기준)
@@ -567,7 +568,7 @@
   };
   function is2027Policy() { return todayStr() >= SWITCH_2027; }
   /* v18 · 2026-12-30: 온통대전 권영아('온통대전') + 안창현('안창 온통')은 월 한도 70만원을 함께 쓴다(공유 한도).
-     두 카드·두 팝업 모두 두 계정의 이번 달 사용액(+한도 보정)을 합산한 같은 사용액/남은 금액을 보여 준다. */
+     두 카드·두 팝업 모두 두 계정의 이번 달 충전액(+한도 보정)을 합산한 같은 사용액/남은 금액을 보여 준다. */
   var LIMIT_GROUPS = [['온통대전', '안창 온통']];
   var TYPE_LABEL = { '충전': '충전', '사용': '사용', '정책': '정책지원금', '캐시백': '캐시백', '충전조정': '충전조정', '기초': '기초', '한도': '월 한도' };
   var EDIT_TYPES = ['충전', '사용', '정책', '캐시백', '충전조정', '기초'];
@@ -899,7 +900,7 @@
     return list;
   }
 
-  /* ---------- 월 한도 (2026-12 · 이번 달 사용 + 직접 입력 보정) ---------- */
+  /* ---------- 월 한도 (2026-12 · 이번 달 충전 + 직접 입력 보정) ---------- */
   function ymOfToday() {
     if (state.now && /^\d{4}-\d{2}/.test(state.now)) return state.now.slice(0, 7);
     return todayStr().slice(0, 7);
@@ -915,19 +916,19 @@
   }
   function isSharedLimit(acc) { return limitGroupOf(acc).length > 1; }
   function limitName(acc) { return isSharedLimit(acc) ? '월 한도(공유)' : '월 한도'; }
-  /* 그룹 합산 이번 달 한도 사용액 — 공유 그룹이면 두 계정 사용액(+한도 보정)을 모두 더한다 */
+  /* 그룹 합산 이번 달 한도 사용액(충전 기준) — 공유 그룹이면 두 계정의 충전액(+한도 보정)을 모두 더한다 */
   function limitUsed(acc, ym) {
     var g = limitGroupOf(acc), t = 0;
     g.forEach(function (a) { t += monthUseParts(a, ym).total; });
     return Math.max(0, Math.round(t));
   }
   function ownLimitUsed(acc, ym) { return Math.max(0, Math.round(monthUseParts(acc, ym).total)); }
-  /* 이번 달(ym) 사용 내역 합계 + 한도 보정(±) */
+  /* 이번 달(ym) 충전 기준 한도 사용액 = '충전' 금액 합계(기초·충전조정 제외) + 한도 보정(±) */
   function monthUseParts(acc, ym) {
     var use = 0, adj = 0;
     state.items.forEach(function (x) {
       if (x.account !== acc || String(x.date || '').slice(0, 7) !== ym) return;
-      if (x.type === '사용') use += Math.abs(Number(x.amount) || 0);
+      if (x.type === '충전') use += Math.max(0, Number(x.amount) || 0);
       else if (x.type === LIMIT_TYPE) adj += Number(x.amount) || 0;
     });
     return { use: use, adj: adj, total: use + adj };
@@ -1285,7 +1286,7 @@
     box.classList.toggle('over', over);
     document.getElementById('amtLimMonth').textContent = ymLabel(ym);
     var titleEl = document.getElementById('amtLimTitle');
-    if (titleEl) titleEl.textContent = shared ? '공유 한도 사용액' : '한도 사용액';
+    if (titleEl) titleEl.textContent = shared ? '공유 한도(충전 기준)' : '한도(충전 기준)';
     document.getElementById('amtLimCap').textContent = '한도 ' + fmtWonShort(cap);
     document.getElementById('amtLimRem').textContent = over ? ('초과 ' + fmtWonShort(-rem)) : ('남은 ' + fmtWonShort(rem));
     var shareEl = document.getElementById('amtLimShare');
@@ -1301,7 +1302,7 @@
       }
     }
     var inp = document.getElementById('amtLimit');
-    if (inp) inp.setAttribute('aria-label', shared ? '이번 달 공유 한도 합산 사용액 (원)' : '이번 달 한도 사용액 (원)');
+    if (inp) inp.setAttribute('aria-label', shared ? '이번 달 공유 한도(충전 기준) 합산 사용액 (원)' : '이번 달 한도(충전 기준) 사용액 (원)');
     document.getElementById('amtLimBar').style.width = limitPct(used, cap) + '%';
   }
   function paintAmtPreview() {
