@@ -167,7 +167,8 @@
      v20 · 2026-12-30: 꿈순이(온통대전 권영아) 로고 왼쪽 볼 복원(잘려 있던 왼쪽 뺨을 머리 타원 윤곽까지 채워 오른쪽 볼과 대칭) — 레이아웃 변경 없음
      v21 · 2026-12-30: 2027-01-01 자동 전환 — 계룡사랑상품권 평시 11%·월 50만(보유 100만·선물 10만), 온통대전 11%·월 50만(두 계정 공유)
                        (2026-12-31까지는 13% 특별·계룡 월 40만·온통 월 70만 유지) — 레이아웃 변경 없음
-     v22 · 2026-12-31: 월 한도 계산 기준을 '사용' → '충전'으로 수정(기초·충전조정 제외, '한도' 보정만 가감) — 레이아웃 변경 없음 */
+     v22 · 2026-12-31: 월 한도 계산 기준을 '사용' → '충전'으로 수정(기초·충전조정 제외, '한도' 보정만 가감) — 레이아웃 변경 없음
+     v23 · 2026-12-31: 데이터 통신 fetch 우선 → JSONP 폴백(request) + 연결 실패 원인 코드 표시 — 레이아웃 변경 없음 */
   body.layout-b { padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
   .grid-b { display: flex; flex-direction: column; gap: 9px; margin-top: 8px; }
   .acct-card.hrow {
@@ -411,7 +412,7 @@
   <div class="tb-inner">
     <div class="tb-row1">
       <div class="brand">💳 지역화폐 잔액</div>
-      <span class="ver" id="verBadge">v22 · 2026-12-31</span>
+      <span class="ver" id="verBadge">v23 · 2026-12-31</span>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -672,6 +673,70 @@
     return (+p[1]) + '/' + (+p[2]);
   }
 
+  /* ---------- FETCH 우선 (Apps Script 웹앱, app=ontong) ---------- */
+  function errCode(e) {
+    var m = (e && e.message !== undefined && e.message !== null) ? String(e.message) : String(e || '');
+    m = m.trim();
+    if (!m) return 'unknown';
+    if (/^(timeout|network|no_url|no_fetch|parse|abort)$/.test(m)) return m;
+    if (/^http_\d+$/.test(m)) return m;
+    if (/^[a-z0-9_]{1,24}$/i.test(m)) return m;
+    return m.slice(0, 24).replace(/[^a-z0-9_]/gi, '_');
+  }
+  function fetchJson(params, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      if (!WEBAPP_URL) { reject(new Error('no_url')); return; }
+      if (typeof fetch !== 'function') { reject(new Error('no_fetch')); return; }
+      var q = ['app=ontong'];
+      Object.keys(params).forEach(function (k) {
+        q.push(encodeURIComponent(k) + '=' + encodeURIComponent(params[k]));
+      });
+      var url = WEBAPP_URL + (WEBAPP_URL.indexOf('?') < 0 ? '?' : '&') + q.join('&');
+      var ctrl = null, timer = null, done = false;
+      function finish(err, val) {
+        if (done) return; done = true;
+        if (timer) clearTimeout(timer);
+        try { if (ctrl) ctrl.abort(); } catch (e) {}
+        if (err) reject(err); else resolve(val);
+      }
+      try { ctrl = new AbortController(); } catch (e) { ctrl = null; }
+      timer = setTimeout(function () { finish(new Error('timeout')); }, timeoutMs || 20000);
+      var opt = {
+        method: 'GET',
+        cache: 'no-store',
+        credentials: 'omit',
+        redirect: 'follow'
+      };
+      if (ctrl) opt.signal = ctrl.signal;
+      fetch(url, opt).then(function (res) {
+        if (!res) { finish(new Error('network')); return null; }
+        if (!res.ok) { finish(new Error('http_' + res.status)); return null; }
+        return res.text();
+      }).then(function (text) {
+        if (text === null || text === undefined) return;
+        var r;
+        try { r = JSON.parse(text); } catch (e) { finish(new Error('parse')); return; }
+        if (r && r.ok === false) finish(new Error(r.error || 'server_error'));
+        else finish(null, r || {});
+      }).catch(function (e) {
+        finish(new Error(e && e.name === 'AbortError' ? 'timeout' : 'network'));
+      });
+    });
+  }
+  /* request: fetch 우선 → 실패하면 JSONP 폴백 */
+  function request(params, timeoutMs) {
+    if (!WEBAPP_URL) return Promise.reject(new Error('no_url'));
+    return fetchJson(params, timeoutMs).catch(function (fe) {
+      return jsonp(params, timeoutMs).catch(function (je) {
+        var c1 = errCode(fe), c2 = errCode(je);
+        var code = c1 === c2 ? c1 : (c1 + '/' + c2);
+        var err = new Error(code);
+        err.code = code;
+        throw err;
+      });
+    });
+  }
+
   /* ---------- JSONP (Apps Script 웹앱, app=ontong) ---------- */
   function jsonp(params, timeoutMs) {
     return new Promise(function (resolve, reject) {
@@ -823,7 +888,7 @@
   function loadAll(manual) {
     if (manual) $btnRefresh.classList.add('spin');
     setSync('불러오는 중…');
-    return jsonp({ action: 'get' }, 20000).then(function (r) {
+    return request({ action: 'get' }, 20000).then(function (r) {
       state.items = normItems(r.items);
       state.rates = normRates(r.rates);
       state.notes = normNotes(r.notes);
@@ -833,9 +898,10 @@
       render();
       setSync(state.now ? (state.now.slice(11, 16) + ' 기준') : '연동됨');
       if (manual) toast('최신 내역으로 업데이트했어요');
-    }).catch(function () {
-      setSync(state.loaded || state.items.length ? '저장본' : '연결 실패');
-      if (manual) toast('불러오지 못했어요 · 저장본을 보여 드려요');
+    }).catch(function (e) {
+      var code = (e && (e.code || e.message)) ? String(e.code || e.message) : 'unknown';
+      setSync(state.loaded || state.items.length ? '저장본' : '연결 실패 (' + code + ')');
+      if (manual) toast('불러오지 못했어요 (' + code + ') · 저장본을 보여 드려요');
       render();
     }).then(function () {
       if (manual) setTimeout(function () { $btnRefresh.classList.remove('spin'); }, 350);
@@ -1341,17 +1407,17 @@
     if (v.charge !== curC) {
       var first = !hasChargeRows(acc);
       ops.push(function () {
-        return jsonp({ action: 'save', item: JSON.stringify({ account: acc, date: today, type: first ? '기초' : '충전조정', amount: v.charge - curC, memo: first ? '기초금액' : '충전금액 수정' }) }, 20000);
+        return request({ action: 'save', item: JSON.stringify({ account: acc, date: today, type: first ? '기초' : '충전조정', amount: v.charge - curC, memo: first ? '기초금액' : '충전금액 수정' }) }, 20000);
       });
     }
     if (v.policy !== curP) {
       ops.push(function () {
-        return jsonp({ action: 'save', item: JSON.stringify({ account: acc, date: today, type: '정책', amount: v.policy - curP, memo: '정책지원금 수정' }) }, 20000);
+        return request({ action: 'save', item: JSON.stringify({ account: acc, date: today, type: '정책', amount: v.policy - curP, memo: '정책지원금 수정' }) }, 20000);
       });
     }
     if (v.cash !== curK) {
       ops.push(function () {
-        return jsonp({ action: 'save', item: JSON.stringify({ account: acc, date: today, type: '캐시백', amount: v.cash - curK, memo: '캐시백 수정' }) }, 20000);
+        return request({ action: 'save', item: JSON.stringify({ account: acc, date: today, type: '캐시백', amount: v.cash - curK, memo: '캐시백 수정' }) }, 20000);
       });
     }
     if (v.limit !== curL) {
@@ -1360,10 +1426,10 @@
       ops.push(function () {
         if (limRow) {
           var newAmt = Math.round(Number(limRow.amount) || 0) + limDelta;
-          if (newAmt === 0) return jsonp({ action: 'delete', id: limRow.id }, 20000);
-          return jsonp({ action: 'save', item: JSON.stringify({ id: limRow.id, account: acc, date: limRow.date, type: LIMIT_TYPE, amount: newAmt, memo: ymLabel(ym) + ' 월 한도 보정' }) }, 20000);
+          if (newAmt === 0) return request({ action: 'delete', id: limRow.id }, 20000);
+          return request({ action: 'save', item: JSON.stringify({ id: limRow.id, account: acc, date: limRow.date, type: LIMIT_TYPE, amount: newAmt, memo: ymLabel(ym) + ' 월 한도 보정' }) }, 20000);
         }
-        return jsonp({ action: 'save', item: JSON.stringify({ account: acc, date: today, type: LIMIT_TYPE, amount: limDelta, memo: ymLabel(ym) + ' 월 한도 보정' }) }, 20000);
+        return request({ action: 'save', item: JSON.stringify({ account: acc, date: today, type: LIMIT_TYPE, amount: limDelta, memo: ymLabel(ym) + ' 월 한도 보정' }) }, 20000);
       });
     }
     if (!ops.length) { toast('변경된 금액이 없어요'); closeAmt(); return; }
@@ -1486,7 +1552,7 @@
     var mode = edit.mode;
     var saveBtn = document.getElementById('editSave');
     saveBtn.disabled = true;
-    jsonp({ action: 'save', item: JSON.stringify(payload) }, 20000).then(function (r) {
+    request({ action: 'save', item: JSON.stringify(payload) }, 20000).then(function (r) {
       applyResp(r);
       saveBtn.disabled = false;
       closeEdit();
@@ -1515,7 +1581,7 @@
     }
     var id = edit.id;
     closeEdit();
-    jsonp({ action: 'delete', id: id }, 20000).then(function (r) {
+    request({ action: 'delete', id: id }, 20000).then(function (r) {
       applyResp(r);
       render();
       refreshAmtIfOpen();
