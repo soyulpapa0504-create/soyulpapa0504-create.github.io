@@ -72,7 +72,9 @@
      전환은 기존 계정 변경 로직(activeTabId·저장·렌더·맨 위 스크롤) 그대로 + 아주 짧은 좌우 슬라이드·토스트.
      v65: 서비스워커 자동 업데이트(controllerchange) 리로드로 PIN 화면에 튕기던 문제 수정 —
      PIN 입력 화면 중에는 자동 리로드를 보류하고, 이미 PIN 해제된 화면이면 sessionStorage 1회성 열쇠
-     (sw_keep_unlock · 15초 · 해시검증 · 읽자마자 삭제)로 리로드 뒤 PIN 화면 없이 이어서 연다(localStorage 미사용). */
+     (sw_keep_unlock · 15초 · 해시검증 · 읽자마자 삭제)로 리로드 뒤 PIN 화면 없이 이어서 연다(localStorage 미사용).
+     v66: 2027-01-01 배당 자동조사 반영 — DIV_FACTS만 갱신(커버드콜 90 · 다우존스 35 · SOL 185 · 인도 19 등
+     2026-12월 분배 기준일/지급일·hist·payDates). sw v66-r2-2027-01-01. */
   html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
@@ -770,7 +772,7 @@
     <header class="topbar">
       <div class="brand" id="topbar-left">
         <h1>연금 · 주식</h1>
-        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v65 · 2026-12-29</span></span>
+        <span class="sync-pill"><i class="sync-dot"></i><span id="saved-at">시세 자동연동 · 5분 주기 · v66 · 2027-01-01</span></span>
       </div>
       <div class="top-actions">
         <button type="button" class="pill-btn yellow" id="btn-open-div">
@@ -1310,7 +1312,7 @@ window.__bootPensionApp = function () {
   var heroGroup = "ALL";
   var selectedAccId = null;
   var holdValueMode = "eval";   /* v62: 계좌 상세 보유 종목 금액 표시 — 'eval'(평가금, 기본) | 'price'(현재가) */
-  var VERSION = "v65 · 2026-12-29";
+  var VERSION = "v66 · 2027-01-01";
   var syncText = "시세 자동연동 · 5분 주기 · " + VERSION;
 
   /* ---------- v54 · 폰 시스템 뒤로가기: 팝업 → 계좌 상세 → 메인 ----------
@@ -3615,6 +3617,7 @@ window.__bootPensionApp = function () {
   /* ================= v48 · 종목별 실제 배당 정보 =================
      출처: ETF CHECK(etfcheck.co.kr) · 한국예탁결제원 분배금 공시를 정리한 ETF ON / ETF쇼핑 / 월배
      조사 기준일 2026-12-15, 최근 1년 = 2025-12-15 ~ 2026-12-15 실제 지급분
+     v66(2027-01-01): 2026-12월 분배 반영 — lastEx/lastPay·hist.1·payDates.1 및 인도 Nifty50 지급월(1월 추가)·KIWOOM 미국우주데이터센터 첫 분배
      · 분기·월말·연말 배당: 실제 지급(입금)월 그대로 표시 (예: 1·4·7·10월 말 기준 → 2·5·8·11월 지급)
      · 월중 배당(매월 중순 지급): 사용자 규칙대로 다음 달로 묶어서 표시 (지급월 +1) */
   var DIV_FACTS =   {
@@ -3651,27 +3654,30 @@ window.__bootPensionApp = function () {
       "issuer": "삼성자산운용",
       "kind": "quarter",
       "payMonths": [
+        1,
         2,
         5,
         8,
         11
       ],
-      "monthsText": "2·5·8·11",
-      "note": "1·4·7·10월 말 기준 → 2·5·8·11월 지급",
-      "lastEx": "2026-10-30",
-      "lastPay": "2026-11-03",
-      "lastDps": 43,
+      "monthsText": "1·2·5·8·11",
+      "note": "1·4·7·10월 말 및 회계기간 종료일(12/30) 기준 → 2·5·8·11월 및 다음 해 1월 초 지급",
+      "lastEx": "2026-12-30",
+      "lastPay": "2027-01-04",
+      "lastDps": 19,
       "hist": {
         "2": 25,
         "5": 27,
         "8": 76,
-        "11": 43
+        "11": 43,
+        "1": 19
       },
       "payDates": {
         "2": "2026-02-03",
         "5": "2026-05-06",
         "8": "2026-08-04",
-        "11": "2026-11-03"
+        "11": "2026-11-03",
+        "1": "2027-01-04"
       }
     },
     "TIGER 미국나스닥채권혼합Fn": {
@@ -3806,11 +3812,11 @@ window.__bootPensionApp = function () {
       ],
       "monthsText": "1·2·3·4·5·6·7·8·9·10·11·12",
       "note": "매월 말 기준 → 다음 달 1~5일 지급",
-      "lastEx": "2026-11-30",
-      "lastPay": "2026-12-02",
+      "lastEx": "2026-12-30",
+      "lastPay": "2027-01-05",
       "lastDps": 103,
       "hist": {
-        "1": 78,
+        "1": 103,
         "2": 86,
         "3": 86,
         "4": 86,
@@ -3824,7 +3830,7 @@ window.__bootPensionApp = function () {
         "12": 103
       },
       "payDates": {
-        "1": "2026-01-05",
+        "1": "2027-01-05",
         "2": "2026-02-03",
         "3": "2026-03-04",
         "4": "2026-04-02",
@@ -3858,11 +3864,11 @@ window.__bootPensionApp = function () {
       ],
       "monthsText": "1·2·3·4·5·6·7·8·9·10·11·12",
       "note": "매월 말 기준 → 다음 달 1~5일 지급",
-      "lastEx": "2026-11-30",
-      "lastPay": "2026-12-02",
-      "lastDps": 30,
+      "lastEx": "2026-12-30",
+      "lastPay": "2027-01-04",
+      "lastDps": 35,
       "hist": {
-        "1": 40,
+        "1": 35,
         "2": 32,
         "3": 38,
         "4": 36,
@@ -3876,7 +3882,7 @@ window.__bootPensionApp = function () {
         "12": 30
       },
       "payDates": {
-        "1": "2026-01-05",
+        "1": "2027-01-04",
         "2": "2026-02-03",
         "3": "2026-03-04",
         "4": "2026-04-02",
@@ -3910,8 +3916,8 @@ window.__bootPensionApp = function () {
       ],
       "monthsText": "1·2·3·4·5·6·7·8·9·10·11·12",
       "note": "매월 말 기준 → 다음 달 1~5일 지급",
-      "lastEx": "2026-11-30",
-      "lastPay": "2026-12-02",
+      "lastEx": "2026-12-30",
+      "lastPay": "2027-01-05",
       "lastDps": 160,
       "hist": {
         "1": 160,
@@ -3928,7 +3934,7 @@ window.__bootPensionApp = function () {
         "12": 160
       },
       "payDates": {
-        "1": "2026-01-05",
+        "1": "2027-01-05",
         "2": "2026-02-03",
         "3": "2026-03-04",
         "4": "2026-04-02",
@@ -3962,11 +3968,11 @@ window.__bootPensionApp = function () {
       ],
       "monthsText": "1·2·3·4·5·6·7·8·9·10·11·12",
       "note": "매월 말 기준 → 다음 달 1~4일 지급",
-      "lastEx": "2026-11-30",
-      "lastPay": "2026-12-01",
-      "lastDps": 160,
+      "lastEx": "2026-12-30",
+      "lastPay": "2027-01-04",
+      "lastDps": 185,
       "hist": {
-        "1": 130,
+        "1": 185,
         "2": 145,
         "3": 120,
         "4": 130,
@@ -3980,7 +3986,7 @@ window.__bootPensionApp = function () {
         "12": 160
       },
       "payDates": {
-        "1": "2026-01-02",
+        "1": "2027-01-04",
         "2": "2026-02-02",
         "3": "2026-03-03",
         "4": "2026-04-01",
@@ -4066,11 +4072,11 @@ window.__bootPensionApp = function () {
       ],
       "monthsText": "1·2·3·4·5·6·7·8·9·10·11·12",
       "note": "매월 중순(15일) 기준 → 17~20일 지급 · 다음 달로 묶어 집계",
-      "lastEx": "2026-11-13",
-      "lastPay": "2026-11-17",
-      "lastDps": 92,
+      "lastEx": "2026-12-15",
+      "lastPay": "2026-12-17",
+      "lastDps": 90,
       "hist": {
-        "1": 98,
+        "1": 90,
         "2": 98,
         "3": 99,
         "4": 99,
@@ -4084,7 +4090,7 @@ window.__bootPensionApp = function () {
         "12": 92
       },
       "payDates": {
-        "1": "2025-12-17",
+        "1": "2026-12-17",
         "2": "2026-01-19",
         "3": "2026-02-20",
         "4": "2026-03-17",
@@ -4107,28 +4113,34 @@ window.__bootPensionApp = function () {
       ],
       "monthsText": "1",
       "note": "12월 말 기준 → 다음 해 1월 초 지급 (연 1회)",
-      "lastEx": "2025-12-30",
-      "lastPay": "2026-01-05",
+      "lastEx": "2026-12-30",
+      "lastPay": "2027-01-04",
       "lastDps": 1,
       "hist": {
         "1": 1
       },
       "payDates": {
-        "1": "2026-01-05"
+        "1": "2027-01-04"
       }
     },
     "KIWOOM 미국우주데이터센터": {
       "code": "0207Z0",
       "issuer": "키움투자자산운용",
-      "kind": "none",
-      "payMonths": [],
-      "monthsText": "",
-      "note": "분배금 지급 기록 없음 (무배당)",
-      "lastEx": "",
-      "lastPay": "",
-      "lastDps": 0,
-      "hist": {},
-      "payDates": {}
+      "kind": "year",
+      "payMonths": [
+        1
+      ],
+      "monthsText": "1",
+      "note": "12월 말 기준 → 다음 해 1월 초 지급 (연 1회, 2026-12-30 첫 분배)",
+      "lastEx": "2026-12-30",
+      "lastPay": "2027-01-05",
+      "lastDps": 7,
+      "hist": {
+        "1": 7
+      },
+      "payDates": {
+        "1": "2027-01-05"
+      }
     },
     "KODEX 금액티브": {
       "code": "0064K0",
@@ -4165,14 +4177,14 @@ window.__bootPensionApp = function () {
       ],
       "monthsText": "1",
       "note": "12월 말 기준 → 다음 해 1월 초 지급 (연 1회)",
-      "lastEx": "2025-12-30",
-      "lastPay": "2026-01-05",
+      "lastEx": "2026-12-30",
+      "lastPay": "2027-01-04",
       "lastDps": 1,
       "hist": {
         "1": 1
       },
       "payDates": {
-        "1": "2026-01-05"
+        "1": "2027-01-04"
       }
     },
     "KODEX 인도Nifty50": {
