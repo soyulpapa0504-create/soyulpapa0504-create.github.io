@@ -1295,7 +1295,7 @@
         var own = Math.max(0, Math.round(parts.total));
         shareEl.innerHTML = '공유 합산 <b>' + esc(fmtWonShort(used) + ' / ' + fmtWonShort(cap)) + '</b> · ' +
           esc(over ? ('초과 ' + fmtWonShort(-rem)) : ('남은 ' + fmtWonShort(rem))) +
-          ' <span class="muted">(내 사용 ' + esc(fmtWonShort(own)) + ')</span>';
+          ' <span class="muted">(내 충전 ' + esc(fmtWonShort(own)) + ')</span>';
         shareEl.classList.remove('hide');
       } else {
         shareEl.classList.add('hide');
