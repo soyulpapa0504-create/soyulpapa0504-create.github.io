@@ -129,7 +129,9 @@
      미래/기타 예상(미확정·이번 달 아님)=흰 바탕 + 파랑(#3182f6) 1.5px 점선 테두리 (divBarsHtml 에서 state 클래스 부여, 0원 달은 기존 zero 회색)
      · 그래프 카드 헤더 오른쪽 '예상' pill 배지·3색 범례 없음 → 각 막대 금액 바로 밑에 상태 1줄(확정=진회색 #2b3340 · 당월예상=예상 주황 #d97706 · 미래예상=예상 파랑 #3182f6), reservePx에 상태 라벨 높이 포함
      · 하단 요약 문구 교체(사용자 최종 확정) — 2줄 '2027년 1월 1일부터 1개월동안 / 총 28,228원 예상돼요' → 1줄 '2027년도 총배당금 0원'.
-       금액은 확정된 배당(d.isActualMonth === true 인 달)만 합산 — 읽기전용 스냅샷은 확정 기록이 없어 0원(확정 전에는 0원). */
+       금액은 확정된 배당(d.isActualMonth === true 인 달)만 합산 — 읽기전용 스냅샷은 확정 기록이 없어 0원(확정 전에는 0원).
+     v78: 홈 오른쪽 '총액' 아래 문구(#hero-total-diff)에서 괄호 수익률 '(±X.X%)' 제거 — '원금보다 -5,453,770원 감소했어요' (개인·연금·전체 3탭 모두). 종목 팝업 안 종목별 수익률은 그대로.
+     · 홈 한국어 띄어쓰기·맞춤법 교정 — '총배당금'→'총 배당금' · '예상배당은'→'예상 배당은' · '이번년도는'→'이번 연도는' · '이전달은'→'이번 달은'(이번 달) · '변동없어요'→'변동 없어요' · '어제보다 오늘하루'→'어제보다 오늘 하루' · '배당내역' 버튼→'배당 내역' · '읽기전용'→'읽기 전용' · '직접수정'→'직접 수정' */
   html { height: 100%; touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
@@ -514,8 +516,8 @@
   .period-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); }
   .period-card { background: #f7f8fa; border-radius: 13px; padding: 8px 4px 9px; min-width: 0; }
   .pc-k { font-size: 12px; font-weight: 700; color: var(--sub); white-space: nowrap; }
-  /* 오른쪽 일수익 카드 라벨 '어제보다 오늘하루' — 좁은 카드에서도 한 줄 유지(최대 크기) */
-  .pc-k.today { font-size: 12px; letter-spacing: -0.06em; }
+  /* 오른쪽 일수익 카드 라벨 '어제보다 오늘 하루' — 좁은 카드에서도 한 줄 유지(최대 크기) */
+  .pc-k.today { font-size: 11px; letter-spacing: -0.01em; }
   /* v70: 기간 카드 금액·증감 문구만 가운데 정렬(상단 회색 라벨 .pc-k는 왼쪽 정렬 유지) */
   .pc-v { margin-top: 3px; font-size: 15px; font-weight: 700; line-height: 1.3; word-break: keep-all; text-align: center; }
   @media (max-width: 380px) {
@@ -535,8 +537,8 @@
     .hero-diff .hero-pct { font-size: 12px; }
     .period-grid { gap: 4px; margin-top: 9px; padding-top: 8px; }
     .period-card { padding: 7px 3px 8px; }
-    .pc-k { font-size: 11.5px; }
-    .pc-k.today { font-size: 11.5px; letter-spacing: -0.06em; }
+    .pc-k { font-size: 11px; }
+    .pc-k.today { font-size: 11px; letter-spacing: -0.01em; }
     .pc-v { margin-top: 3px; font-size: 14px; line-height: 1.3; }
   }
 
@@ -993,7 +995,7 @@
       <div class="hero-cols">
         <div class="hero-col">
           <div class="hero-main num">
-            <span class="hero-label" id="hero-div-month">1월 <span class="hero-est">예상</span>배당은</span>
+            <span class="hero-label" id="hero-div-month">1월 <span class="hero-est">예상</span> 배당은</span>
             <span class="hero-amt-row"><span class="hero-amt" id="hero-div-amt">0원</span><span class="hero-div-suf">이에요</span></span>
           </div>
           <div class="hero-diff num" id="hero-div-diff">—</div>
@@ -1009,15 +1011,15 @@
 
       <div class="period-grid num">
         <div class="period-card">
-          <div class="pc-k">이번년도는</div>
+          <div class="pc-k">이번 연도는</div>
           <div class="pc-v" id="chg-ytd-val">—</div>
         </div>
         <div class="period-card">
-          <div class="pc-k">이전달은</div>
+          <div class="pc-k">이번 달은</div>
           <div class="pc-v" id="chg-mtd-val">—</div>
         </div>
         <div class="period-card">
-          <div class="pc-k today">어제보다 오늘하루</div>
+          <div class="pc-k today">어제보다 오늘 하루</div>
           <div class="pc-v" id="chg-today-val">—</div>
         </div>
       </div>
@@ -1067,7 +1069,7 @@
       </label>
     </div>
     <div style="text-align:right;margin:-2px 0 8px">
-      <button type="button" class="unlock-btn" id="btn-base-unlock">🔒 기준액 직접수정</button>
+      <button type="button" class="unlock-btn" id="btn-base-unlock">🔒 기준액 직접 수정</button>
     </div>
     <div class="row">
       <button type="button" class="pill-btn soft" id="base-cancel">취소</button>
@@ -1111,7 +1113,7 @@
         <input type="text" id="m-acc-group" placeholder="예: 그룹명" autocomplete="off">
       </label>
       <div class="full" style="text-align:left;margin:-2px 0 2px">
-        <button type="button" class="unlock-btn" id="btn-acc-prin-unlock">🔒 원금 직접수정</button>
+        <button type="button" class="unlock-btn" id="btn-acc-prin-unlock">🔒 원금 직접 수정</button>
       </div>
       <div class="full group-chips" id="m-acc-group-chips"></div>
       <label class="full">추가입금 (비중계산 합산)
@@ -1160,7 +1162,7 @@
       </label>
     </div>
     <div style="display:flex;justify-content:flex-end;margin-top:6px">
-      <button type="button" class="text-btn muted" id="hold-modal-unlock" style="font-size:12px">🔒 매입가·수량 직접수정</button>
+      <button type="button" class="text-btn muted" id="hold-modal-unlock" style="font-size:12px">🔒 매입가·수량 직접 수정</button>
     </div>
     <div class="row hold-apply-row" id="hold-apply-row" style="display:none">
       <button type="button" class="pill-btn primary" id="hold-apply-changes">수정 내용 적용</button>
@@ -1416,7 +1418,7 @@ window.__bootPensionViewApp = function () {
   /* ================= 읽기전용(공유) 모드 ================= */
   var READ_ONLY = true;
   var RO_BADGE = '<span class="ro-badge">읽기전용</span>';
-  var RO_MSG = "읽기전용 페이지예요. 조회만 할 수 있습니다.";
+  var RO_MSG = "읽기 전용 페이지예요. 조회만 할 수 있습니다.";
   var PRICE_SHEET_ID = "1Mo4WNiAH6sufH8JnqM9LWPh2N0ZzOx6ueprZVxQ-9JI";
   var EMBEDDED = {"version": 2, "activeTabId": "tab-mom-personal", "tabs": [{"id": "tab-mom-personal", "name": "개인", "inLabel": "전체 포함", "exLabel": "제외분 뺌", "exBadge": "제외", "bases": {"ytd": "24,546,230", "mtd": "24,546,230", "today": "24,736,595"}, "accounts": [{"id": "mom-4", "name": "개인", "memo": "별도 개인 계좌", "extra": "", "principal": "30,000,000", "openDate": "2026-07-03", "maturityDate": "", "noMaturity": true, "group": "개인", "holdings": [{"id": "m-4-1", "name": "TIGER 코리아TOP10", "target": "25", "current": "27,375", "buy": "40,749", "qty": "212", "prevClose": "27,965", "mtdBase": "27,375", "ytdBase": "27,375"}, {"id": "m-4-2", "name": "KODEX 미국나스닥100", "target": "35", "current": "24,590", "buy": "29,862", "qty": "359", "prevClose": "24,645", "mtdBase": "24,590", "ytdBase": "24,590"}, {"id": "m-4-3", "name": "ACE 금현물", "target": "10", "current": "21,350", "buy": "28,363", "qty": "108", "prevClose": "21,645", "mtdBase": "21,350", "ytdBase": "21,350"}, {"id": "m-4-4", "name": "SOL CD금리&머니마켓액티브", "target": "30", "current": "50,060", "buy": "50,124", "qty": "152", "prevClose": "50,150", "mtdBase": "50,060", "ytdBase": "50,060"}]}], "monthly": [{"ym": "2026-07", "eval": "27,841,473", "sub": "추정", "profit": "-2,158,527 (-7.2%)", "dividend": "19,760"}, {"ym": "2026-08", "eval": "27,931,188", "sub": "추정", "profit": "+89,715 (+0.3%)", "dividend": "69,097"}, {"ym": "2026-09", "eval": "28,090,061", "sub": "추정", "profit": "+158,873 (+0.6%)", "dividend": "24,320"}, {"ym": "2026-10", "eval": "25,828,815", "sub": "추정", "profit": "-2,261,246 (-8.0%)", "dividend": "21,280"}, {"ym": "2026-11", "eval": "24,248,375", "sub": "추정", "profit": "-1,580,440 (-6.1%)", "dividend": "91,785"}, {"ym": "2026-12", "eval": "24,546,230", "sub": "추정", "profit": "+297,855 (+1.2%)", "dividend": "24,320"}], "dividends": [], "divMeta": {"ACE 금현물": {"dps": 1, "months": [1], "timing": "end", "kind": "year", "hist": {"1": 1}, "baseDps": 1, "code": "411060"}, "SOL CD금리&머니마켓액티브": {"dps": 185, "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "timing": "end", "kind": "monthEnd", "hist": {"1": 185, "2": 145, "3": 120, "4": 130, "5": 145, "6": 125, "7": 130, "8": 140, "9": 160, "10": 140, "11": 160, "12": 160}, "baseDps": 185, "code": "497880"}, "TIGER 코리아TOP10": {"dps": 198, "months": [2, 5, 8, 11], "timing": "end", "kind": "quarter", "hist": {"2": 52, "5": 130, "8": 85, "11": 198}, "baseDps": 198, "code": "292150"}, "KODEX 미국나스닥100": {"dps": 71, "months": [2, 5, 8, 11], "timing": "end", "kind": "quarter", "hist": {"2": 68, "5": 68, "8": 83, "11": 71}, "baseDps": 71, "code": "379810"}}}, {"id": "tab-mom-pension", "name": "연금", "inLabel": "전체 포함", "exLabel": "제외분 뺌", "exBadge": "제외", "bases": {"ytd": "178,789,335", "mtd": "178,789,335", "today": "178,680,385"}, "accounts": [{"id": "acc-1", "name": "통합", "memo": "개인 [연금] · 연금 · ISA 통합", "extra": "312,589", "principal": "137,150,000", "openDate": "2024-01-01", "maturityDate": "2027-02-02", "noMaturity": false, "group": "연금", "holdings": [{"id": "h-1-1", "name": "PLUS 고배당주", "target": "15", "current": "21,805", "buy": "20,584", "qty": "1,242", "prevClose": "21,900", "mtdBase": "21,805", "ytdBase": "21,805", "costBasis": "25565810"}, {"id": "h-1-2", "name": "ACE 금현물", "target": "10", "current": "21,350", "buy": "27,463", "qty": "773", "prevClose": "21,645", "mtdBase": "21,350", "ytdBase": "21,350", "costBasis": "21229077"}, {"id": "h-1-3", "name": "KODEX 미국배당커버드콜액티브", "target": "10", "current": "11,400", "buy": "11,732", "qty": "1,523", "prevClose": "11,385", "mtdBase": "11,400", "ytdBase": "11,400", "costBasis": "17868590"}, {"id": "h-1-4", "name": "TIGER 미국배당다우존스", "target": "48", "current": "14,850", "buy": "13,023", "qty": "5,692", "prevClose": "14,765", "mtdBase": "14,850", "ytdBase": "14,850", "costBasis": "74124628"}, {"id": "h-1-5", "name": "RISE 200위클리커버드콜", "target": "10", "current": "8,935", "buy": "10,293", "qty": "1,872", "prevClose": "8,995", "mtdBase": "8,935", "ytdBase": "8,935", "costBasis": "19267724"}, {"id": "h-1-6", "name": "SOL CD금리&머니마켓액티브", "target": "0", "current": "50,060", "buy": "50,042", "qty": "28", "prevClose": "50,150", "mtdBase": "50,060", "ytdBase": "50,060", "costBasis": "1401176"}, {"id": "h-1-7", "name": "KODEX 인도 Nifty50", "target": "10", "current": "12,025", "buy": "12,358", "qty": "1,263", "prevClose": "11,975", "mtdBase": "12,025", "ytdBase": "12,025", "costBasis": "15608545"}]}], "monthly": [{"ym": "2025-01", "eval": "137,150,000", "sub": "", "profit": "", "dividend": ""}, {"ym": "2025-02", "eval": "137,150,000", "sub": "", "profit": "", "dividend": ""}, {"ym": "2025-03", "eval": "130,000,000", "sub": "", "profit": "", "dividend": "933,571"}, {"ym": "2025-04", "eval": "134,808,980", "sub": "", "profit": "-1,274,591 (-1.0%)", "dividend": "1,013,673"}, {"ym": "2025-05", "eval": "135,924,360", "sub": "", "profit": "-1,898,293 (-1.4%)", "dividend": "971,086"}, {"ym": "2025-06", "eval": "135,150,000", "sub": "", "profit": "-1,745,446 (-1.3%)", "dividend": "949,824"}, {"ym": "2025-07", "eval": "144,083,495", "sub": "", "profit": "+7,983,671 (+5.9%)", "dividend": "959,268"}, {"ym": "2025-08", "eval": "147,392,095", "sub": "", "profit": "+2,349,332 (+1.6%)", "dividend": "953,916"}, {"ym": "2025-09", "eval": "153,010,750", "sub": "", "profit": "+4,664,739 (+3.2%)", "dividend": "938,438"}, {"ym": "2025-10", "eval": "156,904,540", "sub": "", "profit": "+2,955,352 (+1.9%)", "dividend": "698,074"}, {"ym": "2025-11", "eval": "163,307,920", "sub": "", "profit": "+5,705,306 (+3.7%)", "dividend": "603,924"}, {"ym": "2025-12", "eval": "165,155,115", "sub": "", "profit": "+1,243,271 (+0.8%)", "dividend": "769,794"}, {"ym": "2026-01", "eval": "178,883,630", "sub": "", "profit": "+12,958,721 (+7.9%)", "dividend": "856,800"}, {"ym": "2026-02", "eval": "191,401,965", "sub": "", "profit": "+11,661,535 (+6.6%)", "dividend": "647,783"}, {"ym": "2026-03", "eval": "186,182,110", "sub": "", "profit": "-5,867,638 (-3.1%)", "dividend": "888,903"}, {"ym": "2026-04", "eval": "193,366,060", "sub": "", "profit": "+6,295,047 (+3.4%)", "dividend": "876,172"}, {"ym": "2026-05", "eval": "201,987,515", "sub": "", "profit": "+7,745,283 (+4.0%)", "dividend": "926,812"}, {"ym": "2026-06", "eval": "200,157,155", "sub": "", "profit": "-2,757,172 (-1.4%)", "dividend": "842,337"}, {"ym": "2026-07", "eval": "189,718,435", "sub": "", "profit": "-11,281,057 (-5.7%)", "dividend": "922,861"}, {"ym": "2026-08", "eval": "192,186,950", "sub": "", "profit": "+1,545,654 (+0.8%)", "dividend": "936,523"}, {"ym": "2026-09", "eval": "183,464,580", "sub": "", "profit": "-9,658,893 (-5.1%)", "dividend": "851,235"}, {"ym": "2026-10", "eval": "183,714,830", "sub": "", "profit": "-600,985 (-0.3%)", "dividend": "897,202"}, {"ym": "2026-11", "eval": "179,502,375", "sub": "", "profit": "-5,109,657 (-2.8%)", "dividend": "817,285"}, {"ym": "2026-12", "eval": "176,573,450", "sub": "", "profit": "-3,746,210 (-2.1%)", "dividend": "735,562"}], "dividends": [], "divMeta": {"PLUS 고배당주": {"dps": 103, "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "timing": "end", "kind": "monthEnd", "hist": {"1": 103, "2": 86, "3": 86, "4": 86, "5": 86, "6": 86, "7": 86, "8": 103, "9": 103, "10": 103, "11": 103, "12": 103}, "baseDps": 103, "code": "161510"}, "ACE 금현물": {"dps": 1, "months": [1], "timing": "end", "kind": "year", "hist": {"1": 1}, "baseDps": 1, "code": "411060"}, "KODEX 미국배당커버드콜액티브": {"dps": 90, "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "timing": "mid", "kind": "mid", "hist": {"1": 90, "2": 98, "3": 99, "4": 99, "5": 99, "6": 100, "7": 101, "8": 103, "9": 102, "10": 96, "11": 94, "12": 92}, "baseDps": 90, "code": "441640"}, "TIGER 미국배당다우존스": {"dps": 35, "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "timing": "end", "kind": "monthEnd", "hist": {"1": 35, "2": 32, "3": 38, "4": 36, "5": 33, "6": 36, "7": 45, "8": 37, "9": 30, "10": 39, "11": 35, "12": 30}, "baseDps": 35, "code": "458730"}, "RISE 200위클리커버드콜": {"dps": 160, "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "timing": "end", "kind": "monthEnd", "hist": {"1": 160, "2": 180, "3": 200, "4": 210, "5": 237, "6": 265, "7": 280, "8": 235, "9": 240, "10": 240, "11": 200, "12": 160}, "baseDps": 160, "code": "475720"}, "SOL CD금리&머니마켓액티브": {"dps": 185, "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "timing": "end", "kind": "monthEnd", "hist": {"1": 185, "2": 145, "3": 120, "4": 130, "5": 145, "6": 125, "7": 130, "8": 140, "9": 160, "10": 140, "11": 160, "12": 160}, "baseDps": 185, "code": "497880"}, "KODEX 인도 Nifty50": {"dps": 19, "months": [1, 2, 5, 8, 11], "timing": "end", "kind": "quarter", "hist": {"1": 19, "2": 25, "5": 27, "8": 76, "11": 43}, "baseDps": 19, "code": "453810"}}}, {"id": "tab-mom-all", "name": "전체", "inLabel": "전체 포함", "exLabel": "제외분 뺌", "exBadge": "제외", "bases": {"ytd": "203,335,565", "mtd": "203,335,565", "today": "203,416,980"}, "accounts": [{"id": "acc-all", "name": "통합", "memo": "개인 [연금] · 연금 · ISA · 개인 통합", "extra": "312,589", "principal": "167,150,000", "openDate": "2024-01-01", "maturityDate": "2027-02-02", "noMaturity": false, "group": "연금", "holdings": [{"id": "h-1-1", "name": "PLUS 고배당주", "target": "15", "current": "21,805", "buy": "20,584", "qty": "1,242", "prevClose": "21,900", "mtdBase": "21,805", "ytdBase": "21,805", "costBasis": "25565810"}, {"id": "h-1-2", "name": "ACE 금현물", "target": "10", "current": "21,350", "buy": "27,574", "qty": "881", "prevClose": "21,645", "mtdBase": "21,350", "ytdBase": "21,350", "costBasis": "24292281"}, {"id": "h-1-3", "name": "KODEX 미국배당커버드콜액티브", "target": "10", "current": "11,400", "buy": "11,732", "qty": "1,523", "prevClose": "11,385", "mtdBase": "11,400", "ytdBase": "11,400", "costBasis": "17868590"}, {"id": "h-1-4", "name": "TIGER 미국배당다우존스", "target": "48", "current": "14,850", "buy": "13,023", "qty": "5,692", "prevClose": "14,765", "mtdBase": "14,850", "ytdBase": "14,850", "costBasis": "74124628"}, {"id": "h-1-5", "name": "RISE 200위클리커버드콜", "target": "10", "current": "8,935", "buy": "10,293", "qty": "1,872", "prevClose": "8,995", "mtdBase": "8,935", "ytdBase": "8,935", "costBasis": "19267724"}, {"id": "h-1-6", "name": "SOL CD금리&머니마켓액티브", "target": "25", "current": "50,060", "buy": "50,111", "qty": "180", "prevClose": "50,150", "mtdBase": "50,060", "ytdBase": "50,060", "costBasis": "9020024"}, {"id": "h-1-7", "name": "KODEX 인도 Nifty50", "target": "10", "current": "12,025", "buy": "12,358", "qty": "1,263", "prevClose": "11,975", "mtdBase": "12,025", "ytdBase": "12,025", "costBasis": "15608545"}, {"id": "h-1-8", "name": "TIGER 코리아TOP10", "target": "25", "current": "27,375", "buy": "40,749", "qty": "212", "prevClose": "27,965", "mtdBase": "27,375", "ytdBase": "27,375", "costBasis": "8638788"}, {"id": "h-1-9", "name": "KODEX 미국나스닥100", "target": "35", "current": "24,590", "buy": "29,862", "qty": "359", "prevClose": "24,645", "mtdBase": "24,590", "ytdBase": "24,590", "costBasis": "10720458"}]}], "monthly": [{"ym": "2025-01", "eval": "137,150,000", "sub": "", "profit": "", "dividend": ""}, {"ym": "2025-02", "eval": "137,150,000", "sub": "", "profit": "", "dividend": ""}, {"ym": "2025-03", "eval": "130,000,000", "sub": "", "profit": "", "dividend": "933,571"}, {"ym": "2025-04", "eval": "134,808,980", "sub": "", "profit": "-1,274,591 (-1.0%)", "dividend": "1,013,673"}, {"ym": "2025-05", "eval": "135,924,360", "sub": "", "profit": "-1,898,293 (-1.4%)", "dividend": "971,086"}, {"ym": "2025-06", "eval": "135,150,000", "sub": "", "profit": "-1,745,446 (-1.3%)", "dividend": "949,824"}, {"ym": "2025-07", "eval": "144,083,495", "sub": "", "profit": "+7,983,671 (+5.9%)", "dividend": "959,268"}, {"ym": "2025-08", "eval": "147,392,095", "sub": "", "profit": "+2,349,332 (+1.6%)", "dividend": "953,916"}, {"ym": "2025-09", "eval": "153,010,750", "sub": "", "profit": "+4,664,739 (+3.2%)", "dividend": "938,438"}, {"ym": "2025-10", "eval": "156,904,540", "sub": "", "profit": "+2,955,352 (+1.9%)", "dividend": "698,074"}, {"ym": "2025-11", "eval": "163,307,920", "sub": "", "profit": "+5,705,306 (+3.7%)", "dividend": "603,924"}, {"ym": "2025-12", "eval": "165,155,115", "sub": "", "profit": "+1,243,271 (+0.8%)", "dividend": "769,794"}, {"ym": "2026-01", "eval": "178,883,630", "sub": "", "profit": "+12,958,721 (+7.9%)", "dividend": "856,800"}, {"ym": "2026-02", "eval": "191,401,965", "sub": "", "profit": "+11,661,535 (+6.6%)", "dividend": "647,783"}, {"ym": "2026-03", "eval": "186,182,110", "sub": "", "profit": "-5,867,638 (-3.1%)", "dividend": "888,903"}, {"ym": "2026-04", "eval": "193,366,060", "sub": "", "profit": "+6,295,047 (+3.4%)", "dividend": "876,172"}, {"ym": "2026-05", "eval": "201,987,515", "sub": "", "profit": "+7,745,283 (+4.0%)", "dividend": "926,812"}, {"ym": "2026-06", "eval": "200,157,155", "sub": "", "profit": "-2,757,172 (-1.4%)", "dividend": "842,337"}, {"ym": "2026-07", "eval": "217,559,908", "sub": "", "profit": "+17,402,753 (+8.7%)", "dividend": "942,621"}, {"ym": "2026-08", "eval": "220,118,138", "sub": "", "profit": "+2,558,230 (+1.2%)", "dividend": "1,005,620"}, {"ym": "2026-09", "eval": "211,554,641", "sub": "", "profit": "-8,563,497 (-3.9%)", "dividend": "875,555"}, {"ym": "2026-10", "eval": "209,543,645", "sub": "", "profit": "-2,010,996 (-1.0%)", "dividend": "918,482"}, {"ym": "2026-11", "eval": "203,750,750", "sub": "", "profit": "-5,792,895 (-2.8%)", "dividend": "909,070"}, {"ym": "2026-12", "eval": "201,119,680", "sub": "", "profit": "-2,631,070 (-1.3%)", "dividend": "759,882"}], "dividends": [], "divMeta": {"PLUS 고배당주": {"dps": 103, "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "timing": "end", "kind": "monthEnd", "hist": {"1": 103, "2": 86, "3": 86, "4": 86, "5": 86, "6": 86, "7": 86, "8": 103, "9": 103, "10": 103, "11": 103, "12": 103}, "baseDps": 103, "code": "161510"}, "ACE 금현물": {"dps": 1, "months": [1], "timing": "end", "kind": "year", "hist": {"1": 1}, "baseDps": 1, "code": "411060"}, "KODEX 미국배당커버드콜액티브": {"dps": 90, "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "timing": "mid", "kind": "mid", "hist": {"1": 90, "2": 98, "3": 99, "4": 99, "5": 99, "6": 100, "7": 101, "8": 103, "9": 102, "10": 96, "11": 94, "12": 92}, "baseDps": 90, "code": "441640"}, "TIGER 미국배당다우존스": {"dps": 35, "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "timing": "end", "kind": "monthEnd", "hist": {"1": 35, "2": 32, "3": 38, "4": 36, "5": 33, "6": 36, "7": 45, "8": 37, "9": 30, "10": 39, "11": 35, "12": 30}, "baseDps": 35, "code": "458730"}, "RISE 200위클리커버드콜": {"dps": 160, "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "timing": "end", "kind": "monthEnd", "hist": {"1": 160, "2": 180, "3": 200, "4": 210, "5": 237, "6": 265, "7": 280, "8": 235, "9": 240, "10": 240, "11": 200, "12": 160}, "baseDps": 160, "code": "475720"}, "SOL CD금리&머니마켓액티브": {"dps": 185, "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "timing": "end", "kind": "monthEnd", "hist": {"1": 185, "2": 145, "3": 120, "4": 130, "5": 145, "6": 125, "7": 130, "8": 140, "9": 160, "10": 140, "11": 160, "12": 160}, "baseDps": 185, "code": "497880"}, "KODEX 인도 Nifty50": {"dps": 19, "months": [1, 2, 5, 8, 11], "timing": "end", "kind": "quarter", "hist": {"1": 19, "2": 25, "5": 27, "8": 76, "11": 43}, "baseDps": 19, "code": "453810"}, "TIGER 코리아TOP10": {"dps": 198, "months": [2, 5, 8, 11], "timing": "end", "kind": "quarter", "hist": {"2": 52, "5": 130, "8": 85, "11": 198}, "baseDps": 198, "code": "292150"}, "KODEX 미국나스닥100": {"dps": 71, "months": [2, 5, 8, 11], "timing": "end", "kind": "quarter", "hist": {"2": 68, "5": 68, "8": 83, "11": 71}, "baseDps": 71, "code": "379810"}}}]};
 
@@ -1440,7 +1442,7 @@ window.__bootPensionViewApp = function () {
 
   var heroGroup = "ALL";
   var selectedAccId = null;
-  var VERSION = "v77 · 2027-01-02";
+  var VERSION = "v78 · 2027-01-02";
   var syncText = "시세 자동연동 · 5분 주기 · " + VERSION;
 
   /* ---------- v54 · 폰 시스템 뒤로가기: 팝업 → 계좌 상세 → 메인 ----------
@@ -1918,7 +1920,7 @@ window.__bootPensionViewApp = function () {
     var divCur = holdMonthly[curM - 1];
     var divPrev = holdMonthly[prevM - 1];
     /* v74: 읽기전용 페이지의 월 배당은 보유수량×직전 주당분배금 기반 예상치 → '예상' 표시 */
-    document.getElementById("hero-div-month").innerHTML = curM + "월 <span class=\"hero-est\">예상</span>배당은";
+    document.getElementById("hero-div-month").innerHTML = curM + "월 <span class=\"hero-est\">예상</span> 배당은";
     document.getElementById("hero-div-amt").textContent = fmt(divCur) + "원";
     var dEl = document.getElementById("hero-div-diff");
     var dPh = chgPhrase(divCur - divPrev, "증가했어요", "감소했어요", "전달과 같아요");
@@ -1930,12 +1932,12 @@ window.__bootPensionViewApp = function () {
     var tEl = document.getElementById("hero-total-diff");
     if (anyEval && anyCost && cost !== 0) {
       var tDiff = total - cost;
-      var tRate = tDiff / cost * 100;
       var tPh = chgPhrase(tDiff, "증가했어요", "감소했어요", "원금과 같아요");
+      /* v78: 괄호 수익률(±X.X%) 제거 — '원금보다 ±N원 증감했어요'만 표시 */
       if (tPh.sign === "zero") {
         tEl.textContent = tPh.txt;
       } else {
-        tEl.innerHTML = "원금보다 " + tPh.txt + ' <span class="hero-pct">(' + fmtPct(tRate) + ')</span>';
+        tEl.textContent = "원금보다 " + tPh.txt;
       }
       tEl.className = "hero-diff num " + tPh.sign;
     } else {
@@ -1951,7 +1953,7 @@ window.__bootPensionViewApp = function () {
         var diff = total - baseAmt;
         var r = Math.round(diff);
         if (r === 0) {
-          vEl.innerHTML = "0원<br>변동없어요"; vEl.className = "pc-v zero";
+          vEl.innerHTML = "0원<br>변동 없어요"; vEl.className = "pc-v zero";
         } else {
           vEl.textContent = (r > 0 ? "+" : "-") + fmt(Math.abs(r)) + "원 " + (r > 0 ? "증가했어요" : "감소했어요");
           vEl.className = "pc-v " + (r > 0 ? "pos" : "neg");
@@ -2120,7 +2122,7 @@ window.__bootPensionViewApp = function () {
     '<section class="card hold-actions-card" data-account="' + esc(acc.id) + '">' +
       '<div class="hold-big-btns">' +
         '<button type="button" class="hold-big-btn div" id="btn-div-history" data-action="open-div-history">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="7" rx="7" ry="3" fill="#ffd43b"/><path d="M5 7v4c0 1.66 3.13 3 7 3s7-1.34 7-3V7"/><path d="M5 12v4c0 1.66 3.13 3 7 3s7-1.34 7-3v-4"/></svg>배당내역' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="7" rx="7" ry="3" fill="#ffd43b"/><path d="M5 7v4c0 1.66 3.13 3 7 3s7-1.34 7-3V7"/><path d="M5 12v4c0 1.66 3.13 3 7 3s7-1.34 7-3v-4"/></svg>배당 내역' +
         '</button>' +
         '<button type="button" class="hold-big-btn mon" id="btn-holdings" data-action="open-holdings">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>종목' +
@@ -2284,7 +2286,7 @@ window.__bootPensionViewApp = function () {
       el.classList.toggle("ro", locked);
     });
     var ub = document.getElementById("btn-base-unlock");
-    ub.textContent = locked ? "🔒 기준액 직접수정" : "🔓 직접수정 가능";
+    ub.textContent = locked ? "🔒 기준액 직접 수정" : "🔓 직접 수정 가능";
     ub.classList.toggle("unlocked", !locked);
   }
   var btnOpenBase = document.getElementById("btn-open-base");
@@ -2329,7 +2331,7 @@ window.__bootPensionViewApp = function () {
     el.readOnly = locked;
     el.classList.toggle("ro", locked);
     var ub = document.getElementById("btn-acc-prin-unlock");
-    ub.textContent = locked ? "🔒 원금 직접수정" : "🔓 원금 수정 가능";
+    ub.textContent = locked ? "🔒 원금 직접 수정" : "🔓 원금 수정 가능";
     ub.classList.toggle("unlocked", !locked);
   }
   document.getElementById("btn-acc-prin-unlock").addEventListener("click", function () {
@@ -2447,10 +2449,10 @@ window.__bootPensionViewApp = function () {
     if (unlocked) {
       mHoldBuy.removeAttribute("readonly"); mHoldQty.removeAttribute("readonly");
       mHoldBuy.tabIndex = 0; mHoldQty.tabIndex = 0;
-      mHoldUnlockBtn.textContent = "🔓 직접수정 잠그기";
+      mHoldUnlockBtn.textContent = "🔓 직접 수정 잠그기";
     } else {
       mHoldBuy.tabIndex = -1; mHoldQty.tabIndex = -1;
-      mHoldUnlockBtn.textContent = "🔒 매입가·수량 직접수정";
+      mHoldUnlockBtn.textContent = "🔒 매입가·수량 직접 수정";
     }
   }
   /* v61: 비중제외 체크 — 켜면 목표비중 0으로 비활성화(회색), 끄면 다시 입력 가능 */
@@ -3890,7 +3892,7 @@ window.__bootPensionViewApp = function () {
       for (var mi = 0; mi < 12; mi++) {
         if (d.isActualMonth[mi]) confirmedSum += d.monthlySum[mi] || 0;
       }
-      sumEl.innerHTML = curYr + "년도 총배당금 <b>" + fmt(Math.round(confirmedSum)) + "원</b>";
+      sumEl.innerHTML = curYr + "년도 총 배당금 <b>" + fmt(Math.round(confirmedSum)) + "원</b>";
     }
   }
   try {
