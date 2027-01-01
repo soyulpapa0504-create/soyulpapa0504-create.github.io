@@ -123,7 +123,8 @@
      · 요약 문구 2줄: '{연도}년 1월 1일부터 {M}개월동안' / '총 {SUM}원 예상돼요'
      · 히어로 왼쪽 라벨: '{M}월 예상배당은' ('예상'만 주황 강조, 줄 높이 그대로)
      v75: '1년동안' 카드의 투자기간 1년 미만 원금 대체(v66) 제거 — 개인·연금·전체 3탭 모두 작년 말 종가(tab.bases.ytd) 기준
-     v76: 기간 카드 라벨 변경 — '1년동안' → '이번년도는', '한달동안' → '이전달은' ('어제보다 오늘하루' 유지, 로직·수치 불변) */
+     v76: 기간 카드 라벨 변경 — '1년동안' → '이번년도는', '한달동안' → '이전달은' ('어제보다 오늘하루' 유지, 로직·수치 불변)
+     · 기간 카드 3개(chg-ytd-val·chg-mtd-val·chg-today-val) 변동 없음(r===0) 표시: '변동 없어요' 1줄 → '0원'<br>'변동없어요' 2줄 */
   html { height: 100%; touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
@@ -1936,7 +1937,7 @@ window.__bootPensionViewApp = function () {
         var diff = total - baseAmt;
         var r = Math.round(diff);
         if (r === 0) {
-          vEl.textContent = "변동 없어요"; vEl.className = "pc-v zero";
+          vEl.innerHTML = "0원<br>변동없어요"; vEl.className = "pc-v zero";
         } else {
           vEl.textContent = (r > 0 ? "+" : "-") + fmt(Math.abs(r)) + "원 " + (r > 0 ? "증가했어요" : "감소했어요");
           vEl.className = "pc-v " + (r > 0 ? "pos" : "neg");
