@@ -124,7 +124,12 @@
      · 히어로 왼쪽 라벨: '{M}월 예상배당은' ('예상'만 주황 강조, 줄 높이 그대로)
      v75: '1년동안' 카드의 투자기간 1년 미만 원금 대체(v66) 제거 — 개인·연금·전체 3탭 모두 작년 말 종가(tab.bases.ytd) 기준
      v76: 기간 카드 라벨 변경 — '1년동안' → '이번년도는', '한달동안' → '이전달은' ('어제보다 오늘하루' 유지, 로직·수치 불변)
-     · 기간 카드 3개(chg-ytd-val·chg-mtd-val·chg-today-val) 변동 없음(r===0) 표시: '변동 없어요' 1줄 → '0원'<br>'변동없어요' 2줄 */
+     · 기간 카드 3개(chg-ytd-val·chg-mtd-val·chg-today-val) 변동 없음(r===0) 표시: '변동 없어요' 1줄 → '0원'<br>'변동없어요' 2줄
+     v77: 12개월 배당 막대 3상태 색 구분 — 확정(실제 배당 기록 있는 달)=검정 #2b3340 · 당월 예상(이번 달, 미확정)=노랑 #f59f00 ·
+     미래/기타 예상(미확정·이번 달 아님)=흰 바탕 + 파랑(#3182f6) 1.5px 점선 테두리 (divBarsHtml 에서 state 클래스 부여, 0원 달은 기존 zero 회색)
+     · 그래프 카드 헤더 오른쪽 '예상' pill 배지·3색 범례 없음 → 각 막대 금액 바로 밑에 상태 1줄(확정=진회색 #2b3340 · 당월예상=예상 주황 #d97706 · 미래예상=예상 파랑 #3182f6), reservePx에 상태 라벨 높이 포함
+     · 하단 요약 문구 교체(사용자 최종 확정) — 2줄 '2027년 1월 1일부터 1개월동안 / 총 28,228원 예상돼요' → 1줄 '2027년도 총배당금 0원'.
+       금액은 확정된 배당(d.isActualMonth === true 인 달)만 합산 — 읽기전용 스냅샷은 확정 기록이 없어 0원(확정 전에는 0원). */
   html { height: 100%; touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
@@ -258,9 +263,12 @@
   .div-bars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; height: 140px; padding-top: 22px; }
   .div-bar-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
   .div-bar-val { font-size: 9px; font-weight: 700; color: var(--sub); margin-bottom: 3px; white-space: nowrap; letter-spacing: -0.03em; }
-  .div-bar-rect { width: 100%; max-width: 22px; border-radius: 4px 4px 2px 2px; background: #333d4b; min-height: 3px; transition: height .2s; }
-  .div-bar-rect.cur { background: #f59f00; }
-  .div-bar-rect.zero { background: #e5e8eb; }
+  /* v77: 막대 3상태 — 확정(검정) · 당월 예상(노랑) · 미래/기타 예상(흰 바탕 + 파랑 점선) */
+  .div-bar-rect { width: 100%; max-width: 22px; border-radius: 4px 4px 2px 2px; background: #2b3340; border: none; box-sizing: border-box; min-height: 3px; transition: height .2s; }
+  .div-bar-rect.actual { background: #2b3340; border: none; }
+  .div-bar-rect.cur { background: #f59f00; border: none; }
+  .div-bar-rect.forecast { background: #ffffff; border: 1.5px dashed #3182f6; min-height: 6px; }
+  .div-bar-rect.zero { background: #e5e8eb; border: none; min-height: 4px; }
   .div-bar-lbl { font-size: 10px; color: var(--sub); margin-top: 5px; font-weight: 600; white-space: nowrap; }
   .div-stack-bar { display: flex; height: 9px; border-radius: 999px; overflow: hidden; background: #f2f4f6; margin: 12px 0 8px; }
   .div-stack-legend { display: flex; flex-wrap: wrap; gap: 7px 11px; font-size: 13px; color: var(--sub); font-weight: 600; }
@@ -272,6 +280,7 @@
   #div-modal .div-bars-wrap { padding: 12px 8px 10px; margin-bottom: 8px; }
   #div-modal .div-bars { height: 164px; padding-top: 0; gap: 2px; }
   #div-modal .div-bar-val { font-size: 11px; letter-spacing: -0.05em; margin-bottom: 4px; }
+  #div-modal .div-bar-state { font-size: 10.5px; margin-bottom: 3px; }
   #div-modal .div-bar-lbl { font-size: 12px; margin-top: 5px; letter-spacing: -0.03em; }
   #div-modal .div-bar-rect { max-width: 26px; }
   #div-modal .div-stack-bar { margin: 10px 0 8px; }
@@ -282,6 +291,7 @@
     #div-modal #div-forecast-total { font-size: 21px; }
     #div-modal .div-bars { height: 158px; }
     #div-modal .div-bar-val { font-size: 10.5px; margin-bottom: 3px; }
+    #div-modal .div-bar-state { font-size: 9.5px; letter-spacing: -0.05em; }
     #div-modal .div-bar-lbl { font-size: 10.5px; margin-top: 5px; }
     #div-modal .div-bar-rect { max-width: 22px; }
     #div-modal .div-stack-bar { margin: 9px 0 7px; }
@@ -442,20 +452,25 @@
     display: flex; flex-direction: column;
     overflow: hidden;
   }
-  /* v74: 그래프 카드 헤더 — '{연도}년 월별 배당' + '예상' 배지 (한 줄, flex:0 0 auto 로 막대 영역만 줄어든다) */
+  /* v74: 그래프 카드 헤더 — '{연도}년 월별 배당' 한 줄, flex:0 0 auto 로 막대 영역만 줄어든다)
+     v77: 오른쪽 '예상' 배지·3색 범례 제거 — 상태(예상/확정)는 각 막대 금액 바로 밑에 직접 표시 */
   #home-div-card .home-div-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    display: flex; align-items: center; justify-content: flex-start; gap: 6px; flex-wrap: nowrap;
     flex: 0 0 auto; margin-bottom: 6px; padding: 0 2px;
   }
   .home-div-title {
     font-size: 13.5px; font-weight: 800; color: var(--text);
-    letter-spacing: -0.03em; line-height: 1.2; white-space: nowrap;
+    letter-spacing: -0.03em; line-height: 1.2; white-space: nowrap; min-width: 0;
   }
-  .home-div-badge {
-    flex: 0 0 auto; display: inline-block; padding: 2px 8px; border-radius: 999px;
-    background: #fff4e6; color: #d97706;
-    font-size: 11px; font-weight: 800; line-height: 1.25; letter-spacing: 0.01em; white-space: nowrap;
+  /* v77: 막대 금액 바로 밑 1줄 상태 라벨(예상/확정) — 360px에서도 옆 막대와 안 겹치게 9px·nowrap */
+  .div-bar-state {
+    font-size: 9px; font-weight: 800; line-height: 1.1; margin-bottom: 2px;
+    white-space: nowrap; letter-spacing: -0.04em; text-align: center;
   }
+  .div-bar-state.actual { color: #2b3340; }
+  .div-bar-state.cur { color: #d97706; }
+  .div-bar-state.forecast { color: #3182f6; }
+  .div-bar-state.zero { color: var(--sub); }
   /* v74: 히어로 라벨 안 '예상' 강조 — 같은 글씨 크기라 줄 높이 변화 없음 */
   .hero-est { color: #d97706; font-weight: 800; }
   body.home-fit #home-div-card .div-bars { flex: 1 1 0; min-height: 0; height: auto; }
@@ -477,7 +492,7 @@
     #home-div-card .div-bar-lbl { font-size: 11px; margin-top: 4px; letter-spacing: -0.04em; }
     #home-div-card .home-div-head { margin-bottom: 5px; }
     .home-div-title { font-size: 12.5px; }
-    .home-div-badge { font-size: 10.5px; padding: 1.5px 7px; }
+    .div-bar-state { font-size: 8.5px; letter-spacing: -0.06em; }
     .home-div-summary { margin-top: 10px; padding-top: 9px; font-size: 14.5px; line-height: 1.38; }
     .home-div-summary b { font-size: 17.5px; }
   }
@@ -899,7 +914,7 @@
     body.home-fit #home-div-card { padding: 9px 10px 8px; margin-bottom: 6px; }
     body.home-fit #home-div-card .home-div-head { margin-bottom: 4px; }
     body.home-fit .home-div-title { font-size: 12.5px; }
-    body.home-fit .home-div-badge { font-size: 10.5px; padding: 1.5px 7px; }
+    body.home-fit .div-bar-state { font-size: 8.5px; letter-spacing: -0.06em; }
     body.home-fit #home-div-card .div-bar-val { font-size: 10.5px; margin-bottom: 3px; }
     body.home-fit #home-div-card .div-bar-lbl { font-size: 11px; margin-top: 4px; }
     body.home-fit .home-div-summary { margin-top: 7px; padding-top: 6px; font-size: 13.5px; line-height: 1.32; }
@@ -969,7 +984,6 @@
     <section class="card" id="home-div-card" aria-label="올해 예상 배당 그래프" style="margin-bottom:8px">
       <div class="home-div-head">
         <span class="home-div-title" id="home-div-title">2027년 월별 배당</span>
-        <span class="home-div-badge">예상</span>
       </div>
       <div class="div-bars" id="home-div-bars"></div>
       <div class="home-div-summary" id="home-div-summary"></div>
@@ -1426,7 +1440,7 @@ window.__bootPensionViewApp = function () {
 
   var heroGroup = "ALL";
   var selectedAccId = null;
-  var VERSION = "v76 · 2027-01-02";
+  var VERSION = "v77 · 2027-01-02";
   var syncText = "시세 자동연동 · 5분 주기 · " + VERSION;
 
   /* ---------- v54 · 폰 시스템 뒤로가기: 팝업 → 계좌 상세 → 메인 ----------
@@ -3815,12 +3829,19 @@ window.__bootPensionViewApp = function () {
         var ratio = (maxBar > baseFloor) ? (v - baseFloor) / (maxBar - baseFloor) : 1;
         hPx = Math.max(minPx, Math.round(minPx + ratio * rangePx));
       }
-      var highlight = (!d.isNextForecast && d.yearStr === d.curYearStr && (idx + 1 === d.curMon));
-      var cls = "div-bar-rect" + (highlight ? " cur" : (v <= 0 ? " zero" : ""));
+      /* v77: 막대 3상태 — 확정(실제 배당 기록 있는 달)=검정 · 당월 예상(이번 달, 미확정)=노랑 · 미래/기타 예상=흰 바탕+파랑 점선.
+         0원 달은 기존 zero(회색) 유지. 확정이 최우선(v74까지는 실제 기록이 있어도 당월이면 노랑이었다). */
+      var isActual = !!d.isActualMonth[idx];
+      var isCurMonth = (!d.isNextForecast && d.yearStr === d.curYearStr && (idx + 1 === d.curMon));
+      var state = isActual ? "actual" : (isCurMonth ? "cur" : (v > 0 ? "forecast" : "zero"));
+      var cls = "div-bar-rect " + state;
+      /* v77 사용자 지시: 헤더 배지·범례 대신 금액 바로 밑에 상태 글자 — 확정=확정(진회색) · 당월예상=예상(주황) · 미래예상=예상(파랑) */
+      var stateTxt = isActual ? "확정" : (v > 0 ? "예상" : "&nbsp;");
       var amtInt = Math.round(v);
       return '<div class="div-bar-col" data-month="' + (idx + 1) + '" data-amt="' + amtInt + '" aria-label="' + (idx + 1) + '월 ' + fmt(amtInt) + '원" title="' + (idx + 1) + '월 ' + fmt(amtInt) + '원">' +
         '<div class="div-bar-val num">' + fmtBarVal(v) + '</div>' +
-        '<div class="' + cls + '" style="height:' + hPx + 'px"></div>' +
+        '<div class="div-bar-state ' + state + '">' + stateTxt + '</div>' +
+        '<div class="' + cls + '" data-state="' + state + '" style="height:' + hPx + 'px"></div>' +
         '<div class="div-bar-lbl">' + (idx + 1) + '월</div>' +
       '</div>';
     }).join("");
@@ -3828,25 +3849,26 @@ window.__bootPensionViewApp = function () {
 
   // v65: 주식계좌 타이틀 아래 홈 배당 그래프 카드(당년 데이터, 당월 막대 강조)
   // v66: 맨 첫줄('연 N원 · 월평균 N원') 삭제 — 1~12월 막대그래프만 남긴다.
-  // v67: 큰 막대그래프 + '1월 1일부터 지금까지 {M}개월동안 총 {SUM}원 배당받으셨어요' 한 줄 요약.
+  // v67: 큰 막대그래프 + 한 줄 요약 · v77: 요약은 '연도년도 총배당금 N원'(확정 배당만 합산)
   function renderHomeDivChart() {
     var barsEl = document.getElementById("home-div-bars");
     if (!barsEl) return;
     var tab = getActiveTab();
     var curYr = new Date().getFullYear();
     var d = computeDivYear(tab, String(curYr));
-    /* v74: 그래프 카드 헤더 '{연도}년 월별 배당' + '예상' 배지(HTML 고정) */
+    /* v74: 그래프 카드 헤더 '{연도}년 월별 배당' → v77: 헤더 오른쪽 배지·범례 없음(상태는 막대 금액 밑 라벨) */
     var titleEl = document.getElementById("home-div-title");
     if (titleEl) titleEl.textContent = curYr + "년 월별 배당";
-    /* v73: flex 레이아웃 — .div-bars 의 실제 높이(clientHeight)에서 금액 라벨·월 라벨이 차지하는
+    /* v73: flex 레이아웃 — .div-bars 의 실제 높이(clientHeight)에서 금액·상태·월 라벨이 차지하는
        높이를 뺀 나머지가 막대 최대 높이가 된다(하드코딩 calc 제거).
        라벨 높이는 글씨 크기(@media max-height:700px 압축 포함)에 따라 달라지므로 1차 렌더로 그려
-       실제 offsetHeight·margin 을 재는 방식으로 구한다. */
+       실제 offsetHeight·margin 을 재는 방식으로 구한다. v77: 상태 라벨(.div-bar-state)도 실측에 포함. */
     function reservePx() {
-      var pv = barsEl.querySelector(".div-bar-val"), pl = barsEl.querySelector(".div-bar-lbl");
-      if (!pv || !pl) return 0;
-      var sv = window.getComputedStyle(pv), sl = window.getComputedStyle(pl);
+      var pv = barsEl.querySelector(".div-bar-val"), ps = barsEl.querySelector(".div-bar-state"), pl = barsEl.querySelector(".div-bar-lbl");
+      if (!pv || !ps || !pl) return 0;
+      var sv = window.getComputedStyle(pv), ss = window.getComputedStyle(ps), sl = window.getComputedStyle(pl);
       return pv.offsetHeight + (parseFloat(sv.marginBottom) || 0)
+           + (parseFloat(ss.marginTop) || 0) + ps.offsetHeight + (parseFloat(ss.marginBottom) || 0)
            + pl.offsetHeight + (parseFloat(sl.marginTop) || 0);
     }
     var reserve = reservePx();
@@ -3860,15 +3882,15 @@ window.__bootPensionViewApp = function () {
     var zeroPx = Math.min(6, maxRect);
     var rangePx = Math.max(6, maxRect - minPx);
     barsEl.innerHTML = divBarsHtml(d, zeroPx, minPx, rangePx);
-    /* v67: 요약 문구 — SUM 은 computeHoldMonthlyDividends() 단일 소스의 1월~현재월 합계(금액만 굵게) · v70: <br>로 두 줄 고정 */
+    /* v67: 요약 문구 — v77부터 '연도년도 총배당금 N원' 1줄로 교체.
+       금액은 확정된 배당(d.isActualMonth === true 인 달)만 합산 — 읽기전용 스냅샷은 확정 기록이 없어 0원. */
     var sumEl = document.getElementById("home-div-summary");
     if (sumEl) {
-      var curM = new Date().getMonth() + 1;
-      var holdMonthly = computeHoldMonthlyDividends(tab);
-      var ytdDiv = 0;
-      for (var mi = 0; mi < curM; mi++) ytdDiv += holdMonthly[mi] || 0;
-      /* v70: 요약 문구 두 줄 고정 (양쪽 중앙 정렬) · v74: '{연도}년 1월 1일부터 {M}개월동안' / '총 {SUM}원 예상돼요' */
-      sumEl.innerHTML = curYr + "년 1월 1일부터 " + curM + "개월동안<br>총 <b>" + fmt(ytdDiv) + "원</b> 예상돼요";
+      var confirmedSum = 0;
+      for (var mi = 0; mi < 12; mi++) {
+        if (d.isActualMonth[mi]) confirmedSum += d.monthlySum[mi] || 0;
+      }
+      sumEl.innerHTML = curYr + "년도 총배당금 <b>" + fmt(Math.round(confirmedSum)) + "원</b>";
     }
   }
   try {
