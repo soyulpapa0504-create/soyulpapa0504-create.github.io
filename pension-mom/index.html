@@ -109,8 +109,16 @@
      · 막대 아래 요약 문구를 '<br>'로 두 줄 고정: '1월 1일부터 지금까지 {M}개월동안' / '총 {SUM}원 배당받으셨어요'
        (두 줄 모두 중앙 정렬, 금액 '458,918원' 굵게 유지 — 단어 중간에서 줄이 바뀌지 않게)
      · 1년동안·한달동안·어제보다 오늘하루 카드: 상단 회색 라벨(.pc-k)은 왼쪽 정렬 그대로,
-       금액·증감 문구(.pc-v)만 text-align:center 가운데 정렬 */
-  html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
+       금액·증감 문구(.pc-v)만 text-align:center 가운데 정렬
+     v73: 화면 꽉참·스크롤 제거 (Z폴드·인앱 브라우저 주소창으로 세로가 짧아져도 하단 버튼이 안 잘리게)
+     · body.home-fit 을 height:100dvh · overflow:hidden 인 flex-column 으로 고정하고,
+       .wrap > .sticky-top(헤더·탭·그래프·히어로) 이 남는 높이를 flex:1 로 채운다.
+     · 헤더·3탭 바·히어로 카드·하단 버튼 카드는 flex:0 0 auto(절대 안 줄어듦),
+       상단 12개월 배당 그래프 카드(#home-div-card)와 .div-bars 만 flex:1 1 0; min-height:0 으로
+       남는 세로 공간 전체를 정확히 채운다 → 하드코딩 clamp(100dvh - 592px) 제거.
+     · 짧은 화면(@media max-height:700px)은 여백·글씨를 살짝 압축해 scrollH == innerH 보장.
+     · 팝업(배당내역·종목)의 리스트 스크롤은 그대로(팝업은 position:fixed 로 body 밖) */
+  html { height: 100%; touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
     touch-action: pan-x pan-y;
@@ -121,6 +129,17 @@
     line-height: 1.45;
     padding-bottom: max(28px, env(safe-area-inset-bottom, 0px));
     overscroll-behavior-y: contain;
+  }
+  /* v73: 홈 화면 꽉참 — 뷰포트 높이에 딱 맞추고 문서 스크롤을 없앤다 */
+  body.home-fit {
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    overscroll-behavior-y: none;
   }
   button, input { font: inherit; }
   button { border: none; background: none; cursor: pointer; padding: 0; color: inherit; }
@@ -133,6 +152,24 @@
   .wrap { max-width: 680px; margin: 0 auto; padding: 0 14px 40px; }
   .sticky-top { position: sticky; top: 0; z-index: 10; background: var(--bg); padding: 4px 0 2px; }
   .sticky-top .card { padding: 11px 14px; margin-bottom: 6px; }
+  /* v73: 홈 꽉참 flex-column — .sticky-top 이 남는 세로 공간 전체를 차지하고, 그 안에서 그래프 카드만 늘고 준다 */
+  body.home-fit .wrap {
+    flex: 1 1 0; min-height: 0; width: 100%;
+    display: flex; flex-direction: column; overflow: hidden;
+    padding-bottom: 8px;
+  }
+  body.home-fit .sticky-top {
+    position: relative; top: auto;
+    flex: 1 1 0; min-height: 0;
+    display: flex; flex-direction: column;
+    padding: 4px 0 0;
+  }
+  body.home-fit .sticky-top > .topbar { flex: 0 0 auto; }
+  body.home-fit #hero-card { flex: 0 0 auto; }
+  body.home-fit #detail-sticky,
+  body.home-fit #view-home,
+  body.home-fit #view-detail { flex: 0 0 auto; }
+  body.home-fit #view-detail .hold-actions-card { margin-bottom: 0; }
 
   /* ---------- 상단 바 ---------- */
   /* v63: 제목·버튼 줄과 시세 기준 줄을 분리 — 360px 일반 바형 폰에서도 제목이 잘리지 않게 */
@@ -392,6 +429,14 @@
   /* v69: 글씨 확대에 맞춰 막대 높이·패딩 재조정 — 360×800·390×844 한 화면(스크롤 0) 유지 */
   #home-div-card { padding: 14px 12px 12px; margin-bottom: 10px; }
   #home-div-card .div-bars { height: clamp(216px, calc(100dvh - 592px), 300px); padding-top: 0; gap: 2px; }
+  /* v73: 그래프 카드가 남는 세로 공간을 정확히 채운다 — 카드·막대 컨테이너 모두 flex:1 1 0; min-height:0 */
+  body.home-fit #home-div-card {
+    flex: 1 1 0; min-height: 0;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  body.home-fit #home-div-card .div-bars { flex: 1 1 0; min-height: 0; height: auto; }
+  body.home-fit #home-div-card .home-div-summary { flex: 0 0 auto; }
   #home-div-card .div-bar-val { font-size: 11.5px; line-height: 1.1; margin-bottom: 4px; letter-spacing: -0.05em; }
   #home-div-card .div-bar-rect { max-width: 26px; border-radius: 6px 6px 3px 3px; }
   #home-div-card .div-bar-lbl { font-size: 12px; line-height: 1.1; margin-top: 5px; letter-spacing: -0.03em; }
@@ -814,9 +859,41 @@
     .tabbar { margin-top: 2px; }
     .tabbar-btn { height: 38px; font-size: 16.5px; }
   }
+  /* ---------- v73 · 짧은 화면(인앱 브라우저 주소창·Z폴드 등 max-height 700px) — 여백·글씨만 살짝 압축 ---------- */
+  @media (max-height: 700px) {
+    body.home-fit .wrap { padding-bottom: 6px; }
+    body.home-fit .sticky-top { padding-top: 2px; }
+    body.home-fit .sticky-top .card { padding: 9px 12px; margin-bottom: 6px; }
+    body.home-fit .topbar { gap: 2px; padding: 0 2px 4px; }
+    body.home-fit .brand h1, body.home-fit .tab-picker-btn { font-size: 21px; }
+    body.home-fit .top-actions .pill-btn { height: 32px; padding: 0 9px; font-size: 14px; }
+    body.home-fit .top-actions .pill-btn svg { width: 14px; height: 14px; }
+    body.home-fit .tabbar { margin-top: 0; }
+    body.home-fit .tabbar-btn { height: 32px; font-size: 15.5px; }
+    body.home-fit #home-div-card { padding: 9px 10px 8px; margin-bottom: 6px; }
+    body.home-fit #home-div-card .div-bar-val { font-size: 10.5px; margin-bottom: 3px; }
+    body.home-fit #home-div-card .div-bar-lbl { font-size: 11px; margin-top: 4px; }
+    body.home-fit .home-div-summary { margin-top: 7px; padding-top: 6px; font-size: 13.5px; line-height: 1.32; }
+    body.home-fit .home-div-summary b { font-size: 16.5px; }
+    body.home-fit #hero-card { padding: 9px 12px 8px; }
+    body.home-fit .hero-main { font-size: 15px; }
+    body.home-fit .hero-label { height: 18px; line-height: 18px; font-size: 13.5px; }
+    body.home-fit .hero-amt-row { height: 27px; line-height: 27px; margin-top: 1px; }
+    body.home-fit .hero-amt { font-size: 21px; line-height: 27px; }
+    body.home-fit .hero-div-suf { font-size: 13px; line-height: 27px; }
+    body.home-fit .hero-diff { margin-top: 2px; font-size: 12.5px; line-height: 1.3; }
+    body.home-fit .hero-diff .hero-pct { font-size: 11.5px; }
+    body.home-fit .period-grid { margin-top: 6px; padding-top: 6px; gap: 4px; }
+    body.home-fit .period-card { padding: 5px 3px 6px; border-radius: 11px; }
+    body.home-fit .pc-k, body.home-fit .pc-k.today { font-size: 11px; }
+    body.home-fit .pc-v { margin-top: 2px; font-size: 13px; line-height: 1.25; }
+    body.home-fit .hold-actions-card { padding: 8px 12px; }
+    body.home-fit .hold-big-btn { height: 46px; font-size: 16.5px; border-radius: 13px; }
+    body.home-fit .hold-big-btn svg { width: 19px; height: 19px; }
+  }
 </style>
 </head>
-<body>
+<body class="home-fit">
 <script>
 /* v36(연금 v55): 손가락 확대/축소(핀치 줌) 원천 차단 — 가계부 v36 과 같은 방식.
    document 에 touchstart·touchmove 리스너를 처음부터 { passive: false } 로 상시 등록해 두고,
@@ -1316,7 +1393,7 @@ window.__bootPensionViewApp = function () {
 
   var heroGroup = "ALL";
   var selectedAccId = null;
-  var VERSION = "v72 · 2027-01-01";
+  var VERSION = "v73 · 2027-01-01";
   var syncText = "시세 자동연동 · 5분 주기 · " + VERSION;
 
   /* ---------- v54 · 폰 시스템 뒤로가기: 팝업 → 계좌 상세 → 메인 ----------
@@ -2075,6 +2152,9 @@ window.__bootPensionViewApp = function () {
     var homeDivCardEl = document.getElementById("home-div-card");
     var detailStickyEl = document.getElementById("detail-sticky");
     var singleAcc = (!acc && tab.accounts.length === 1) ? tab.accounts[0] : null;
+    /* v73: 홈(단일 계좌) 꽉참 flex 레이아웃 활성 — body.home-fit 이면 100dvh 고정·overflow hidden */
+    var fitHome = !acc && !!singleAcc;
+    try { document.body.classList.toggle("home-fit", fitHome); } catch (e) {}
     if (acc) {
       heroCardEl.style.display = "none";
       if (homeDivCardEl) homeDivCardEl.style.display = "none";
@@ -2085,11 +2165,10 @@ window.__bootPensionViewApp = function () {
     } else {
       navResetDetail();
       heroCardEl.style.display = "block";
-      if (homeDivCardEl) homeDivCardEl.style.display = "block";
+      if (homeDivCardEl) homeDivCardEl.style.display = "flex";
       detailStickyEl.style.display = "none";
       detailStickyEl.innerHTML = "";
       renderHero();
-      renderHomeDivChart();
       renderAccountList();
       if (singleAcc) {
         /* v62: 계좌가 1개뿐이면 '계좌 1개' 목록을 거치지 않고 첫 화면에 바로 '보유 종목' 카드를 표시 */
@@ -2100,6 +2179,8 @@ window.__bootPensionViewApp = function () {
         homeEl.style.display = "block";
         detailEl.style.display = "none";
       }
+      /* v73: 하단 버튼 카드까지 DOM에 들어간 뒤 그래프 막대 높이를 계산해야 남는 공간을 정확히 맞춘다 */
+      renderHomeDivChart();
     }
     if (holdingsModalEl && holdingsModalEl.classList.contains("open")) renderHoldingsModal();
   }
@@ -3722,13 +3803,28 @@ window.__bootPensionViewApp = function () {
     if (!barsEl) return;
     var tab = getActiveTab();
     var d = computeDivYear(tab, String(new Date().getFullYear()));
-    /* 카드 높이(CSS clamp)에 맞춰 막대 최대 높이를 계산 — 12개 막대가 카드 안에 꽉 차게
-       v69: 막대 위 금액·아래 월 라벨 글씨가 커진 만큼(top/bottom 여백 포함 40px) 최대 높이를 줄인다 */
-    var colH = barsEl.clientHeight || 270;
-    var maxRect = Math.max(120, Math.round(colH - 40));
-    var minPx = Math.max(24, Math.round(maxRect * 0.28));
-    var rangePx = Math.max(20, maxRect - minPx);
-    barsEl.innerHTML = divBarsHtml(d, 6, minPx, rangePx);
+    /* v73: flex 레이아웃 — .div-bars 의 실제 높이(clientHeight)에서 금액 라벨·월 라벨이 차지하는
+       높이를 뺀 나머지가 막대 최대 높이가 된다(하드코딩 calc 제거).
+       라벨 높이는 글씨 크기(@media max-height:700px 압축 포함)에 따라 달라지므로 1차 렌더로 그려
+       실제 offsetHeight·margin 을 재는 방식으로 구한다. */
+    function reservePx() {
+      var pv = barsEl.querySelector(".div-bar-val"), pl = barsEl.querySelector(".div-bar-lbl");
+      if (!pv || !pl) return 0;
+      var sv = window.getComputedStyle(pv), sl = window.getComputedStyle(pl);
+      return pv.offsetHeight + (parseFloat(sv.marginBottom) || 0)
+           + pl.offsetHeight + (parseFloat(sl.marginTop) || 0);
+    }
+    var reserve = reservePx();
+    if (!reserve) {
+      barsEl.innerHTML = divBarsHtml(d, 4, 8, 8);   /* 라벨 높이 측정용 1차 패스 */
+      reserve = reservePx() || 38;
+    }
+    var colH = barsEl.clientHeight || 240;
+    var maxRect = Math.max(16, Math.floor(colH - reserve - 1));
+    var minPx = Math.max(8, Math.round(maxRect * 0.28));
+    var zeroPx = Math.min(6, maxRect);
+    var rangePx = Math.max(6, maxRect - minPx);
+    barsEl.innerHTML = divBarsHtml(d, zeroPx, minPx, rangePx);
     /* v67: 요약 문구 — SUM 은 computeHoldMonthlyDividends() 단일 소스의 1월~현재월 합계(금액만 굵게) · v70: <br>로 두 줄 고정 */
     var sumEl = document.getElementById("home-div-summary");
     if (sumEl) {
