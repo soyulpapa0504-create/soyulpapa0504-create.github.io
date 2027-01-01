@@ -122,7 +122,8 @@
      · 그래프 카드 맨 위 헤더 한 줄: 왼쪽 '{연도}년 월별 배당'(동적 당년) · 오른쪽 pill 배지 '예상'
      · 요약 문구 2줄: '{연도}년 1월 1일부터 {M}개월동안' / '총 {SUM}원 예상돼요'
      · 히어로 왼쪽 라벨: '{M}월 예상배당은' ('예상'만 주황 강조, 줄 높이 그대로)
-     v75: '1년동안' 카드의 투자기간 1년 미만 원금 대체(v66) 제거 — 개인·연금·전체 3탭 모두 작년 말 종가(tab.bases.ytd) 기준 */
+     v75: '1년동안' 카드의 투자기간 1년 미만 원금 대체(v66) 제거 — 개인·연금·전체 3탭 모두 작년 말 종가(tab.bases.ytd) 기준
+     v76: 기간 카드 라벨 변경 — '1년동안' → '이번년도는', '한달동안' → '이전달은' ('어제보다 오늘하루' 유지, 로직·수치 불변) */
   html { height: 100%; touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
@@ -993,11 +994,11 @@
 
       <div class="period-grid num">
         <div class="period-card">
-          <div class="pc-k">1년동안</div>
+          <div class="pc-k">이번년도는</div>
           <div class="pc-v" id="chg-ytd-val">—</div>
         </div>
         <div class="period-card">
-          <div class="pc-k">한달동안</div>
+          <div class="pc-k">이전달은</div>
           <div class="pc-v" id="chg-mtd-val">—</div>
         </div>
         <div class="period-card">
@@ -1424,7 +1425,7 @@ window.__bootPensionViewApp = function () {
 
   var heroGroup = "ALL";
   var selectedAccId = null;
-  var VERSION = "v75 · 2027-01-02";
+  var VERSION = "v76 · 2027-01-02";
   var syncText = "시세 자동연동 · 5분 주기 · " + VERSION;
 
   /* ---------- v54 · 폰 시스템 뒤로가기: 팝업 → 계좌 상세 → 메인 ----------
