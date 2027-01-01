@@ -121,7 +121,8 @@
      v74: 홈 배당 그래프가 '예상'임을 화면에 명시 (읽기전용 페이지는 실측 입금 기록이 없어 12개 막대 전부 보유수량×직전 주당분배금 기반 예상치)
      · 그래프 카드 맨 위 헤더 한 줄: 왼쪽 '{연도}년 월별 배당'(동적 당년) · 오른쪽 pill 배지 '예상'
      · 요약 문구 2줄: '{연도}년 1월 1일부터 {M}개월동안' / '총 {SUM}원 예상돼요'
-     · 히어로 왼쪽 라벨: '{M}월 예상배당은' ('예상'만 주황 강조, 줄 높이 그대로) */
+     · 히어로 왼쪽 라벨: '{M}월 예상배당은' ('예상'만 주황 강조, 줄 높이 그대로)
+     v75: '1년동안' 카드의 투자기간 1년 미만 원금 대체(v66) 제거 — 개인·연금·전체 3탭 모두 작년 말 종가(tab.bases.ytd) 기준 */
   html { height: 100%; touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
@@ -1423,7 +1424,7 @@ window.__bootPensionViewApp = function () {
 
   var heroGroup = "ALL";
   var selectedAccId = null;
-  var VERSION = "v74 · 2027-01-02";
+  var VERSION = "v75 · 2027-01-02";
   var syncText = "시세 자동연동 · 5분 주기 · " + VERSION;
 
   /* ---------- v54 · 폰 시스템 뒤로가기: 팝업 → 계좌 상세 → 메인 ----------
@@ -1926,12 +1927,9 @@ window.__bootPensionViewApp = function () {
     }
 
     /* 아래 3개 기간 카드: 1년동안(YTD) · 한달동안(MTD) · 오늘하루(Today) — v64: 우상단 % 삭제, 금액 앞 부호(+/-) 표시
-       v66: 투자기간이 1년 미만이면 '1년동안'은 YTD 기준액 대신 원금 기준(총액 − 원금)으로 계산 → '원금보다' 금액과 일치 */
-    var investMonths = investPeriodMonths(tab);
-    var lessThanYear = (investMonths !== null && investMonths < 12);
+       v75: 투자기간과 관계없이 '1년동안'도 작년 말 종가(tab.bases.ytd) 기준으로 통일 — v66의 1년 미만 원금 대체 제거 */
     [["ytd", "chg-ytd-val"], ["mtd", "chg-mtd-val"], ["today", "chg-today-val"]].forEach(function (pair) {
       var baseAmt = num(tab.bases[pair[0]]);
-      if (pair[0] === "ytd" && lessThanYear && anyEval && anyCost && cost !== 0) baseAmt = cost;
       var vEl = document.getElementById(pair[1]);
       if (isFinite(baseAmt) && baseAmt !== 0) {
         var diff = total - baseAmt;
