@@ -117,7 +117,11 @@
        상단 12개월 배당 그래프 카드(#home-div-card)와 .div-bars 만 flex:1 1 0; min-height:0 으로
        남는 세로 공간 전체를 정확히 채운다 → 하드코딩 clamp(100dvh - 592px) 제거.
      · 짧은 화면(@media max-height:700px)은 여백·글씨를 살짝 압축해 scrollH == innerH 보장.
-     · 팝업(배당내역·종목)의 리스트 스크롤은 그대로(팝업은 position:fixed 로 body 밖) */
+     · 팝업(배당내역·종목)의 리스트 스크롤은 그대로(팝업은 position:fixed 로 body 밖)
+     v74: 홈 배당 그래프가 '예상'임을 화면에 명시 (읽기전용 페이지는 실측 입금 기록이 없어 12개 막대 전부 보유수량×직전 주당분배금 기반 예상치)
+     · 그래프 카드 맨 위 헤더 한 줄: 왼쪽 '{연도}년 월별 배당'(동적 당년) · 오른쪽 pill 배지 '예상'
+     · 요약 문구 2줄: '{연도}년 1월 1일부터 {M}개월동안' / '총 {SUM}원 예상돼요'
+     · 히어로 왼쪽 라벨: '{M}월 예상배당은' ('예상'만 주황 강조, 줄 높이 그대로) */
   html { height: 100%; touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
   body {
     margin: 0;
@@ -435,6 +439,22 @@
     display: flex; flex-direction: column;
     overflow: hidden;
   }
+  /* v74: 그래프 카드 헤더 — '{연도}년 월별 배당' + '예상' 배지 (한 줄, flex:0 0 auto 로 막대 영역만 줄어든다) */
+  #home-div-card .home-div-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    flex: 0 0 auto; margin-bottom: 6px; padding: 0 2px;
+  }
+  .home-div-title {
+    font-size: 13.5px; font-weight: 800; color: var(--text);
+    letter-spacing: -0.03em; line-height: 1.2; white-space: nowrap;
+  }
+  .home-div-badge {
+    flex: 0 0 auto; display: inline-block; padding: 2px 8px; border-radius: 999px;
+    background: #fff4e6; color: #d97706;
+    font-size: 11px; font-weight: 800; line-height: 1.25; letter-spacing: 0.01em; white-space: nowrap;
+  }
+  /* v74: 히어로 라벨 안 '예상' 강조 — 같은 글씨 크기라 줄 높이 변화 없음 */
+  .hero-est { color: #d97706; font-weight: 800; }
   body.home-fit #home-div-card .div-bars { flex: 1 1 0; min-height: 0; height: auto; }
   body.home-fit #home-div-card .home-div-summary { flex: 0 0 auto; }
   #home-div-card .div-bar-val { font-size: 11.5px; line-height: 1.1; margin-bottom: 4px; letter-spacing: -0.05em; }
@@ -452,6 +472,9 @@
     #home-div-card .div-bar-val { font-size: 10.5px; margin-bottom: 3px; }
     #home-div-card .div-bar-rect { max-width: 24px; }
     #home-div-card .div-bar-lbl { font-size: 11px; margin-top: 4px; letter-spacing: -0.04em; }
+    #home-div-card .home-div-head { margin-bottom: 5px; }
+    .home-div-title { font-size: 12.5px; }
+    .home-div-badge { font-size: 10.5px; padding: 1.5px 7px; }
     .home-div-summary { margin-top: 10px; padding-top: 9px; font-size: 14.5px; line-height: 1.38; }
     .home-div-summary b { font-size: 17.5px; }
   }
@@ -871,6 +894,9 @@
     body.home-fit .tabbar { margin-top: 0; }
     body.home-fit .tabbar-btn { height: 32px; font-size: 15.5px; }
     body.home-fit #home-div-card { padding: 9px 10px 8px; margin-bottom: 6px; }
+    body.home-fit #home-div-card .home-div-head { margin-bottom: 4px; }
+    body.home-fit .home-div-title { font-size: 12.5px; }
+    body.home-fit .home-div-badge { font-size: 10.5px; padding: 1.5px 7px; }
     body.home-fit #home-div-card .div-bar-val { font-size: 10.5px; margin-bottom: 3px; }
     body.home-fit #home-div-card .div-bar-lbl { font-size: 11px; margin-top: 4px; }
     body.home-fit .home-div-summary { margin-top: 7px; padding-top: 6px; font-size: 13.5px; line-height: 1.32; }
@@ -937,7 +963,11 @@
       </div>
     </header>
 
-    <section class="card" id="home-div-card" aria-label="올해 배당 그래프" style="margin-bottom:8px">
+    <section class="card" id="home-div-card" aria-label="올해 예상 배당 그래프" style="margin-bottom:8px">
+      <div class="home-div-head">
+        <span class="home-div-title" id="home-div-title">2027년 월별 배당</span>
+        <span class="home-div-badge">예상</span>
+      </div>
       <div class="div-bars" id="home-div-bars"></div>
       <div class="home-div-summary" id="home-div-summary"></div>
     </section>
@@ -946,7 +976,7 @@
       <div class="hero-cols">
         <div class="hero-col">
           <div class="hero-main num">
-            <span class="hero-label" id="hero-div-month">12월배당은</span>
+            <span class="hero-label" id="hero-div-month">1월 <span class="hero-est">예상</span>배당은</span>
             <span class="hero-amt-row"><span class="hero-amt" id="hero-div-amt">0원</span><span class="hero-div-suf">이에요</span></span>
           </div>
           <div class="hero-diff num" id="hero-div-diff">—</div>
@@ -1393,7 +1423,7 @@ window.__bootPensionViewApp = function () {
 
   var heroGroup = "ALL";
   var selectedAccId = null;
-  var VERSION = "v73 · 2027-01-01";
+  var VERSION = "v74 · 2027-01-02";
   var syncText = "시세 자동연동 · 5분 주기 · " + VERSION;
 
   /* ---------- v54 · 폰 시스템 뒤로가기: 팝업 → 계좌 상세 → 메인 ----------
@@ -1870,7 +1900,8 @@ window.__bootPensionViewApp = function () {
     var holdMonthly = computeHoldMonthlyDividends(tab);
     var divCur = holdMonthly[curM - 1];
     var divPrev = holdMonthly[prevM - 1];
-    document.getElementById("hero-div-month").textContent = curM + "월배당은";
+    /* v74: 읽기전용 페이지의 월 배당은 보유수량×직전 주당분배금 기반 예상치 → '예상' 표시 */
+    document.getElementById("hero-div-month").innerHTML = curM + "월 <span class=\"hero-est\">예상</span>배당은";
     document.getElementById("hero-div-amt").textContent = fmt(divCur) + "원";
     var dEl = document.getElementById("hero-div-diff");
     var dPh = chgPhrase(divCur - divPrev, "증가했어요", "감소했어요", "전달과 같아요");
@@ -3802,7 +3833,11 @@ window.__bootPensionViewApp = function () {
     var barsEl = document.getElementById("home-div-bars");
     if (!barsEl) return;
     var tab = getActiveTab();
-    var d = computeDivYear(tab, String(new Date().getFullYear()));
+    var curYr = new Date().getFullYear();
+    var d = computeDivYear(tab, String(curYr));
+    /* v74: 그래프 카드 헤더 '{연도}년 월별 배당' + '예상' 배지(HTML 고정) */
+    var titleEl = document.getElementById("home-div-title");
+    if (titleEl) titleEl.textContent = curYr + "년 월별 배당";
     /* v73: flex 레이아웃 — .div-bars 의 실제 높이(clientHeight)에서 금액 라벨·월 라벨이 차지하는
        높이를 뺀 나머지가 막대 최대 높이가 된다(하드코딩 calc 제거).
        라벨 높이는 글씨 크기(@media max-height:700px 압축 포함)에 따라 달라지므로 1차 렌더로 그려
@@ -3832,8 +3867,8 @@ window.__bootPensionViewApp = function () {
       var holdMonthly = computeHoldMonthlyDividends(tab);
       var ytdDiv = 0;
       for (var mi = 0; mi < curM; mi++) ytdDiv += holdMonthly[mi] || 0;
-      /* v70: 요약 문구 두 줄 고정 — '1월 1일부터 지금까지 {M}개월동안' / '총 {SUM}원 배당받으셨어요' (양쪽 중앙 정렬) */
-      sumEl.innerHTML = "1월 1일부터 지금까지 " + curM + "개월동안<br>총 <b>" + fmt(ytdDiv) + "원</b> 배당받으셨어요";
+      /* v70: 요약 문구 두 줄 고정 (양쪽 중앙 정렬) · v74: '{연도}년 1월 1일부터 {M}개월동안' / '총 {SUM}원 예상돼요' */
+      sumEl.innerHTML = curYr + "년 1월 1일부터 " + curM + "개월동안<br>총 <b>" + fmt(ytdDiv) + "원</b> 예상돼요";
     }
   }
   try {
