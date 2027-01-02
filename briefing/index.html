@@ -670,6 +670,26 @@
   .pol-m-apply { margin-top: 10px; padding: 9px 11px; border-radius: 12px; background: #edf4ff; border: 1px solid #d7e6ff; font-size: 12.8px; font-weight: 700; color: #1c3f77; line-height: 1.52; word-break: keep-all; overflow-wrap: anywhere; }
   .pol-m-apply .pol-apply-k { background: #fff; }
 
+  /* ---------- v39 · 알림 수명주기 — 오늘 NEW / 지난 알림 접힘(기본 닫힘) / 7일·만료 자동 삭제 ---------- */
+  .past { margin-top: 9px; border-top: 1px dashed var(--line); padding-top: 8px; }
+  .past-toggle { display: flex; align-items: center; gap: 5px; width: 100%; padding: 8px 11px; border-radius: 12px; background: #f2f4f6; color: #4e5968; font-size: 12.2px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.3; text-align: left; }
+  .past-toggle:active { background: #e9ecf0; }
+  .past-caret { flex: 0 0 auto; display: inline-block; font-size: 11px; font-weight: 800; color: #8b95a1; transition: transform .26s ease; }
+  .past.open .past-caret { transform: rotate(90deg); }
+  .past-n { margin-left: auto; font-size: 11px; font-weight: 800; color: #8b95a1; }
+  .past-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .28s ease; }
+  .past.open .past-body { grid-template-rows: 1fr; }
+  .past-inner { overflow: hidden; min-height: 0; }
+  .past-inner > .gy-list, .past-inner > .pol-list, .past-inner > .etc-rows, .past-inner > .dv-srows { margin-top: 7px; }
+  .past .gy-card, .past .pol-card { background: #f5f6f8; box-shadow: none; border: 1px solid #e9edf2; }
+  .past .gy-title, .past .stitle, .past .ntitle, .past .pol-title { color: #5b6573; }
+  .past .gy-card:active, .past .pol-card:active { background: #eef0f3; }
+  .past .srow, .past .nrow { opacity: .88; }
+  /* 탭해서 열람(읽음)할 수 있는 알림 행 */
+  .srow.tappable, .nrow.tappable, .ck-srow.tappable { cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 10px; }
+  .srow.tappable:active, .nrow.tappable:active, .ck-srow.tappable:active { background: #f7f8fa; }
+  .alert-modal-tag { display: inline-block; font-size: 11px; font-weight: 800; }
+
   /* ---------- v24 · 계룡 카드 앱 내 중앙 팝업 ---------- */
   .gy-modal { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(17,24,39,0.55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
   .gy-modal.open { display: flex; }
@@ -735,7 +755,7 @@
 <header class="topbar">
   <div class="tb-inner">
     <div class="tb-row1">
-      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v38 · 2026-12-30</span></div>
+      <div class="brand">☀️ 아침 브리핑 <span class="ver" id="verBadge">v39 · 2027-01-02</span></div>
       <span class="spacer"></span>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침" title="새로고침">↻</button>
     </div>
@@ -1017,7 +1037,7 @@
     var hhmm = gm ? ((gm[1].length < 2 ? '0' + gm[1] : gm[1]) + ':' + gm[2]) : '06:00';
     $syncInfo.textContent = (state.fromCache ? '저장본 · ' : '') + hhmm + ' 기준';
     var latest = state.dates[state.dates.length - 1] || '2026-12-22';
-    $verBadge.textContent = 'v38 · ' + latest;
+    $verBadge.textContent = 'v39 · ' + latest;
   }
 
   /* ================= 렌더 (v6 · 7탭) ================= */
@@ -1105,6 +1125,7 @@
       return;
     }
     var d = item.data || {};
+    ALERT_CUR = [];   /* v39 · 이번 렌더에서 탭 가능한 알림 행(팝업 조회용) 목록을 탭별로 새로 채운다 */
     var ctx = buildCtx(item, d);
     var t = TAB_BY_ID[state.tab] || TAB_BY_ID.overview;
     var html = '';
@@ -1127,7 +1148,7 @@
     for (var mui = 0; mui < mkus.length; mui++) {
       mkus[mui].addEventListener('click', function (e) { e.stopPropagation(); undoMaint(this.getAttribute('data-maint-undo')); });
     }
-    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v38 · 2026-12-30';
+    $footer.innerHTML = '☀️ 아침 브리핑 · 매일 06:00<br>데이터: 통합관리시트 ‘아침_브리핑’ · 브리핑 기준 ' + esc(d.generatedAt || item.updatedAt || '') + '<br>v39 · 2027-01-02';
   }
 
   /* 1. 히어로 체크리스트 */
@@ -1939,6 +1960,148 @@
     for (var i = 0; i < ds.length; i++) { if (ds[i].getTime() === b.getTime()) return true; }
     return false;
   }
+
+  /* ================= v39 · 알림 수명주기 — 오늘 NEW / 지난 알림 접힘 / 7일·만료 자동 삭제 =================
+     브리핑 기준일(date) 기준 3단계:
+       · hide  — 종료일(endDate·expiresAt·deadline·until 또는 제목의 ~M/D·M/D까지)이 기준일보다 지났거나
+                 항목 날짜가 7일 이상 전(diffDays >= 7) → 표시하지 않음
+       · past  — 읽음(클릭해서 열람)했거나 하루 이상 지난 항목(1 <= diffDays <= 6) → 구획 하단 '지난 알림 (N)' 접힘(기본 닫힘)
+       · today — 기준일 당일·날짜 없음·앞으로 올 일정(diffDays <= 0) → 기본 영역, 안 읽었으면 NEW 배지
+     예외 — '대실지구 4단지 매물·실거래' 상시 시세 카드(persistent)는 만료·7일 삭제·접힘 대상에서 빼고 늘 기본 영역.
+     읽음 저장 — localStorage briefing_alert_read_v1 (키=종류|고유키). 계룡 카드는 기존 briefing_gyeryong_read_v1 도 함께 본다. */
+  var ALERT_READ_KEY = 'briefing_alert_read_v1';
+  var PAST_OPEN = {};
+  var ALERT_CUR = [];
+  var MODAL_READ = null;
+
+  function alertReadMap() {
+    try { var m = JSON.parse(localStorage.getItem(ALERT_READ_KEY) || '{}'); return (m && typeof m === 'object') ? m : {}; } catch (e) { return {}; }
+  }
+  function alertIsRead(key, legacyKey) {
+    if (key && alertReadMap()[key]) return true;
+    if (legacyKey) { try { var g = JSON.parse(localStorage.getItem(GY_READ_KEY) || '{}'); if (g && g[legacyKey]) return true; } catch (e) {} }
+    return false;
+  }
+  function alertKeyOf(kind, it) {
+    if (!it) return '';
+    if (kind === 'gy') return 'gy|' + gyReadKey(it);
+    if (kind === 'pol') return 'pol|' + (String(it.id || '').trim() || String(it.title || '').trim());
+    if (kind === 'chk') return 'chk|' + (String(it.id || '').trim() || String(it.text || it.title || '').trim());
+    if (kind === 'sched') return 'sch|' + String(it.when || it.date || '').trim() + '|' + String(it.title || '').trim();
+    return kind + '|' + String(it.title || it.text || '').trim();
+  }
+  function alertMarkRead(kind, it, key) {
+    if (kind === 'gy') gyMarkRead(it);
+    key = key || alertKeyOf(kind, it);
+    if (!key) return;
+    var m = alertReadMap();
+    if (m[key]) return;
+    m[key] = Date.now();
+    try { localStorage.setItem(ALERT_READ_KEY, JSON.stringify(m)); } catch (e) {}
+  }
+  function alertParseDate(v, date) {
+    var s = String(v === null || v === undefined ? '' : v).trim();
+    if (!s) return null;
+    var m = s.match(/(\d{4})\s*[-.\/]\s*(\d{1,2})\s*[-.\/]\s*(\d{1,2})/);
+    if (m) { var d1 = new Date(+m[1], +m[2] - 1, +m[3]); return isNaN(d1.getTime()) ? null : d1; }
+    m = s.match(/(\d{1,2})\s*\/\s*(\d{1,2})/);
+    if (m) return mdDay(date, +m[1], +m[2]);
+    m = s.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+    if (m) return mdDay(date, +m[1], +m[2]);
+    return null;
+  }
+  function alertDateOf(it, date) {
+    if (!it) return null;
+    var f = ['date', 'publishedAt', 'postedAt', 'pubDate', 'published'];
+    for (var i = 0; i < f.length; i++) { if (it[f[i]]) { var d0 = alertParseDate(it[f[i]], date); if (d0) return d0; } }
+    if (it.when) {
+      var ws = whenDays(it, date);
+      if (ws.length) { var mn = ws[0]; ws.forEach(function (x) { if (x.getTime() < mn.getTime()) mn = x; }); return mn; }
+    }
+    var m = String(it.title || '').match(/(\d{1,2})\s*\/\s*(\d{1,2})/);
+    if (m) { var td = mdDay(date, +m[1], +m[2]); if (td) return td; }
+    return null;
+  }
+  var ALERT_END_FIELDS = ['endDate', 'endsAt', 'expiresAt', 'expireDate', 'expires', 'deadline', 'dueDate', 'until', 'validUntil'];
+  function alertEndOf(kind, it, date) {
+    if (!it) return null;
+    for (var i = 0; i < ALERT_END_FIELDS.length; i++) { if (it[ALERT_END_FIELDS[i]]) { var d0 = alertParseDate(it[ALERT_END_FIELDS[i]], date); if (d0) return d0; } }
+    if (it.when) {
+      var ws = whenDays(it, date);
+      if (ws.length > 1) return maxDay(ws);
+      if (kind === 'sched') return deadlineFromText(it, date);
+      return null;
+    }
+    /* 제목의 명백한 종료일만 본다 — "1/5까지", "1/16~2/1", "~2/1 마감" (본문 detail 의 기간·행사 언급은 쓰지 않음) */
+    var s = String(it.title || it.text || '');
+    var out = [], re = /(?:~|∼)\s*(\d{1,2})\s*\/\s*(\d{1,2})|(\d{1,2})\s*\/\s*(\d{1,2})\s*(?:\([^)]*\))?\s*(?:까지|마감)/g, m;
+    while ((m = re.exec(s))) {
+      var d2 = mdDay(date, +(m[1] || m[3]), +(m[2] || m[4]));
+      if (d2) out.push(d2);
+    }
+    return maxDay(out);
+  }
+  function alertPersistent(it) {
+    if (!it) return false;
+    if (it.persistent === true || it.pin === true || it.pinned === true) return true;
+    return /대실지구\s*4단지\s*매물|4단지\s*매물\s*[·・.]\s*실거래/.test(String(it.title || ''));
+  }
+  function alertFlagNew(it) {
+    return !!(it && (it.isNew === true || it.new === true || String(it.badge || '').trim().toUpperCase() === 'NEW'));
+  }
+  function alertInfo(kind, it, date) {
+    var persistent = alertPersistent(it);
+    var key = alertKeyOf(kind, it);
+    var legacy = kind === 'gy' ? gyReadKey(it) : '';
+    var read = alertIsRead(key, legacy);
+    var start = alertDateOf(it, date);
+    var end = alertEndOf(kind, it, date);
+    var diff = start ? dayDiff(date, start) : null;      /* 기준일 - 항목 날짜 (양수=지남) */
+    var endDiff = end ? dayDiff(date, end) : null;       /* 기준일 - 종료일 (양수=만료) */
+    var expired = false;
+    if (!persistent) {
+      var limit = (kind === 'sched' && isCouponAlert(it)) ? 7 : 0;
+      if (endDiff !== null && endDiff > limit) expired = true;
+      if (diff !== null && diff >= 7) expired = true;
+    }
+    var st;
+    if (expired) st = 'hide';
+    else if (persistent) st = 'today';
+    else if (read) st = 'past';
+    else if (diff !== null && diff >= 1) st = (kind === 'sched' && endDiff !== null && endDiff <= 0) ? 'today' : 'past';   /* 기간 진행 중인 일정만 오늘 */
+    else st = 'today';
+    return { st: st, diff: diff, endDiff: endDiff, read: read, key: key, persistent: persistent, start: start, end: end };
+  }
+  function alertBadge(inf, it) {
+    if (!inf || inf.st !== 'today' || inf.read) return false;
+    if (inf.persistent) return alertFlagNew(it) || inf.diff === 0 || inf.diff === null || inf.diff < 0;
+    if (inf.diff === null || inf.diff === 0) return true;
+    return alertFlagNew(it);   /* 앞으로 올 일정·기간 진행 중 항목은 isNew 플래그가 있을 때만 */
+  }
+  function pastSectionHtml(secId, innerHtml, count) {
+    if (!count || !innerHtml) return '';
+    var open = !!PAST_OPEN[secId];
+    return '<div class="past' + (open ? ' open' : '') + '" data-past="' + esc(secId) + '">'
+      + '<button type="button" class="past-toggle" data-past-toggle="' + esc(secId) + '" aria-expanded="' + (open ? 'true' : 'false') + '">'
+      + '<span class="past-caret" aria-hidden="true">▸</span><span class="past-label">지난 알림</span><span class="past-n">(' + count + ')</span></button>'
+      + '<div class="past-body"><div class="past-inner">' + innerHtml + '</div></div></div>';
+  }
+  function togglePast(secId) {
+    if (!secId) return;
+    var open = !PAST_OPEN[secId];
+    PAST_OPEN[secId] = open;
+    var els = $app.querySelectorAll('.past[data-past="' + secId + '"]');
+    for (var i = 0; i < els.length; i++) {
+      els[i].classList.toggle('open', open);
+      var b = els[i].querySelector('.past-toggle');
+      if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+  }
+  function alertOptFor(kind, it, secId, date) {
+    ALERT_CUR.push({ kind: kind, it: it, sec: secId });
+    var inf = alertInfo(kind, it, date);
+    return { idx: ALERT_CUR.length - 1, fresh: alertBadge(inf, it) };
+  }
   function newsRowsHtml(list, date) {
     var h = '';
     (list || []).forEach(function (n) {
@@ -2002,7 +2165,11 @@
   }
   /* v37 · 카드 제목 ‘뉴스’ → ‘간밤의 일’ — 상단 증시·배당 일정(그대로) + 하단 간밤의 일 코멘트 */
   function renderNewsCard(list, date, checks, sched, comment) {
-    var pc = checks || [], ps = visibleSched(sched || [], date);
+    var pc = checks || [], psAll = visibleSched(sched || [], date);
+    /* v39 · 일정도 알림 수명주기 적용 — 오늘·예정은 기본, 하루 이상 지난 일정은 지난 알림 접힘 */
+    var psMain = [], psPast = [];
+    psAll.forEach(function (s) { var inf = alertInfo('sched', s, date); if (inf.st === 'hide') return; if (inf.st === 'past') psPast.push(s); else psMain.push(s); });
+    var ps = psMain.concat(psPast);
     var schedN = pc.length + ps.length;
     var cmt = commentHtml(comment);
     if (!schedN && !cmt) return '';
@@ -2013,7 +2180,8 @@
     if (schedN) {
       h += '<div class="dv-sub">📅 증시·배당 일정</div>';
       if (pc.length) h += renderCheckListHtml(date, pc);
-      if (ps.length) h += '<div class="dv-srows">' + scheduleRowsHtml(ps, date) + '</div>';
+      if (psMain.length) h += '<div class="dv-srows">' + scheduleRowsHtml(psMain, date, { showNew: true, alertFn: function (s) { return alertOptFor('sched', s, 'pension-sched', date); } }) + '</div>';
+      if (psPast.length) h += pastSectionHtml('pension-sched', '<div class="dv-srows">' + scheduleRowsHtml(psPast, date, { alertFn: function (s) { return alertOptFor('sched', s, 'pension-sched', date); } }) + '</div>', psPast.length);
     }
     if (cmt) {
       if (schedN) h += '<div class="dv-sub dv-gap">🌙 간밤의 일</div>';
@@ -2872,8 +3040,9 @@
     var h = '';
     (list || []).filter(function (s) { return s && !(date && scheduleExpired(s, date)); })
       .slice().sort(function (a, b) { return (rank[a.level] === undefined ? 1 : rank[a.level]) - (rank[b.level] === undefined ? 1 : rank[b.level]); }).forEach(function (s) {
-      var fresh = opts.showNew && date && schedFresh(s, date);
-      h += '<div class="srow lvl-' + esc(s.level || 'low') + '">'
+      var at = opts.alertFn ? opts.alertFn(s) : null;   /* v39 · 탭하면 상세 팝업 → 닫을 때 읽음 처리 */
+      var fresh = at ? at.fresh : (opts.showNew && date && schedFresh(s, date));
+      h += '<div class="srow lvl-' + esc(s.level || 'low') + (at ? ' tappable' : '') + '"' + (at ? ' data-alert="' + at.idx + '" role="button" tabindex="0"' : '') + '>'
         + '<div class="swhen num">' + esc(s.when || '') + '</div>'
         + '<div class="sbody grow"><div class="stitle">' + (fresh ? '<span class="gy-new">NEW</span>' : '') + esc(s.title || '') + '</div>'
         + (s.detail ? '<div class="sdetail">' + esc(s.detail) + '</div>' : '')
@@ -2882,11 +3051,17 @@
     });
     return h;
   }
-  function renderScheduleCard(list, title, sub, emptyText, date) {
+  function renderScheduleCard(list, title, sub, emptyText, date, secId) {
     list = visibleSched(list || [], date);
-    var h = '<section class="card"><div class="card-h"><h2>' + title + '</h2><span class="card-sub">' + (sub !== undefined ? esc(sub) : list.length + '건') + '</span></div>';
-    if (!list.length) h += emptyMsg(emptyText);
-    h += scheduleRowsHtml(list, date);
+    secId = secId || 'sched';
+    /* v39 · 오늘·예정은 기본, 하루 이상 지난 일정은 지난 알림 접힘, 7일·만료는 삭제 */
+    var main = [], past = [];
+    list.forEach(function (s) { var inf = alertInfo('sched', s, date); if (inf.st === 'hide') return; if (inf.st === 'past') past.push(s); else main.push(s); });
+    var total = main.length + past.length;
+    var h = '<section class="card"><div class="card-h"><h2>' + title + '</h2><span class="card-sub">' + (sub !== undefined ? esc(sub) : total + '건') + '</span></div>';
+    if (!total) h += emptyMsg(emptyText);
+    if (main.length) h += scheduleRowsHtml(main, date, { showNew: true, alertFn: function (s) { return alertOptFor('sched', s, secId, date); } });
+    if (past.length) h += pastSectionHtml(secId, '<div class="etc-rows">' + scheduleRowsHtml(past, date, { alertFn: function (s) { return alertOptFor('sched', s, secId, date); } }) + '</div>', past.length);
     h += '</section>';
     return h;
   }
@@ -2927,16 +3102,17 @@
     h += '</section>';
     return h;
   }
-  function renderNotificationsCard(list, title, emptyText) {
+  function renderNotificationsCard(list, title, emptyText, date, secId) {
     list = list || [];
-    var h = '<section class="card"><div class="card-h"><h2>' + title + '</h2><span class="card-sub">' + list.length + '건</span></div>';
-    if (!list.length) h += emptyMsg(emptyText);
-    list.forEach(function (n) {
-      h += '<div class="nrow">'
-        + '<span class="chip ntag ' + tagClass(n.tag) + '">' + esc(n.tag || '알림') + '</span>'
-        + '<div class="grow"><div class="ntitle">' + esc(n.title || '') + '</div>'
-        + (n.detail ? '<div class="ndetail">' + esc(n.detail) + '</div>' : '') + '</div></div>';
-    });
+    secId = secId || 'notif';
+    /* v39 · 오늘·날짜 없는 항목은 기본(NEW), 하루 이상 지났거나 읽은 항목은 지난 알림 접힘, 7일·만료는 삭제 */
+    var main = [], past = [];
+    list.forEach(function (n) { var inf = alertInfo('ntf', n, date); if (inf.st === 'hide') return; if (inf.st === 'past') past.push(n); else main.push(n); });
+    var total = main.length + past.length;
+    var h = '<section class="card"><div class="card-h"><h2>' + title + '</h2><span class="card-sub">' + total + '건</span></div>';
+    if (!total) h += emptyMsg(emptyText);
+    if (main.length) h += notifRowsHtml(main, date, true, function (n) { return alertOptFor('ntf', n, secId, date); });
+    if (past.length) h += pastSectionHtml(secId, '<div class="etc-rows">' + notifRowsHtml(past, date, false, function (n) { return alertOptFor('ntf', n, secId, date); }) + '</div>', past.length);
     h += '</section>';
     return h;
   }
@@ -3483,8 +3659,8 @@
     if (pdHtml) h += pdHtml;
     if (d.budget) h += renderBudget(d.budget, ctx.date);
     if (ctx.checks.ledger.length) h += renderHero(d, ctx.date, ctx.checks.ledger, '가계부 체크리스트');
-    h += renderScheduleCard(cls.ledgerSched, '🗓️ 결제·청구·마감 일정', undefined, '오늘은 해당 항목이 없어요', ctx.date);
-    h += renderNotificationsCard(cls.ledgerNotif, '🔔 금융 알림 요약', '오늘은 해당 항목이 없어요');
+    h += renderScheduleCard(cls.ledgerSched, '🗓️ 결제·청구·마감 일정', undefined, '오늘은 해당 항목이 없어요', ctx.date, 'ledger-sched');
+    h += renderNotificationsCard(cls.ledgerNotif, '🔔 금융 알림 요약', '오늘은 해당 항목이 없어요', ctx.date, 'ledger-notif');
     return h;
   }
 
@@ -3500,11 +3676,12 @@
     if (ETC_MONEY_RE.test(tag) || ETC_MONEY_RE.test(txt)) return 'money';
     return 'other';
   }
-  function notifRowsHtml(list, date, showNew) {
+  function notifRowsHtml(list, date, showNew, alertFn) {
     var h = '';
     (list || []).forEach(function (n) {
-      var fresh = showNew && date && isFreshItem(n, date);
-      h += '<div class="nrow">'
+      var at = alertFn ? alertFn(n) : null;   /* v39 · 탭하면 상세 팝업 → 닫을 때 읽음 처리 */
+      var fresh = at ? at.fresh : (showNew && date && isFreshItem(n, date));
+      h += '<div class="nrow' + (at ? ' tappable' : '') + '"' + (at ? ' data-alert="' + at.idx + '" role="button" tabindex="0"' : '') + '>'
         + '<span class="chip ntag ' + tagClass(n.tag) + '">' + esc(n.tag || '알림') + '</span>'
         + '<div class="grow"><div class="ntitle">' + (fresh ? '<span class="gy-new">NEW</span>' : '') + esc(n.title || '') + '</div>'
         + (n.detail ? '<div class="ndetail">' + esc(n.detail) + '</div>' : '') + '</div></div>';
@@ -3538,11 +3715,11 @@
     if (i > 0 && s.length > 46) return { title: s.slice(0, i), detail: s.slice(i + 3) };
     return { title: s, detail: '' };
   }
-  function etcCheckRowHtml(it, date) {
+  function etcCheckRowHtml(it, date, alertOpt) {
     var t = checkRowText(it);
-    var fresh = isFreshItem({ title: t.title, date: it.date, isNew: it.isNew, new: it.new, badge: it.badge }, date);
+    var fresh = alertOpt ? alertOpt.fresh : alertBadge(alertInfo('chk', it, date), it);
     var lvl = it.urgent ? 'high' : 'info';
-    return '<div class="srow ck-srow lvl-' + lvl + '"><div class="sbody grow">'
+    return '<div class="srow ck-srow lvl-' + lvl + (alertOpt ? ' tappable' : '') + '"' + (alertOpt ? ' data-alert="' + alertOpt.idx + '" role="button" tabindex="0"' : '') + '><div class="sbody grow">'
       + '<div class="stitle">' + (fresh ? '<span class="gy-new">NEW</span>' : '') + esc(t.title) + '</div>'
       + (t.detail ? '<div class="sdetail">' + esc(t.detail) + '</div>' : '')
       + (it.tag ? '<span class="chip ' + (it.urgent ? 'c-red' : 'c-orange') + '">' + esc(it.tag) + '</span>' : '')
@@ -3581,30 +3758,35 @@
     });
     return out;
   }
-  function policyCardHtml(p, idx) {
+  function policyCardHtml(p, idx, date) {
     if (!p) return '';
     var cat = String(p.category || p.tag || '').trim();
-    var date = String(p.date || p.when || '').trim();
+    var pdate = String(p.date || p.when || '').trim();
     var status = String(p.status || '').trim();
     var apply = String(p.apply || '').trim();
+    var fresh = date ? alertBadge(alertInfo('pol', p, date), p) : false;
     var top = '';
-    if (cat || date || status) {
+    if (cat || pdate || status) {
       top = '<div class="pol-top">'
         + (cat ? '<span class="chip ' + polCatCls(cat) + '">' + esc(cat) + '</span>' : '')
-        + (date ? '<span class="pol-date num">' + esc(date) + '</span>' : '')
+        + (pdate ? '<span class="pol-date num">' + esc(pdate) + '</span>' : '')
         + (status ? '<span class="pol-st ' + polStatusCls(status) + '">' + esc(status) + '</span>' : '')
         + '</div>';
     }
     return '<button type="button" class="pol-card" data-pol="' + idx + '" aria-haspopup="dialog">'
       + top
-      + '<span class="pol-title">' + esc(String(p.title || '').trim()) + '</span>'
+      + '<span class="pol-title">' + (fresh ? '<span class="gy-new">NEW</span>' : '') + esc(String(p.title || '').trim()) + '</span>'
       + (apply ? '<div class="pol-apply"><span class="pol-apply-k">적용</span>' + esc(apply) + '</div>' : '')
       + '</button>';
   }
-  /* v38 · 정책 카드 탭 → 기존 브리핑 중앙 팝업(#gyModal)으로 detail·적용 시기·내게 미치는 영향·출처 링크 확인 */
+  /* v38 · 정책 카드 탭 → 기존 브리핑 중앙 팝업(#gyModal)으로 detail·적용 시기·내게 미치는 영향·출처 링크 확인
+     v39 · 팝업이 열려 있는 동안은 카드를 그대로 두고, 닫을 때 읽음 처리 → 오늘 항목이면 지난 알림으로 이동 */
   function openPolicyModal(idx) {
     var it = POL_CUR[parseInt(idx, 10)];
     if (!it || !$gyModal || !$gyModalBox) return;
+    var curDate = state.selected || '';
+    var inf = alertInfo('pol', it, curDate);
+    MODAL_READ = { kind: 'pol', it: it, key: inf.key, read: inf.read, sec: 'etc-pol' };
     var cat = String(it.category || it.tag || '').trim();
     var date = String(it.date || it.when || '').trim();
     var status = String(it.status || '').trim();
@@ -3644,13 +3826,58 @@
     var sc = $gyModalBox.querySelector('.gy-modal-scroll');
     if (sc) sc.scrollTop = 0;
   }
+  /* v39 · 기타 탭 알림 행(일정·알림·체크) 탭 → 중앙 팝업. 팝업을 닫을 때 읽음 처리 → 오늘 항목이면 지난 알림으로 이동 */
+  function openAlertModal(idx) {
+    var e = ALERT_CUR[parseInt(idx, 10)];
+    if (!e || !$gyModal || !$gyModalBox) return;
+    var it = e.it, kind = e.kind, date = state.selected || '';
+    var inf = alertInfo(kind, it, date);
+    MODAL_READ = { kind: kind, it: it, key: inf.key, read: inf.read, sec: e.sec };
+    var tag = '', chipCls = 'c-gray', dateTxt = '', title = '', detail = '';
+    if (kind === 'chk') {
+      var t = checkRowText(it);
+      tag = String(it.tag || '알림'); chipCls = it.urgent ? 'c-red' : 'c-orange';
+      title = t.title; detail = t.detail;
+    } else if (kind === 'sched') {
+      tag = String(it.tag || ''); chipCls = it.level === 'high' ? 'c-red' : it.level === 'info' ? 'c-orange' : 'c-gray';
+      dateTxt = String(it.when || it.date || '');
+      title = String(it.title || ''); detail = String(it.detail || '');
+    } else {
+      tag = String(it.tag || '알림'); chipCls = tagClass(it.tag);
+      dateTxt = inf.start ? (inf.start.getMonth() + 1) + '/' + inf.start.getDate() : '';
+      title = String(it.title || ''); detail = String(it.detail || '');
+    }
+    var h = '<button type="button" class="gy-modal-x" id="gyModalX" aria-label="닫기">✕</button>'
+      + '<div class="gy-modal-scroll">'
+      + '<div class="gy-top gy-modal-top">'
+      + (tag ? '<span class="chip ' + chipCls + '">' + esc(tag) + '</span>' : '')
+      + (dateTxt ? '<span class="gy-date num">' + esc(dateTxt) + '</span>' : '')
+      + '</div>'
+      + '<h3 class="gy-modal-title" id="gyModalTitle">' + esc(title) + '</h3>'
+      + (detail ? '<div class="gy-modal-detail">' + esc(detail) + '</div>' : '')
+      + '</div><div class="gy-modal-foot">'
+      + '<button type="button" class="gy-btn gy-btn-main" id="gyModalClose">닫기</button>'
+      + '</div>';
+    $gyModalBox.innerHTML = h;
+    $gyModal.classList.add('open');
+    try { document.body.style.overflow = 'hidden'; } catch (e2) {}
+    var xb = document.getElementById('gyModalX');
+    var cb = document.getElementById('gyModalClose');
+    if (xb) xb.addEventListener('click', closeGyModal);
+    if (cb) cb.addEventListener('click', closeGyModal);
+    var sc = $gyModalBox.querySelector('.gy-modal-scroll');
+    if (sc) sc.scrollTop = 0;
+  }
   function renderEtcTab(ctx) {
     var d = ctx.d, cls = ctx.cls, date = ctx.date;
     var parcels = d.parcels || null;
     var fp = filterParcels(parcels, date);
     var parcelN = fp.active.length + fp.recent.length;
-    var pol = policyItems(d);
-    POL_CUR = pol;
+    var polAll = policyItems(d);
+    /* v39 · 정책 카드도 알림 수명주기 — 오늘(안 읽음)은 기본 + NEW, 지난 것은 지난 알림 접힘, 7일·만료는 삭제 */
+    var polMain = [], polPast = [];
+    polAll.forEach(function (p) { var inf = alertInfo('pol', p, date); if (inf.st === 'hide') return; if (inf.st === 'past') polPast.push(p); else polMain.push(p); });
+    POL_CUR = polMain.concat(polPast);
     var b = { money: { checks: [], sched: [], notif: [] }, sec: { checks: [], sched: [], notif: [] }, parcel: { checks: [], sched: [], notif: [] }, other: { checks: [], sched: [], notif: [] } };
     (ctx.checks.etc || []).forEach(function (it) { b[etcBucket(it, 'check')].checks.push(it); });
     (cls.etcSched || []).forEach(function (it) { b[etcBucket(it, 'sched')].sched.push(it); });
@@ -3673,31 +3900,55 @@
       return { checks: checks, sched: sched, notif: notif };
     }
     var pm = prep(b.money, true), ps = prep(b.sec, false), pp = prep(b.parcel, false), po = prep(b.other, false);
-    var totalN = pol.length + parcelN + pm.checks.length + pm.sched.length + pm.notif.length
-      + ps.checks.length + ps.sched.length + ps.notif.length
-      + pp.checks.length + pp.sched.length + pp.notif.length
-      + po.checks.length + po.sched.length + po.notif.length;
-    if (!totalN) return tabEmpty('📦');
-    function inner(x) {
+    /* v39 · 알림 수명주기 — 각 구획을 오늘(main) / 지난 알림(past)으로 나누고 7일·만료는 버린다 */
+    function split(kind, arr) {
+      var main = [], past = [];
+      (arr || []).forEach(function (it) { if (!it) return; var inf = alertInfo(kind, it, date); if (inf.st === 'hide') return; if (inf.st === 'past') past.push(it); else main.push(it); });
+      return { main: main, past: past };
+    }
+    function bucket(x) {
+      var out = { main: { checks: [], sched: [], notif: [] }, past: { checks: [], sched: [], notif: [] } };
+      var c1 = split('chk', x.checks), c2 = split('sched', x.sched), c3 = split('ntf', x.notif);
+      out.main.checks = c1.main; out.past.checks = c1.past;
+      out.main.sched = c2.main; out.past.sched = c2.past;
+      out.main.notif = c3.main; out.past.notif = c3.past;
+      return out;
+    }
+    function partCnt(p) { return p.checks.length + p.sched.length + p.notif.length; }
+    function partRows(p, secId) {
       var h = '';
-      if (x.checks.length) h += '<div class="etc-rows">' + x.checks.map(function (ck) { return etcCheckRowHtml(ck, date); }).join('') + '</div>';
-      if (x.sched.length) h += '<div class="etc-rows">' + scheduleRowsHtml(x.sched, date, { showNew: true }) + '</div>';
-      if (x.notif.length) h += '<div class="etc-rows">' + notifRowsHtml(x.notif, date, true) + '</div>';
+      if (p.checks.length) h += '<div class="etc-rows">' + p.checks.map(function (it) { return etcCheckRowHtml(it, date, alertOptFor('chk', it, secId, date)); }).join('') + '</div>';
+      if (p.sched.length) h += '<div class="etc-rows">' + scheduleRowsHtml(p.sched, date, { showNew: true, alertFn: function (it) { return alertOptFor('sched', it, secId, date); } }) + '</div>';
+      if (p.notif.length) h += '<div class="etc-rows">' + notifRowsHtml(p.notif, date, true, function (it) { return alertOptFor('ntf', it, secId, date); }) + '</div>';
       return h;
     }
-    function cnt(x) { return x.checks.length + x.sched.length + x.notif.length; }
+    var bm = bucket(pm), bs = bucket(ps), bp = bucket(pp), bo = bucket(po);
+    function cardOf(cl, secId) {
+      var n = partCnt(cl.main) + partCnt(cl.past);
+      if (!n) return null;
+      return { n: n, html: partRows(cl.main, secId) + pastSectionHtml(secId, partRows(cl.past, secId), partCnt(cl.past)) };
+    }
+    var cm = cardOf(bm, 'etc-money'), cs = cardOf(bs, 'etc-sec'), cp = cardOf(bp, 'etc-parcel'), co = cardOf(bo, 'etc-other');
+    var totalN = polMain.length + polPast.length + parcelN + (cm ? cm.n : 0) + (cs ? cs.n : 0) + (cp ? cp.n : 0) + (co ? co.n : 0);
+    if (!totalN) return tabEmpty('📦');
     var h = '';
-    /* 0. v38 · 🏛️ 신규 정부 정책 — 정책·제도 발표 카드 (없으면 숨김) */
-    if (pol.length) h += etcCardHtml('🏛️ 신규 정부 정책', pol.length, '<div class="pol-list">' + pol.map(policyCardHtml).join('') + '</div>');
+    /* 0. v38 · 🏛️ 신규 정부 정책 — 정책·제도 발표 카드 (없으면 숨김) · v39 지난 정책은 지난 알림 접힘 */
+    if (polMain.length || polPast.length) {
+      var pMainH = polMain.map(function (p, i) { return policyCardHtml(p, i, date); }).join('');
+      var pPastH = polPast.map(function (p, i) { return policyCardHtml(p, polMain.length + i, date); }).join('');
+      var pIn = (pMainH ? '<div class="pol-list">' + pMainH + '</div>' : '')
+        + pastSectionHtml('etc-pol', pPastH ? '<div class="pol-list">' + pPastH + '</div>' : '', polPast.length);
+      h += etcCardHtml('🏛️ 신규 정부 정책', polMain.length + polPast.length, pIn);
+    }
     /* 1. 돈되는알림 — 상품권·지역화폐 캐시백/할인 종료, 이벤트 응모·당첨 발표, 할인정보 */
-    if (cnt(pm)) h += etcCardHtml('돈되는알림', cnt(pm), inner(pm));
+    if (cm) h += etcCardHtml('돈되는알림', cm.n, cm.html);
     /* 2. 보안알림 — 로그인·새 기기·신용등급·간편인증 */
-    if (cnt(ps)) h += etcCardHtml('보안알림', cnt(ps), inner(ps));
+    if (cs) h += etcCardHtml('보안알림', cs.n, cs.html);
     /* 3. 택배/우편 — parcels + 배송·우편 관련 항목 */
     var pHtml = parcelRowsHtml(parcels, date);
-    if (parcelN || cnt(pp)) h += etcCardHtml('택배/우편', parcelN + cnt(pp), pHtml + inner(pp));
+    if (parcelN || cp) h += etcCardHtml('택배/우편', parcelN + (cp ? cp.n : 0), pHtml + (cp ? cp.html : ''));
     /* 4. 기타알림 — 그 외 알아야 할 알림·일정 */
-    if (cnt(po)) h += etcCardHtml('기타알림', cnt(po), inner(po));
+    if (co) h += etcCardHtml('기타알림', co.n, co.html);
     return h;
   }
 
@@ -3740,9 +3991,9 @@
   }
   function gyAllItems(d) { return gyList(d && d.realestate).concat(gyList(d && d.gyeryong)).filter(Boolean); }
   function gyIsNew(it, date) {
-    if (!isFreshItem(it, date)) return false;
-    var k = gyReadKey(it);
-    return !(k && gyReadMap()[k]);
+    /* v39 · 오늘(안 읽음) 항목만 NEW — 4단지 매물·실거래 상시 카드는 isNew 플래그 기준 유지 */
+    var kind = (it && it._sched) ? 'sch' : 'gy';
+    return alertBadge(alertInfo(kind, it, date), it);
   }
   function gyNewCount(d, date) {
     var n = 0;
@@ -3785,11 +4036,9 @@
       + '</button>';
     return h;
   }
-  function gySection(icon, title, arr, prefix, date) {
-    if (!arr.length) return '';
-    var h = '<div class="gy-sec-h">' + icon + ' ' + esc(title) + '<span class="gy-n">' + arr.length + '건</span></div>';
-    h += '<div class="gy-list">';
-    arr.forEach(function (it, i) { h += gyCard(it, prefix + ':' + i, date); });
+  function gyCardListHtml(arr, prefix, offset, date) {
+    var h = '<div class="gy-list">';
+    arr.forEach(function (it, i) { h += gyCard(it, prefix + ':' + (offset + i), date); });
     return h + '</div>';
   }
   /* v30 · 계룡·광역교통 일정(관보 고시 등)을 계룡 카드로 — 대실(하대실) 소식 맨 위에 */
@@ -3809,12 +4058,33 @@
     all.forEach(function (it) { b[gyBucket(it)].push(it); });
     var gs = gySchedItems((ctx.cls && ctx.cls.gyeryongSched) || []);
     if (gs.length) b.dae = gs.concat(b.dae);
-    GY_CUR = b;
-    if (!all.length && !gs.length) return '<div class="gy-empty">오늘 대실지구·단독주택용지 관련 새 소식이 없어요</div>';
+    var cur = { dae: [], gy: [], re: [] }, any = false;
     var h = '';
-    h += gySection('🏘️', '대실(하대실) 소식', b.dae, 'dae', date);
-    h += gySection('📰', '계룡 소식', b.gy, 'gy', date);
-    h += gySection('🏡', '대실(하대실) 부동산', b.re, 're', date);
+    /* v39 · 알림 수명주기 — 오늘(안 읽음) 카드는 같은 구획 기본 영역 + NEW, 하루 지났거나 읽은 카드는 구획 하단 '지난 알림' 접힘,
+       7일 이상 지난 카드·기간 만료 카드는 숨김. 대실지구 4단지 매물·실거래 상시 카드(persistent)는 늘 기본 영역. */
+    var SECS = [
+      { id: 'dae', icon: '🏘️', title: '대실(하대실) 소식' },
+      { id: 'gy', icon: '📰', title: '계룡 소식' },
+      { id: 're', icon: '🏡', title: '대실(하대실) 부동산' }
+    ];
+    SECS.forEach(function (sec) {
+      var main = [], past = [];
+      b[sec.id].forEach(function (it) {
+        if (!it) return;
+        var kind = it._sched ? 'sch' : 'gy';
+        var inf = alertInfo(kind, it, date);
+        if (inf.st === 'hide') return;
+        if (inf.st === 'past') past.push(it); else main.push(it);
+      });
+      if (!main.length && !past.length) return;
+      any = true;
+      cur[sec.id] = main.concat(past);
+      h += '<div class="gy-sec-h">' + sec.icon + ' ' + esc(sec.title) + '<span class="gy-n">' + (main.length + past.length) + '건</span></div>';
+      if (main.length) h += gyCardListHtml(main, sec.id, 0, date);
+      if (past.length) h += pastSectionHtml('gy-' + sec.id, gyCardListHtml(past, sec.id, main.length, date), past.length);
+    });
+    GY_CUR = cur;
+    if (!any) return '<div class="gy-empty">오늘 대실지구·단독주택용지 관련 새 소식이 없어요</div>';
     h += '<div class="gy-links">';
     GY_LINKS.forEach(function (l) { h += '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.name) + ' ↗</a>'; });
     h += '</div>';
@@ -3844,15 +4114,12 @@
     var arr = GY_CUR[p[0]] || [];
     var it = arr[parseInt(p[1], 10)];
     if (!it || !$gyModal || !$gyModalBox) return;
-    /* v29 · NEW 항목을 여는 순간 읽음 처리 → 이 카드의 NEW 배지·계룡 탭 점 즉시 제거 */
+    /* v39 · 열려 있는 동안은 카드를 그대로 두고, 닫을 때 읽음 처리 → 오늘 항목이면 같은 구획 '지난 알림'으로 이동
+       (4단지 매물·실거래 상시 카드는 읽어도 기본 영역 유지·NEW 배지만 뗌) */
     var curDate = state.selected || '';
-    if (gyIsNew(it, curDate)) {
-      gyMarkRead(it);
-      var ce = $app.querySelector('.gy-card[data-gy="' + key + '"]');
-      var nb = ce ? ce.querySelector('.gy-new') : null;
-      if (nb && nb.parentNode) nb.parentNode.removeChild(nb);
-      updateGyTabDot();
-    }
+    var kind = it._sched ? 'sch' : 'gy';
+    var inf = alertInfo(kind, it, curDate);
+    MODAL_READ = { kind: kind, it: it, key: inf.key, read: inf.read, sec: 'gy-' + p[0] };
     var tag = String(it.tag || '');
     var url = String(it.url || '');
     var safeUrl = /^https?:\/\//i.test(url) ? url : '';
@@ -3897,6 +4164,14 @@
     if (!$gyModal) return;
     $gyModal.classList.remove('open');
     try { document.body.style.overflow = ''; } catch (e) {}
+    /* v39 · 팝업을 닫으면 읽음 처리 — 안 읽었던 오늘 항목이면 '지난 알림'으로 옮기고 그 구획을 펼쳐 보여 준다 */
+    var pend = MODAL_READ;
+    MODAL_READ = null;
+    if (!pend || pend.read || !state.selected) return;
+    alertMarkRead(pend.kind, pend.it, pend.key);
+    var inf = alertInfo(pend.kind, pend.it, state.selected);
+    if (inf.st === 'past' && pend.sec) PAST_OPEN[pend.sec] = true;
+    render();
   }
   function openGyLightbox(im) {
     if (!im || !$gyLightbox || !$gyLightboxImg) return;
@@ -3944,10 +4219,18 @@
   $btnRefresh.addEventListener('click', function () { load(true); });
   if ($app) {
     $app.addEventListener('click', function (e) {
-      var card = e.target && e.target.closest ? e.target.closest('.gy-card') : null;
+      var cl = e.target && e.target.closest ? e.target.closest.bind(e.target) : null;
+      if (!cl) return;
+      /* v39 · 지난 알림 접힘/펼침 토글 */
+      var pt = cl('[data-past-toggle]');
+      if (pt) { togglePast(pt.getAttribute('data-past-toggle')); return; }
+      var card = cl('.gy-card');
       if (card) { openGyModal(card.getAttribute('data-gy')); return; }
-      var pc = e.target && e.target.closest ? e.target.closest('.pol-card') : null;
-      if (pc) openPolicyModal(pc.getAttribute('data-pol'));
+      var pc = cl('.pol-card');
+      if (pc) { openPolicyModal(pc.getAttribute('data-pol')); return; }
+      /* v39 · 기타 탭 알림 행(일정·알림·체크) 탭 → 중앙 팝업, 닫으면 읽음 처리 */
+      var al = cl('[data-alert]');
+      if (al) openAlertModal(al.getAttribute('data-alert'));
     });
   }
   if ($tabBar) {
